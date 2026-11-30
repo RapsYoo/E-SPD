@@ -8,6 +8,7 @@ use App\Models\TingkatBiaya;
 use App\Models\UptBidang;
 use App\Models\User;
 use App\Services\RekapJalisPegawaiService;
+use App\Services\UptScopeService;
 use App\Support\SuratTugasStatus;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -29,29 +30,7 @@ class RekapJalisPegawaiController extends Controller
      */
     private function resolveLockedUnit(?User $user): ?string
     {
-        if (! $user || $user->role === 'admin') {
-            return null;
-        }
-
-        $user->loadMissing('pegawai.upt');
-        $unit = $user->pegawai?->upt?->nama ?: $user->pegawai?->upt_bidang;
-
-        if (! $unit && $user->name) {
-            $pegawai = Pegawai::with('upt')->where('nama', $user->name)->first();
-            $unit = $pegawai?->upt?->nama ?: $pegawai?->upt_bidang;
-        }
-
-        if (! $unit || trim((string) $unit) === '' || trim((string) $unit) === '-') {
-            if (in_array($user->role, ['sespalu', 'pemohon'], true) || str_contains(strtolower((string) $user->name), 'sesparlu')) {
-                $unit = 'UPT Sesparlu';
-            } elseif ($user->role === 'tu') {
-                $unit = 'TU';
-            }
-        }
-
-        $cleaned = trim((string) $unit);
-
-        return ($cleaned !== '' && $cleaned !== '-') ? $cleaned : '__TANPA_UPT__';
+        return app(UptScopeService::class)->resolveLockedUnitName($user);
     }
 
     /**

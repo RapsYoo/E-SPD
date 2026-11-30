@@ -169,7 +169,7 @@ export default function BendaharaPembiayaanIndex({
 
   return (
     <AdminLayout title="Kelola RPD & Daftar Nominatif">
-      <Head title="Kelola RPD & Nominatif - E-Jaldis Pusdiklat Kemlu" />
+      <Head title="Kelola RPD & Nominatif" />
 
       {/* Header */}
       <div className="mb-6 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">

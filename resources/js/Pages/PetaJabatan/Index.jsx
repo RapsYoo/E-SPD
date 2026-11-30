@@ -467,7 +467,7 @@ export default function PetaJabatanIndex({
 
   return (
     <AdminLayout title="Peta Jabatan Pusdiklat">
-      <Head title="Peta Jabatan - E-Jaldis Pusdiklat Kemlu" />
+      <Head title="Peta Jabatan" />
       <style>{`
         @page { size: A3 landscape; margin: 8mm; }
         @media print {

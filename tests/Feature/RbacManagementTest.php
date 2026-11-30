@@ -80,24 +80,23 @@ class RbacManagementTest extends TestCase
     public function test_enabling_module_for_role_grants_route_access_and_sidebar_permission(): void
     {
         $admin = $this->makeUser('admin');
-        $pemohon = $this->makeUser('pemohon');
+        $pegawai = $this->makeUser('pegawai');
 
-        // Default: pemohon tidak bisa akses /rekapitulasi
-        $this->actingAs($pemohon)->get('/rekapitulasi')
+        // Default: pegawai tidak bisa akses /rekapitulasi
+        $this->actingAs($pegawai)->get('/rekapitulasi')
             ->assertRedirect(route('dashboard'));
 
-        // Admin mengaktifkan rekapitulasi.view untuk pemohon
-        $this->actingAs($admin)->put(route('admin.rbac.update', 'pemohon'), [
+        // Admin mengaktifkan rekapitulasi.view untuk pegawai
+        $this->actingAs($admin)->put(route('admin.rbac.update', 'pegawai'), [
             'modules' => [
                 'surat_tugas.view',
-                'surat_tugas.create',
                 'surat_tugas.print',
                 'rekapitulasi.view',
             ],
         ])->assertRedirect();
 
-        // Pemohon kini bisa mengakses /rekapitulasi dan menerima izin di auth.permissions
-        $this->actingAs($pemohon)->get('/rekapitulasi')
+        // Pegawai kini bisa mengakses /rekapitulasi dan menerima izin di auth.permissions
+        $this->actingAs($pegawai)->get('/rekapitulasi')
             ->assertOk()
             ->assertInertia(fn (Assert $page) => $page
                 ->where('auth.permissions', fn ($perms) => collect($perms)->contains('rekapitulasi.view'))

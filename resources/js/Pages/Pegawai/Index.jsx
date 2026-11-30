@@ -52,7 +52,7 @@ export default function Index({ pegawai, uptBidangList = [], filters }) {
 
   return (
     <AdminLayout title="Data Pegawai">
-      <Head title="Data Pegawai - e-SPD Pusdiklat Kemlu" />
+      <Head title="Data Pegawai" />
 
       <div className="mb-6">
         <div className="flex items-center space-x-2 text-xs font-bold text-amber-600 uppercase tracking-wider mb-1">

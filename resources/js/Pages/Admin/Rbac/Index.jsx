@@ -146,7 +146,7 @@ export default function AdminRbacIndex({
 
   return (
     <AdminLayout title="Manajemen Hak Akses Role (RBAC)">
-      <Head title="Hak Akses Role (RBAC) - e-SPD Pusdiklat Kemlu" />
+      <Head title="Hak Akses Role (RBAC)" />
 
       {/* Page Header */}
       <div className="mb-6 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">

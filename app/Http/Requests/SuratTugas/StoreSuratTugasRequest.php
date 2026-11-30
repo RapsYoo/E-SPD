@@ -4,7 +4,9 @@ namespace App\Http\Requests\SuratTugas;
 
 use App\Models\SuratTugas;
 use App\Services\SuratTugas\WorkflowService;
+use App\Services\UptScopeService;
 use Illuminate\Validation\Rule;
+use Illuminate\Validation\Validator;
 
 /**
  * Validasi pengiriman usulan. Tahap 1 hanya menyimpan nota sebagai draft;
@@ -18,7 +20,7 @@ class StoreSuratTugasRequest extends ProposerRequest
 
     protected function deniedMessage(): string
     {
-        return 'Hanya Sesparlu/Pemohon atau Admin yang dapat mengirim usulan Surat Tugas.';
+        return 'Hanya PIC UPT / Pemohon atau Admin yang dapat mengirim usulan Surat Tugas.';
     }
 
     /** Tahap 1 hanya berisi data nota; pengiriman ke Kapus dilakukan setelah tahap 2 lengkap. */
@@ -106,6 +108,30 @@ class StoreSuratTugasRequest extends ProposerRequest
             'rpd_data.*.items.*.mata_uang' => 'nullable|in:IDR,USD',
             'rpd_data.*.items.*.besaran' => 'nullable|numeric|min:0',
             'rpd_data.*.items.*.kurs' => 'nullable|numeric|min:0',
+        ];
+    }
+
+    public function after(): array
+    {
+        return [
+            function (Validator $validator): void {
+                if ($this->isNoteStep()) {
+                    return;
+                }
+
+                $pegawaiIds = $this->input('pegawai_ids', []);
+                if (! is_array($pegawaiIds) || empty($pegawaiIds)) {
+                    return;
+                }
+
+                $disallowed = app(UptScopeService::class)->disallowedPegawaiNames($pegawaiIds, $this->user());
+                if (! empty($disallowed)) {
+                    $validator->errors()->add(
+                        'pegawai_ids',
+                        'Anda hanya dapat mengajukan pegawai dari UPT/Bidang Anda sendiri. Pegawai di luar UPT Anda: '.implode(', ', $disallowed).'.'
+                    );
+                }
+            },
         ];
     }
 }

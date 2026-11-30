@@ -4,7 +4,7 @@
         <meta charset="utf-8">
         <meta name="viewport" content="width=device-width, initial-scale=1">
 
-        <title inertia>{{ config('app.name', 'Laravel') }}</title>
+        <title inertia>{{ config('app.name', 'PERDIKLAT (Perjalanan Dinas Pusdiklat Kemlu RI)') }}</title>
 
         <!-- Favicon -->
         <link rel="icon" type="image/webp" href="{{ asset('images/kemlu-logo.webp') }}?v=2">

@@ -134,7 +134,7 @@ export default function Index({ tingkatBiaya, jenisAngkutan }) {
 
   return (
     <AdminLayout title="Referensi Biaya & Angkutan">
-      <Head title="Referensi Biaya & Angkutan - e-SPD Pusdiklat Kemlu" />
+      <Head title="Referensi Biaya & Angkutan" />
 
       {/* Header */}
       <div className="mb-6">

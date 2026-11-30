@@ -161,7 +161,7 @@ export default function Index({ suratTugas, filters, userRole, authUserId }) {
         switch (status) {
             case "DRAFT":
                 return {
-                    label: "Sesparlu / Pemohon",
+                    label: "PIC UPT / Pemohon",
                     role: "Konseptor",
                     color: "st-workflow-tag st-workflow-tag--neutral",
                 };
@@ -173,13 +173,13 @@ export default function Index({ suratTugas, filters, userRole, authUserId }) {
                 };
             case "DISPOSISI_KAPUS_YA":
                 return {
-                    label: "Sesparlu / Pemohon",
+                    label: "PIC UPT / Pemohon",
                     role: "Draft Personel & SPD",
                     color: "st-workflow-tag st-workflow-tag--accent",
                 };
             case "DISPOSISI_KAPUS_REVISI":
                 return {
-                    label: "Sesparlu / Pemohon",
+                    label: "PIC UPT / Pemohon",
                     role: "Perlu Revisi Draft ST & SPD",
                     color: "st-workflow-tag st-workflow-tag--warning",
                 };
@@ -271,7 +271,7 @@ export default function Index({ suratTugas, filters, userRole, authUserId }) {
             title="Daftar Surat Tugas & SPD"
             variant="analytics"
         >
-            <Head title="Daftar Surat Tugas & SPD - Pusdiklat Kemlu" />
+            <Head title="Daftar Surat Tugas & SPD" />
 
             <div className="surat-tugas-page" data-theme={theme}>
                 <header className="st-page-header">

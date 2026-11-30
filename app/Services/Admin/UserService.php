@@ -17,7 +17,7 @@ class UserService
     /** Daftar peran yang tersedia pada sistem. */
     public const ROLES = [
         'admin' => 'Admin Master',
-        'pemohon' => 'Pemohon',
+        'pemohon' => 'PIC UPT / Pemohon',
         'sespalu' => 'Sesparlu',
         'kapus' => 'Kepala Pusat (Kapus)',
         'tu' => 'Tata Usaha (TU)',

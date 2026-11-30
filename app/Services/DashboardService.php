@@ -4,6 +4,7 @@ namespace App\Services;
 
 use App\Models\JenisAngkutan;
 use App\Models\Pegawai;
+use App\Models\PegawaiUpdateRequest;
 use App\Models\SuratTugas;
 use App\Models\SuratTugasLog;
 use App\Models\SuratTugasPegawai;
@@ -14,6 +15,7 @@ use App\Support\SuratTugasStatus as S;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Schema;
 
 /**
  * Data ringkasan untuk dashboard (semua aktor & admin).
@@ -274,6 +276,30 @@ class DashboardService
             'message' => $this->actionMessage($user, $s),
             'url' => '/surat-tugas/'.$s->id,
         ])->all();
+
+        if ($user->role === 'admin' && Schema::hasTable('pegawai_update_requests')) {
+            $pendingReqQuery = PegawaiUpdateRequest::query()
+                ->with('user:id,name')
+                ->where('status', PegawaiUpdateRequest::STATUS_PENDING);
+
+            $pendingReqCount = (clone $pendingReqQuery)->count();
+            if ($pendingReqCount > 0) {
+                $pendingReqItems = $pendingReqQuery
+                    ->latest('created_at')
+                    ->limit(5)
+                    ->get()
+                    ->map(fn (PegawaiUpdateRequest $req) => [
+                        'id' => 'pegawai-update-'.$req->id,
+                        'title' => 'Pengajuan Ubah Profil: '.($req->user?->name ?? 'Pegawai'),
+                        'message' => 'Menunggu persetujuan perubahan data pegawai di Master Pegawai.',
+                        'url' => '/admin/pegawai',
+                    ])
+                    ->all();
+
+                $count += $pendingReqCount;
+                $items = array_slice([...$pendingReqItems, ...$items], 0, 6);
+            }
+        }
 
         if ($user->role === 'ppk') {
             $dprQuery = SuratTugasPegawai::query()

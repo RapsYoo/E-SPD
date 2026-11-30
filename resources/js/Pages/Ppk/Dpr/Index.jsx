@@ -152,7 +152,7 @@ export default function PpkDprIndex({
 
   return (
     <AdminLayout title="Kelola DPR (Daftar Pengeluaran Riil)">
-      <Head title="Kelola DPR - e-SPD Pusdiklat Kemlu" />
+      <Head title="Kelola DPR" />
 
       {/* Header */}
       <div className="mb-6 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">

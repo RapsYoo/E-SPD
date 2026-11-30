@@ -4,7 +4,9 @@ namespace App\Http\Requests\SuratTugas;
 
 use App\Models\SuratTugas;
 use App\Services\SuratTugas\WorkflowService;
+use App\Services\UptScopeService;
 use Illuminate\Validation\Rule;
+use Illuminate\Validation\Validator;
 
 /**
  * Validasi simpan draft (longgar: semua field opsional).
@@ -13,7 +15,7 @@ class SaveDraftRequest extends ProposerRequest
 {
     protected function deniedMessage(): string
     {
-        return 'Hanya Sesparlu/Pemohon atau Admin yang dapat menyimpan draft.';
+        return 'Hanya PIC UPT / Pemohon atau Admin yang dapat menyimpan draft.';
     }
 
     public function authorize(): bool
@@ -61,6 +63,26 @@ class SaveDraftRequest extends ProposerRequest
             'pegawai_ids' => 'nullable|array',
             'pegawai_ids.*' => 'exists:pegawai,id',
             'rpd_data' => 'nullable|array',
+        ];
+    }
+
+    public function after(): array
+    {
+        return [
+            function (Validator $validator): void {
+                $pegawaiIds = $this->input('pegawai_ids', []);
+                if (! is_array($pegawaiIds) || empty($pegawaiIds)) {
+                    return;
+                }
+
+                $disallowed = app(UptScopeService::class)->disallowedPegawaiNames($pegawaiIds, $this->user());
+                if (! empty($disallowed)) {
+                    $validator->errors()->add(
+                        'pegawai_ids',
+                        'Anda hanya dapat memilih pegawai dari UPT/Bidang Anda sendiri. Pegawai di luar UPT Anda: '.implode(', ', $disallowed).'.'
+                    );
+                }
+            },
         ];
     }
 }

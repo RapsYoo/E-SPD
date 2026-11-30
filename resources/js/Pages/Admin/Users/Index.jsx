@@ -168,7 +168,7 @@ export default function Index({ users, filters, roles, pegawaiOptions, currentUs
 
   return (
     <AdminLayout title="Akun Pengguna">
-      <Head title="Akun Pengguna - e-SPD Pusdiklat Kemlu" />
+      <Head title="Akun Pengguna" />
 
       {/* Page Header */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">

@@ -48,10 +48,10 @@ class SuratTugasController extends Controller
     public function create()
     {
         if (! app(RbacService::class)->hasPermission(auth()->user(), 'surat_tugas.create')) {
-            return redirect()->route('surat-tugas.index')->with('error', 'Hanya Sesparlu/Pemohon atau Admin yang dapat membuat usulan Surat Tugas.');
+            return redirect()->route('surat-tugas.index')->with('error', 'Hanya PIC UPT / Pemohon atau Admin yang dapat membuat usulan Surat Tugas.');
         }
 
-        return Inertia::render('SuratTugas/Create', $this->drafts->formOptions() + [
+        return Inertia::render('SuratTugas/Create', $this->drafts->formOptions(auth()->user()) + [
             'userRole' => auth()->user()?->role ?? 'pemohon',
         ]);
     }
@@ -65,7 +65,7 @@ class SuratTugasController extends Controller
     {
         $this->workflow->assertDraftAccessible($suratTugas, auth()->user());
 
-        return Inertia::render('SuratTugas/Create', $this->drafts->formOptions() + [
+        return Inertia::render('SuratTugas/Create', $this->drafts->formOptions(auth()->user()) + [
             'userRole' => auth()->user()?->role ?? 'pemohon',
         ] + $this->drafts->editPayload($suratTugas));
     }

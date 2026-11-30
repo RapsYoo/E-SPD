@@ -6,7 +6,10 @@ import { resolvePageComponent } from 'laravel-vite-plugin/inertia-helpers';
 import { createRoot } from 'react-dom/client';
 import { ThemeProvider } from './Contexts/ThemeContext';
 
-const appName = import.meta.env.VITE_APP_NAME || 'Laravel';
+const appName =
+    document.getElementsByTagName('title')[0]?.innerText ||
+    import.meta.env.VITE_APP_NAME ||
+    'PERDIKLAT (Perjalanan Dinas Pusdiklat Kemlu RI)';
 
 // Global anti-double-click / anti-spam guard untuk semua aksi mutasi (POST/PUT/PATCH/DELETE).
 let activeMutations = 0;
@@ -52,7 +55,7 @@ if (typeof document !== 'undefined') {
 }
 
 createInertiaApp({
-    title: (title) => `${title} - ${appName}`,
+    title: (title) => (title ? `${title} - ${appName}` : appName),
     resolve: (name) =>
         resolvePageComponent(
             `./Pages/${name}.jsx`,

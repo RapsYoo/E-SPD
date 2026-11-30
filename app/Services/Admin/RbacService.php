@@ -23,9 +23,9 @@ class RbacService
      */
     public const MANAGEABLE_ROLES = [
         'pemohon' => [
-            'label' => 'Pemohon',
-            'description' => 'Konseptor / pengaju usulan perjalanan dinas unit.',
-            'badge' => 'Pemohon Usulan',
+            'label' => 'PIC UPT / Pemohon',
+            'description' => 'PIC per UPT/Bidang (Sesparlu, Sesdilu, Sekdilu, dll.) pengaju usulan jaldis & pemantau rekap khusus UPT-nya.',
+            'badge' => 'PIC UPT',
         ],
         'sespalu' => [
             'label' => 'Sesparlu',
@@ -233,6 +233,7 @@ class RbacService
             'surat_tugas.tarik_kembali',
             'surat_tugas.print',
             'pembiayaan.cetak_rpd_nominatif',
+            'rekapitulasi.view',
             'rekap_pegawai.view',
             'peta_jabatan.view',
         ],
@@ -242,6 +243,7 @@ class RbacService
             'surat_tugas.tarik_kembali',
             'surat_tugas.print',
             'pembiayaan.cetak_rpd_nominatif',
+            'rekapitulasi.view',
             'rekap_pegawai.view',
             'peta_jabatan.view',
         ],

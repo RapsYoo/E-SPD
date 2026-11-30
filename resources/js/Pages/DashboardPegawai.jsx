@@ -141,7 +141,7 @@ export default function DashboardPegawai({
 
     return (
         <AdminLayout title="Dashboard Pegawai">
-            <Head title="Dashboard Perjalanan Saya - PERDIKLAT" />
+            <Head title="Dashboard Perjalanan Saya" />
 
             <div className="mb-6">
                 <div className="flex items-center space-x-2 text-xs font-bold text-amber-600 uppercase tracking-wider mb-1">

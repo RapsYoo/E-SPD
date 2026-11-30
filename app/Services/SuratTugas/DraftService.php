@@ -8,6 +8,7 @@ use App\Models\SuratTugas;
 use App\Models\TingkatBiaya;
 use App\Models\UnitKerja;
 use App\Models\User;
+use App\Services\UptScopeService;
 use App\Support\SuratTugasStatus;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\DB;
@@ -22,11 +23,20 @@ class DraftService
         private PegawaiSnapshotService $snapshots,
     ) {}
 
-    /** Daftar referensi aktif untuk form pembuatan/pengeditan usulan. */
-    public function formOptions(): array
+    /** Daftar referensi aktif untuk form pembuatan/pengeditan usulan (dibatasi per UPT untuk non-admin). */
+    public function formOptions(?User $user = null): array
     {
+        $uptScope = app(UptScopeService::class);
+        $pegawaiQuery = Pegawai::query()->where('is_active', true)->orderBy('nama');
+        $uptScope->filterPegawaiForProposal($pegawaiQuery, $user);
+
+        $isUptRestricted = $uptScope->isProposalRestricted($user);
+        $userUpt = $isUptRestricted ? $uptScope->resolveUserUpt($user) : ['id' => null, 'nama' => null];
+
         return [
-            'pegawaiList' => Pegawai::where('is_active', true)->orderBy('nama')->get(),
+            'pegawaiList' => $pegawaiQuery->get(),
+            'isUptRestricted' => $isUptRestricted,
+            'lockedUpt' => $userUpt['nama'],
             'ppkList' => User::where('role', 'ppk')
                 ->with('pegawai')
                 ->orderBy('name')

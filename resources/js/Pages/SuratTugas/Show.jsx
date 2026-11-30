@@ -277,7 +277,7 @@ export default function Show({
 
   return (
     <AdminLayout title="Detail Surat Tugas">
-      <Head title="Detail Surat Tugas - Pusdiklat Kemlu" />
+      <Head title="Detail Surat Tugas" />
 
       {/* Modal Tarik Kembali */}
       {showTarikModal && (

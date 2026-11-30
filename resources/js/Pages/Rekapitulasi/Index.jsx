@@ -31,7 +31,14 @@ const statusClass = (status) => {
   return 'bg-amber-50 text-amber-700 ring-amber-600/15';
 };
 
-export default function Index({ rows, filters, statusOptions, unitOptions }) {
+export default function Index({
+  rows,
+  filters,
+  statusOptions,
+  unitOptions = [],
+  canFilterUnit = true,
+  lockedUnit = null,
+}) {
   const searchTimeout = useRef(null);
   const [form, setForm] = useState({
     dari: filters.dari || '',
@@ -210,12 +217,18 @@ export default function Index({ rows, filters, statusOptions, unitOptions }) {
             </label>
             <label className="block min-w-0 text-xs font-semibold text-slate-600">
               <span className="mb-1.5 block">Unit kerja (UPT/Bidang)</span>
-              <select value={form.unit} onChange={(event) => updateFilter('unit', event.target.value)} className={inputClass}>
-                <option value="">Semua UPT/Bidang</option>
-                {unitOptions.map((unit) => (
-                  <option key={unit} value={unit}>{unit}</option>
-                ))}
-              </select>
+              {canFilterUnit ? (
+                <select value={form.unit} onChange={(event) => updateFilter('unit', event.target.value)} className={inputClass}>
+                  <option value="">Semua UPT/Bidang</option>
+                  {unitOptions.map((unit) => (
+                    <option key={unit} value={unit}>{unit}</option>
+                  ))}
+                </select>
+              ) : (
+                <div className="mt-1.5 flex h-10 items-center rounded-xl border border-amber-200 bg-amber-50 px-3 text-xs font-bold text-amber-900">
+                  {lockedUnit || 'UPT Belum Diatur'}
+                </div>
+              )}
             </label>
             <label className="block min-w-0 text-xs font-semibold text-slate-600 lg:col-span-2">
               <span className="mb-1.5 block">Cari data</span>

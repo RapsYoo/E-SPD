@@ -23,20 +23,20 @@ import {
 export default function Dashboard({ stats, recentPegawai }) {
   return (
     <AdminLayout title="Dashboard Master Admin">
-      <Head title="Dashboard Master Admin - e-SPD Pusdiklat Kemlu" />
+      <Head title="Dashboard Master Admin" />
 
       {/* Banner / Welcome Header */}
       <div className="relative overflow-hidden rounded-2xl bg-gradient-to-r from-[#0F2C59] via-[#163c78] to-[#0F2C59] text-white p-6 sm:p-8 shadow-xl mb-8 border border-slate-700/50">
         <div className="relative z-10 max-w-3xl">
           <div className="inline-flex items-center space-x-2 bg-amber-500/20 text-amber-300 text-xs font-medium px-3 py-1 rounded-full mb-3 border border-amber-500/30">
             <Sparkles className="w-3.5 h-3.5" />
-            <span>Sistem Informasi E-SPD & Surat Tugas</span>
+            <span>PERDIKLAT — Perjalanan Dinas Pusdiklat Kemlu RI</span>
           </div>
           <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-white mb-2">
             Panel Pengelolaan Master Database SPD
           </h1>
           <p className="text-slate-300 text-sm leading-relaxed mb-6">
-            Selamat datang di Portal Administrator e-SPD Pusdiklat Kementerian Luar Negeri. Di sini Anda dapat mengelola Master Data Pegawai, PPK, Unit Kerja, serta Tarif/Biaya dan Angkutan perjalanan dinas.
+            Selamat datang di Portal Administrator PERDIKLAT (Perjalanan Dinas Pusdiklat Kemlu RI). Di sini Anda dapat mengelola Master Data Pegawai, PPK, Unit Kerja, serta Tarif/Biaya dan Angkutan perjalanan dinas.
           </p>
 
           <div className="flex flex-wrap gap-3">

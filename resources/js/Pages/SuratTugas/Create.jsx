@@ -36,7 +36,21 @@ import {
   Truck
 } from 'lucide-react';
 
-export default function Create({ pegawaiList, ppkList, bendaharaList = [], unitKerjaList, tingkatBiayaList, jenisAngkutanList, userRole, draft = null, draftData = {}, draftStep = 1, draftAttachments = {} }) {
+export default function Create({
+  pegawaiList,
+  ppkList,
+  bendaharaList = [],
+  unitKerjaList,
+  tingkatBiayaList,
+  jenisAngkutanList,
+  userRole,
+  isUptRestricted = false,
+  lockedUpt = null,
+  draft = null,
+  draftData = {},
+  draftStep = 1,
+  draftAttachments = {},
+}) {
   const [activeStep, setActiveStep] = useState(draftStep || 1);
   const [selectedPegawaiIds, setSelectedPegawaiIds] = useState((draftData.pegawai_ids || []).map(Number));
   const [selectedMasterId, setSelectedMasterId] = useState('');
@@ -425,7 +439,7 @@ export default function Create({ pegawaiList, ppkList, bendaharaList = [], unitK
 
   return (
     <AdminLayout title="Generate Surat Tugas & SPD Baru">
-      <Head title="Generate Surat Tugas & SPD Baru - e-SPD Pusdiklat Kemlu" />
+      <Head title="Buat Surat Tugas & SPD Baru" />
 
       {/* Header Minimalis */}
       <div className="mb-4 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
@@ -528,10 +542,14 @@ export default function Create({ pegawaiList, ppkList, bendaharaList = [], unitK
                 <h2 className="text-lg font-bold text-slate-900">
                   <span>Tahap 1: Registrasi Nota / Undangan Masuk</span>
                 </h2>
-                <p className="text-xs text-slate-500">Pemicu awal usulan penugasan dinas (Input oleh Pemohon / Sesparlu)</p>
+                <p className="text-xs text-slate-500">Pemicu awal usulan penugasan dinas (Input oleh PIC UPT / Pemohon)</p>
               </div>
               <span className="bg-indigo-100 text-indigo-800 text-xs font-bold px-3 py-1 rounded-full">
-                Aktor: Pemohon / Sesparlu
+                {userRole === 'admin'
+                  ? 'Aktor: Admin Master (Semua UPT)'
+                  : lockedUpt
+                    ? `Aktor: PIC ${lockedUpt}`
+                    : 'Aktor: PIC UPT / Pemohon'}
               </span>
             </div>
 
@@ -704,7 +722,11 @@ export default function Create({ pegawaiList, ppkList, bendaharaList = [], unitK
                 <p className="text-xs text-slate-500">Pilih Pejabat Komitmen (PPK) & Personel Pegawai yang ditugaskan</p>
               </div>
               <span className="bg-indigo-100 text-indigo-800 text-xs font-bold px-3 py-1 rounded-full">
-                Aktor: Sesparlu / Konseptor
+                {userRole === 'admin'
+                  ? 'Aktor: Admin Master (Semua UPT)'
+                  : lockedUpt
+                    ? `Aktor: PIC ${lockedUpt}`
+                    : 'Aktor: PIC UPT / Konseptor'}
               </span>
             </div>
 
@@ -730,17 +752,42 @@ export default function Create({ pegawaiList, ppkList, bendaharaList = [], unitK
 
             {/* Multi-Pegawai Selection */}
             <div className="bg-slate-50 border border-slate-200 rounded-xl p-4 space-y-4">
-              <div className="flex items-center justify-between">
+              <div className="flex flex-wrap items-center justify-between gap-2">
                 <div>
                   <h3 className="font-bold text-xs uppercase tracking-wider text-slate-700">
                     <span>Pegawai Ditugaskan (Snapshot Data Protection)</span>
                   </h3>
-                  <p className="text-[11px] text-slate-500">Profil pangkat & golongan pegawai dikunci saat dokumen dibuat</p>
+                  <p className="text-[11px] text-slate-500">
+                    {isUptRestricted
+                      ? lockedUpt
+                        ? `Hanya menampilkan pegawai dari ${lockedUpt} sesuai UPT akun Anda.`
+                        : 'Akun Anda belum terhubung ke UPT/Bidang. Hubungi Admin untuk melengkapi data UPT pegawai.'
+                      : 'Profil pangkat & golongan pegawai dikunci saat dokumen dibuat (Admin dapat memilih semua UPT).'}
+                  </p>
                 </div>
-                <span className="bg-amber-100 text-amber-900 text-xs font-bold px-2.5 py-0.5 rounded-full">
-                  {selectedPegawaiIds.length} Pegawai Dipilih
-                </span>
+                <div className="flex items-center gap-2">
+                  {isUptRestricted && lockedUpt && (
+                    <span className="bg-blue-100 text-blue-900 text-[11px] font-bold px-2.5 py-0.5 rounded-full">
+                      UPT: {lockedUpt}
+                    </span>
+                  )}
+                  <span className="bg-amber-100 text-amber-900 text-xs font-bold px-2.5 py-0.5 rounded-full">
+                    {selectedPegawaiIds.length} Pegawai Dipilih
+                  </span>
+                </div>
               </div>
+
+              {isUptRestricted && !lockedUpt && (
+                <div className="rounded-xl border border-amber-300 bg-amber-50 px-3.5 py-2.5 text-xs font-medium text-amber-900">
+                  Data UPT/Bidang pada profil pegawai Anda belum diatur sehingga daftar pegawai tidak ditampilkan. Silakan minta Admin mengatur UPT Anda di menu Master Data Pegawai.
+                </div>
+              )}
+
+              {errors.pegawai_ids && (
+                <div className="rounded-xl border border-red-200 bg-red-50 px-3.5 py-2 text-xs font-semibold text-red-700">
+                  {errors.pegawai_ids}
+                </div>
+              )}
 
               {/* Searchable Combobox Pegawai */}
               <div className="flex flex-col sm:flex-row gap-2">

@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\Pegawai;
+use App\Models\PegawaiUpdateRequest;
 use App\Models\UptBidang;
 use App\Models\User;
 use Closure;
@@ -11,6 +12,7 @@ use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Redirect;
+use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Validation\Rule;
 use Inertia\Inertia;
@@ -44,16 +46,56 @@ class ProfileController extends Controller
 
         $pegawai->load('upt');
 
+        $pendingRequest = null;
+        $latestReviewedRequest = null;
+
+        if (Schema::hasTable('pegawai_update_requests')) {
+            $pending = PegawaiUpdateRequest::query()
+                ->where('user_id', $user->id)
+                ->where('status', PegawaiUpdateRequest::STATUS_PENDING)
+                ->latest('id')
+                ->first();
+
+            if ($pending) {
+                $pendingRequest = [
+                    'id' => $pending->id,
+                    'created_at' => $pending->created_at?->toIso8601String(),
+                    'changes' => $pending->diffSummary(),
+                ];
+            }
+
+            $reviewed = PegawaiUpdateRequest::query()
+                ->with('reviewer:id,name')
+                ->where('user_id', $user->id)
+                ->whereIn('status', [PegawaiUpdateRequest::STATUS_APPROVED, PegawaiUpdateRequest::STATUS_REJECTED])
+                ->latest('reviewed_at')
+                ->first();
+
+            if ($reviewed) {
+                $latestReviewedRequest = [
+                    'id' => $reviewed->id,
+                    'status' => $reviewed->status,
+                    'review_note' => $reviewed->review_note,
+                    'reviewer_name' => $reviewed->reviewer?->name ?? 'Admin',
+                    'reviewed_at' => $reviewed->reviewed_at?->toIso8601String(),
+                ];
+            }
+        }
+
         return Inertia::render('Profile/Edit', [
             'mustVerifyEmail' => $user instanceof MustVerifyEmail,
             'status' => session('status'),
             'pegawai' => $pegawai,
             'uptBidangList' => UptBidang::where('is_active', true)->orderBy('nama')->get(['id', 'nama', 'kode']),
+            'requiresApproval' => $user->role !== 'admin',
+            'pendingUpdateRequest' => $pendingRequest,
+            'latestReviewedRequest' => $latestReviewedRequest,
         ]);
     }
 
     /**
      * Update the user's profile information and linked pegawai data.
+     * Non-admin users submit an approval request to Admin so UPT/role data cannot be changed unilaterally.
      */
     public function update(Request $request): RedirectResponse
     {
@@ -103,14 +145,19 @@ class ProfileController extends Controller
 
         if (! $pegawai) {
             $pegawai = Pegawai::create([
-                'nama' => $validated['name'],
-                'nip' => $validated['nip'] ?? '-',
+                'nama' => $user->name,
+                'nip' => '-',
                 'is_active' => true,
             ]);
             $user->update(['pegawai_id' => $pegawai->id]);
         }
 
-        // Handle foto upload / delete
+        // Non-admin: setiap perubahan profil/data pegawai wajib melalui persetujuan Admin.
+        if ($user->role !== 'admin') {
+            return $this->submitForAdminApproval($request, $user, $pegawai, $validated);
+        }
+
+        // Admin Master: langsung diterapkan.
         if ($request->hasFile('foto')) {
             if ($pegawai->foto && Storage::disk('public')->exists($pegawai->foto)) {
                 Storage::disk('public')->delete($pegawai->foto);
@@ -123,47 +170,18 @@ class ProfileController extends Controller
             $pegawai->foto = null;
         }
 
-        // Update data pegawai
         $pegawai->nama = $validated['name'];
-        if (array_key_exists('nip', $validated)) {
-            $pegawai->nip = $validated['nip'];
-        }
-        if (array_key_exists('jabatan', $validated)) {
-            $pegawai->jabatan = $validated['jabatan'];
-        }
-        if (array_key_exists('pangkat', $validated)) {
-            $pegawai->pangkat = $validated['pangkat'];
-        }
-        if (array_key_exists('golongan', $validated)) {
-            $pegawai->golongan = $validated['golongan'];
-        }
-        if (array_key_exists('upt_bidang_id', $validated)) {
-            $pegawai->upt_bidang_id = $validated['upt_bidang_id'];
-        }
-        if (array_key_exists('jenis_kelamin', $validated)) {
-            $pegawai->jenis_kelamin = $validated['jenis_kelamin'];
-        }
-        if (array_key_exists('agama', $validated)) {
-            $pegawai->agama = $validated['agama'];
-        }
-        if (array_key_exists('status_kepegawaian', $validated)) {
-            $pegawai->status_kepegawaian = $validated['status_kepegawaian'];
-        }
-        if (array_key_exists('bank', $validated)) {
-            $pegawai->bank = $validated['bank'];
-        }
-        if (array_key_exists('no_rekening', $validated)) {
-            $pegawai->no_rekening = $validated['no_rekening'];
-        }
-        if (array_key_exists('nama_rekening', $validated)) {
-            $pegawai->nama_rekening = $validated['nama_rekening'];
-        }
-        if (array_key_exists('keterangan', $validated)) {
-            $pegawai->keterangan = $validated['keterangan'];
+        foreach ([
+            'nip', 'jabatan', 'pangkat', 'golongan', 'upt_bidang_id',
+            'jenis_kelamin', 'agama', 'status_kepegawaian', 'bank',
+            'no_rekening', 'nama_rekening', 'keterangan',
+        ] as $field) {
+            if (array_key_exists($field, $validated)) {
+                $pegawai->{$field} = $validated[$field];
+            }
         }
         $pegawai->save();
 
-        // Update user
         $user->name = $validated['name'];
         $user->email = $validated['email'];
         if ($user->isDirty('email')) {
@@ -172,6 +190,27 @@ class ProfileController extends Controller
         $user->save();
 
         return Redirect::route('profile.edit')->with('success', 'Profil dan data pegawai berhasil diperbarui.');
+    }
+
+    /**
+     * Batalkan pengajuan perubahan profil yang masih berstatus PENDING milik user sendiri.
+     */
+    public function cancelUpdateRequest(Request $request): RedirectResponse
+    {
+        $pending = PegawaiUpdateRequest::query()
+            ->where('user_id', $request->user()->id)
+            ->where('status', PegawaiUpdateRequest::STATUS_PENDING)
+            ->get();
+
+        foreach ($pending as $item) {
+            $pendingPhoto = $item->payload['foto'] ?? null;
+            if (is_string($pendingPhoto) && str_starts_with($pendingPhoto, 'pegawai_foto/pending/') && Storage::disk('public')->exists($pendingPhoto)) {
+                Storage::disk('public')->delete($pendingPhoto);
+            }
+            $item->delete();
+        }
+
+        return Redirect::route('profile.edit')->with('success', 'Pengajuan perubahan data pegawai berhasil dibatalkan.');
     }
 
     /**
@@ -193,5 +232,100 @@ class ProfileController extends Controller
         $request->session()->regenerateToken();
 
         return Redirect::to('/');
+    }
+
+    /**
+     * @param  array<string, mixed>  $validated
+     */
+    private function submitForAdminApproval(
+        Request $request,
+        User $user,
+        Pegawai $pegawai,
+        array $validated
+    ): RedirectResponse {
+        $pegawai->loadMissing('upt');
+
+        $newUptId = array_key_exists('upt_bidang_id', $validated)
+            ? ($validated['upt_bidang_id'] ? (int) $validated['upt_bidang_id'] : null)
+            : $pegawai->upt_bidang_id;
+
+        $newUptNama = $newUptId
+            ? UptBidang::query()->whereKey($newUptId)->value('nama')
+            : null;
+
+        $oldData = [
+            'name' => $user->name,
+            'email' => $user->email,
+            'nip' => $pegawai->nip,
+            'upt_bidang_id' => $pegawai->upt_bidang_id,
+            'upt_bidang' => $pegawai->upt?->nama ?: $pegawai->upt_bidang,
+            'jabatan' => $pegawai->jabatan,
+            'pangkat' => $pegawai->pangkat,
+            'golongan' => $pegawai->golongan,
+            'jenis_kelamin' => $pegawai->jenis_kelamin,
+            'agama' => $pegawai->agama,
+            'status_kepegawaian' => $pegawai->status_kepegawaian,
+            'bank' => $pegawai->bank,
+            'no_rekening' => $pegawai->no_rekening,
+            'nama_rekening' => $pegawai->nama_rekening,
+            'keterangan' => $pegawai->keterangan,
+            'foto' => $pegawai->foto,
+        ];
+
+        $payload = [
+            'name' => $validated['name'],
+            'email' => $validated['email'],
+            'upt_bidang_id' => $newUptId,
+            'upt_bidang' => $newUptNama,
+            'hapus_foto' => $request->boolean('hapus_foto'),
+        ];
+
+        foreach ([
+            'nip', 'jabatan', 'pangkat', 'golongan', 'jenis_kelamin',
+            'agama', 'status_kepegawaian', 'bank', 'no_rekening',
+            'nama_rekening', 'keterangan',
+        ] as $field) {
+            if (array_key_exists($field, $validated)) {
+                $payload[$field] = $validated[$field];
+            }
+        }
+
+        if ($request->hasFile('foto')) {
+            $payload['foto'] = $request->file('foto')->store('pegawai_foto/pending', 'public');
+            $payload['hapus_foto'] = false;
+        }
+
+        // Ganti pengajuan PENDING sebelumnya milik user ini agar tidak menumpuk.
+        $existingPending = PegawaiUpdateRequest::query()
+            ->where('user_id', $user->id)
+            ->where('status', PegawaiUpdateRequest::STATUS_PENDING)
+            ->get();
+
+        foreach ($existingPending as $oldReq) {
+            $oldPendingFoto = $oldReq->payload['foto'] ?? null;
+            if (is_string($oldPendingFoto) && str_starts_with($oldPendingFoto, 'pegawai_foto/pending/') && Storage::disk('public')->exists($oldPendingFoto)) {
+                Storage::disk('public')->delete($oldPendingFoto);
+            }
+            $oldReq->delete();
+        }
+
+        $updateRequest = PegawaiUpdateRequest::query()->create([
+            'user_id' => $user->id,
+            'pegawai_id' => $pegawai->id,
+            'status' => PegawaiUpdateRequest::STATUS_PENDING,
+            'payload' => $payload,
+            'old_data' => $oldData,
+        ]);
+
+        if (empty($updateRequest->diffSummary())) {
+            $updateRequest->delete();
+
+            return Redirect::route('profile.edit')->with('success', 'Tidak ada perubahan data yang perlu diajukan.');
+        }
+
+        return Redirect::route('profile.edit')->with(
+            'success',
+            'Pengajuan perubahan profil & data pegawai telah dikirim dan menunggu persetujuan Admin.'
+        );
     }
 }

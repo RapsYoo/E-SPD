@@ -95,7 +95,7 @@ export default function Index({ uptBidang, filters }) {
 
   return (
     <AdminLayout title="Master UPT / Bidang">
-      <Head title="Master UPT / Bidang - e-SPD Pusdiklat Kemlu" />
+      <Head title="Master UPT / Bidang" />
 
       {/* Header */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">

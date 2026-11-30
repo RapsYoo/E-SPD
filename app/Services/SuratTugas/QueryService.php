@@ -4,6 +4,7 @@ namespace App\Services\SuratTugas;
 
 use App\Models\SuratTugas;
 use App\Models\User;
+use App\Services\UptScopeService;
 use App\Support\SuratTugasStatus as S;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 
@@ -24,6 +25,8 @@ class QueryService
 
         if ($user?->role === S::PEGAWAI_ROLE) {
             $query->diikutiPegawai($user->pegawai_id)->whereIn('status', S::PEGAWAI_VISIBLE);
+        } elseif ($user && app(UptScopeService::class)->isDocumentListRestricted($user)) {
+            app(UptScopeService::class)->filterSuratTugasForUser($query, $user);
         }
 
         if (! empty($filters['search'])) {

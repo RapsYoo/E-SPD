@@ -32,6 +32,7 @@ Route::get('/dashboard', [DashboardController::class, 'index'])->middleware('aut
 Route::middleware('auth')->group(function () {
     Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit');
     Route::match(['patch', 'post'], '/profile', [ProfileController::class, 'update'])->name('profile.update');
+    Route::delete('/profile/update-request', [ProfileController::class, 'cancelUpdateRequest'])->name('profile.update-request.cancel');
     Route::delete('/profile', [ProfileController::class, 'destroy'])->name('profile.destroy');
     Route::get('/pegawai/{pegawai}/foto', [PegawaiDirectoryController::class, 'foto'])->name('pegawai.foto');
     Route::get('/template-surat/asset/{filename}', [TemplateSuratController::class, 'asset'])->name('template-surat.asset');
@@ -150,6 +151,10 @@ Route::middleware('auth')->prefix('admin')->name('admin.')->group(function () {
 
     // Master Pegawai (dikontrol RBAC master_pegawai.manage, default: admin)
     Route::middleware('module:master_pegawai.manage')->group(function () {
+        Route::post('pegawai/update-requests/{updateRequest}/approve', [PegawaiController::class, 'approveUpdateRequest'])
+            ->name('pegawai.update-requests.approve');
+        Route::post('pegawai/update-requests/{updateRequest}/reject', [PegawaiController::class, 'rejectUpdateRequest'])
+            ->name('pegawai.update-requests.reject');
         Route::resource('pegawai', PegawaiController::class)->except(['create', 'edit', 'show']);
     });
 

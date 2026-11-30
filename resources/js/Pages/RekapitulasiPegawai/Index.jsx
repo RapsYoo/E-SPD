@@ -855,7 +855,7 @@ export default function Index({
       title="Rekap Jaldis Pegawai"
       variant="analytics"
     >
-      <Head title="Rekap Jaldis Pegawai - e-SPD Pusdiklat Kemlu" />
+      <Head title="Rekap Jaldis Pegawai" />
 
       <style>{`
         @media print {

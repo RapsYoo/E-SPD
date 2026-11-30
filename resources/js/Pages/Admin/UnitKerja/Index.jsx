@@ -95,7 +95,7 @@ export default function Index({ unitKerja, filters }) {
 
   return (
     <AdminLayout title="Master Unit Kerja">
-      <Head title="Master Unit Kerja - e-SPD Pusdiklat Kemlu" />
+      <Head title="Master Unit Kerja" />
 
       {/* Header */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">

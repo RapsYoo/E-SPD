@@ -32,7 +32,7 @@ function getInitials(name = '') {
   return (parts[0][0] + parts[1][0]).toUpperCase();
 }
 
-export default function Index({ pegawai, uptBidangList = [], filters }) {
+export default function Index({ pegawai, uptBidangList = [], filters, pendingUpdates = [] }) {
   const searchTimeout = useRef(null);
   const [search, setSearch] = useState(filters?.search || '');
   const [selectedUpt, setSelectedUpt] = useState(filters?.upt_id || '');
@@ -40,6 +40,34 @@ export default function Index({ pegawai, uptBidangList = [], filters }) {
   const [editingPegawai, setEditingPegawai] = useState(null);
   const [deleteConfirmPegawai, setDeleteConfirmPegawai] = useState(null);
   const [selectedProfilePegawai, setSelectedProfilePegawai] = useState(null);
+  const [processingRequestId, setProcessingRequestId] = useState(null);
+
+  const handleApproveUpdate = (req) => {
+    if (!window.confirm(`Setujui perubahan data pegawai untuk ${req.pegawai_nama}?`)) return;
+    setProcessingRequestId(req.id);
+    router.post(
+      route('admin.pegawai.update-requests.approve', req.id),
+      {},
+      {
+        preserveScroll: true,
+        onFinish: () => setProcessingRequestId(null),
+      }
+    );
+  };
+
+  const handleRejectUpdate = (req) => {
+    const note = window.prompt(`Alasan penolakan perubahan data untuk ${req.pegawai_nama} (opsional):`, '');
+    if (note === null) return;
+    setProcessingRequestId(req.id);
+    router.post(
+      route('admin.pegawai.update-requests.reject', req.id),
+      { review_note: note.trim() || null },
+      {
+        preserveScroll: true,
+        onFinish: () => setProcessingRequestId(null),
+      }
+    );
+  };
 
   const [fotoPreview, setFotoPreview] = useState(null);
 
@@ -175,7 +203,7 @@ export default function Index({ pegawai, uptBidangList = [], filters }) {
 
   return (
     <AdminLayout title="Master Data Pegawai">
-      <Head title="Master Data Pegawai - e-SPD Pusdiklat Kemlu" />
+      <Head title="Master Data Pegawai" />
 
       {/* Page Title Header */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
@@ -196,6 +224,107 @@ export default function Index({ pegawai, uptBidangList = [], filters }) {
           <span>Tambah Pegawai Baru</span>
         </button>
       </div>
+
+      {/* Panel Persetujuan Perubahan Data Pegawai (Anti Perubahan UPT/Data Sepihak) */}
+      {pendingUpdates.length > 0 && (
+        <div className="mb-6 rounded-2xl border border-amber-300 bg-amber-50/80 p-5 shadow-sm">
+          <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
+            <div className="flex items-center gap-2.5">
+              <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-amber-500 text-slate-950 shadow-sm">
+                <ShieldAlert className="h-5 w-5" />
+              </div>
+              <div>
+                <h2 className="text-sm font-extrabold text-slate-900">
+                  Pengajuan Perubahan Data Pegawai ({pendingUpdates.length} Menunggu Persetujuan)
+                </h2>
+                <p className="text-xs text-slate-600">
+                  Perubahan profil/UPT oleh pegawai tidak diterapkan sebelum disetujui Admin.
+                </p>
+              </div>
+            </div>
+          </div>
+
+          <div className="space-y-3">
+            {pendingUpdates.map((req) => (
+              <div
+                key={req.id}
+                className="rounded-xl border border-amber-200 bg-white p-4 shadow-sm"
+              >
+                <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
+                  <div>
+                    <div className="flex flex-wrap items-center gap-2">
+                      <span className="text-sm font-bold text-slate-900">{req.pegawai_nama}</span>
+                      <span className="rounded-full bg-slate-100 px-2 py-0.5 text-[11px] font-semibold text-slate-600 uppercase">
+                        {req.user_role}
+                      </span>
+                      <span className="rounded-full bg-blue-50 px-2 py-0.5 text-[11px] font-semibold text-blue-800">
+                        UPT Saat Ini: {req.pegawai_upt || '-'}
+                      </span>
+                    </div>
+                    <p className="mt-0.5 text-xs text-slate-500">
+                      NIP: {req.pegawai_nip || '-'} &bull; Email: {req.user_email}
+                    </p>
+                  </div>
+
+                  <div className="flex shrink-0 items-center gap-2">
+                    <button
+                      type="button"
+                      disabled={processingRequestId === req.id}
+                      onClick={() => handleApproveUpdate(req)}
+                      className="inline-flex items-center gap-1.5 rounded-xl bg-emerald-600 px-3.5 py-2 text-xs font-bold text-white shadow-sm transition hover:bg-emerald-700 disabled:opacity-50"
+                    >
+                      <Check className="h-4 w-4" />
+                      <span>Setujui</span>
+                    </button>
+                    <button
+                      type="button"
+                      disabled={processingRequestId === req.id}
+                      onClick={() => handleRejectUpdate(req)}
+                      className="inline-flex items-center gap-1.5 rounded-xl border border-rose-200 bg-rose-50 px-3.5 py-2 text-xs font-bold text-rose-700 transition hover:bg-rose-100 disabled:opacity-50"
+                    >
+                      <X className="h-4 w-4" />
+                      <span>Tolak</span>
+                    </button>
+                  </div>
+                </div>
+
+                {req.changes?.length > 0 && (
+                  <div className="mt-3 overflow-x-auto rounded-lg border border-slate-200">
+                    <table className="w-full text-left text-xs">
+                      <thead className="bg-slate-50 text-[11px] font-bold uppercase text-slate-500">
+                        <tr>
+                          <th className="px-3 py-1.5">Kolom</th>
+                          <th className="px-3 py-1.5">Data Saat Ini</th>
+                          <th className="px-3 py-1.5">Diajukan Menjadi</th>
+                        </tr>
+                      </thead>
+                      <tbody className="divide-y divide-slate-100">
+                        {req.changes.map((chg) => (
+                          <tr
+                            key={chg.field}
+                            className={chg.is_sensitive ? 'bg-amber-50/70' : ''}
+                          >
+                            <td className="px-3 py-1.5 font-semibold text-slate-700">
+                              {chg.label}
+                              {chg.is_sensitive && (
+                                <span className="ml-1.5 rounded bg-amber-200 px-1.5 py-0.5 text-[10px] font-bold text-amber-950">
+                                  SENSITIF
+                                </span>
+                              )}
+                            </td>
+                            <td className="px-3 py-1.5 text-slate-500 line-through">{chg.old}</td>
+                            <td className="px-3 py-1.5 font-bold text-slate-900">{chg.new}</td>
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
+                  </div>
+                )}
+              </div>
+            ))}
+          </div>
+        </div>
+      )}
 
       {/* Filters & Search Card */}
       <div className="bg-white rounded-2xl p-4 shadow-sm border border-slate-200/80 mb-6">
