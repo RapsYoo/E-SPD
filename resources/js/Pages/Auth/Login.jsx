@@ -160,14 +160,14 @@ export default function Login({ canResetPassword, status }) {
                     {/* Form Header */}
                     <div className="mb-4">
                         <h2 className="text-lg font-bold text-slate-800">Selamat Datang</h2>
-                        <p className="mt-0.5 text-sm text-slate-500">Silakan masuk ke sistem E-SPD</p>
+                        <p className="mt-0.5 text-sm text-slate-500">Silakan masuk ke sistem PERDIKLAT</p>
                     </div>
 
                     <LoginForm canResetPassword={canResetPassword} status={status} />
 
                     {/* Footer */}
                     <p className="mt-6 text-center text-[10px] text-slate-400">
-                        &copy; {new Date().getFullYear()} E-SPD · Pusdiklat Kemlu RI
+                        &copy; {new Date().getFullYear()} PERDIKLAT · Pusdiklat Kemlu RI
                     </p>
                 </div>
 
@@ -180,9 +180,9 @@ export default function Login({ canResetPassword, status }) {
                     />
                     <div className="absolute inset-0 bg-gradient-to-t from-[#1a3a7c]/60 via-transparent to-transparent" />
                     <div className="absolute bottom-8 left-8 right-8 text-white">
-                        <p className="text-xl font-bold drop-shadow">Pusdiklat Kemlu RI</p>
+                        <p className="text-xl font-bold drop-shadow">PERDIKLAT</p>
                         <p className="mt-1 text-sm text-white/80 drop-shadow">
-                            Sistem E-SPD — Electronic Surat Perjalanan Dinas
+                            Perjalanan Dinas Pusdiklat Kemlu RI
                         </p>
                     </div>
                 </div>

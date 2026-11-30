@@ -269,8 +269,8 @@ export default function Dashboard({
     };
 
     return (
-        <AdminLayout title="Dashboard e-SPD">
-            <Head title="Dashboard - e-SPD Pusdiklat Kemlu" />
+        <AdminLayout title="Dashboard PERDIKLAT">
+            <Head title="Dashboard - PERDIKLAT" />
 
             {/* Header Section */}
             <div className="mb-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">

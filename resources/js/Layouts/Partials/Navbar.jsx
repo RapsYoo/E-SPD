@@ -120,9 +120,9 @@ export default function Navbar({
               />
               <div>
                 <div className="flex items-center">
-                  <span className="font-bold text-lg tracking-wide text-white leading-tight">E-Jaldis Pusdiklat Kemlu</span>
+                  <span className="font-bold text-lg tracking-wide text-white leading-tight">PERDIKLAT</span>
                 </div>
-                <p className="text-xs text-slate-300 hidden sm:block mt-0.5">Sistem Surat Tugas & Perjalanan Dinas</p>
+                <p className="text-xs text-slate-300 hidden sm:block mt-0.5">Perjalanan Dinas Pusdiklat Kemlu RI</p>
               </div>
             </Link>
           </div>

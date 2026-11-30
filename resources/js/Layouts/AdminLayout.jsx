@@ -41,7 +41,7 @@ export default function AdminLayout({ children, title, variant }) {
           {/* Footerbar Copyright & System Version */}
           <footer className="mt-auto bg-white border-t border-slate-200/80 px-4 sm:px-6 lg:px-8 py-3 text-xs text-slate-500 flex flex-col sm:flex-row items-center justify-between gap-2">
             <div>
-              &copy; {new Date().getFullYear()} <strong className="font-semibold text-slate-700">E-Jaldis Pusdiklat Kemlu</strong> &mdash; Pusat Pendidikan dan Pelatihan Kementerian Luar Negeri RI. Hak Cipta Dilindungi.
+              &copy; {new Date().getFullYear()} <strong className="font-semibold text-slate-700">PERDIKLAT</strong> &mdash; Pusat Pendidikan dan Pelatihan Kementerian Luar Negeri RI. Hak Cipta Dilindungi.
             </div>
             <div className="flex items-center space-x-2 text-[11px]">
               <span className="text-slate-400">Versi Sistem</span>
