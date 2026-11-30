@@ -7,6 +7,7 @@ use App\Models\SuratTugas;
 use App\Models\SuratTugasPegawai;
 use App\Models\TiketPerjalanan;
 use App\Models\User;
+use App\Services\TemplateSuratService;
 use App\Support\SuratTugasStatus;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -115,6 +116,9 @@ class TiketPerjalananController extends Controller
                 'jabatan',
                 'unit_kerja',
             ]),
+            'activeTemplate' => app(TemplateSuratService::class)->activeTemplatesMap([
+                TemplateSuratService::JENIS_PENGELUARAN_RIIL,
+            ])[TemplateSuratService::JENIS_PENGELUARAN_RIIL] ?? null,
         ]);
     }
 

@@ -18,6 +18,7 @@ import {
   LogOut,
   Wallet,
   Network,
+  FileCode2,
 } from 'lucide-react';
 
 export default function Sidebar({ sidebarOpen, setSidebarOpen, sidebarCollapsed }) {
@@ -42,7 +43,11 @@ export default function Sidebar({ sidebarOpen, setSidebarOpen, sidebarCollapsed 
   const [suratMenuOpen, setSuratMenuOpen] = useState(true);
   const [rekapMenuOpen, setRekapMenuOpen] = useState(true);
   const [masterMenuOpen, setMasterMenuOpen] = useState(
-    () => currentRoute === '/admin' || (currentRoute.startsWith('/admin/') && !currentRoute.startsWith('/admin/rbac'))
+    () =>
+      currentRoute === '/admin' ||
+      (currentRoute.startsWith('/admin/') &&
+        !currentRoute.startsWith('/admin/rbac') &&
+        !currentRoute.startsWith('/admin/template-surat'))
   );
 
   const isActive = (path) =>
@@ -361,6 +366,27 @@ export default function Sidebar({ sidebarOpen, setSidebarOpen, sidebarCollapsed 
                     )}
                   </div>
                 )}
+              </div>
+            )}
+
+            {/* Menu Terpisah: Template Surat (dikontrol RBAC master_template.manage) */}
+            {can('master_template.manage') && (
+              <div className="pt-1">
+                <Link
+                  href="/admin/template-surat"
+                  className={`w-full flex items-center space-x-3 px-3.5 py-2.5 rounded-lg text-sm font-medium transition ${
+                    isActive('/admin/template-surat')
+                      ? 'bg-amber-500 text-slate-950 font-bold shadow'
+                      : 'text-slate-300 hover:bg-slate-800/80 hover:text-white'
+                  }`}
+                >
+                  <FileCode2
+                    className={`w-5 h-5 ${
+                      isActive('/admin/template-surat') ? 'text-slate-950' : 'text-amber-400'
+                    }`}
+                  />
+                  <span>Template Surat</span>
+                </Link>
               </div>
             )}
 

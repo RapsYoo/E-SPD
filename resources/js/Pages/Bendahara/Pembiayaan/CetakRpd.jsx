@@ -2,6 +2,11 @@ import React, { useState } from 'react';
 import { Head, Link } from '@inertiajs/react';
 import { ArrowLeft, Printer, FileSpreadsheet } from 'lucide-react';
 import { calcRpdItemTotal, formatRupiah, terbilangRupiah } from '@/Utils/terbilang';
+import {
+  buildRpdContext,
+  renderTemplateHtml,
+  TEMPLATE_DOCUMENT_STYLES,
+} from '@/Utils/templateRenderer';
 
 function formatLongDate(value) {
   if (!value) return '-';
@@ -35,7 +40,32 @@ function formatPerincian(item) {
   return `${qty} ${satuan}  x  ${pct}%  x  Rp ${formatRupiah(besaran)}`;
 }
 
-function RpdSingleSheet({ suratTugas, peserta, bendahara, ppk }) {
+function RpdSingleSheet({ suratTugas, peserta, bendahara, ppk, activeTemplate = null }) {
+  if (activeTemplate?.konten_html) {
+    const renderedHtml = renderTemplateHtml(
+      activeTemplate.konten_html,
+      buildRpdContext({
+        suratTugas,
+        peserta,
+        nomorSPD: suratTugas.nomor_spd,
+        ppkNama: ppk?.nama,
+        ppkNip: ppk?.nip,
+        bendaharaNama: bendahara?.nama,
+        bendaharaNip: bendahara?.nip,
+      })
+    );
+
+    return (
+      <article
+        className={`rpd-sheet mx-auto my-6 w-full ${
+          activeTemplate.orientasi === 'landscape' ? 'max-w-[297mm]' : 'max-w-[210mm]'
+        } border border-slate-300 bg-white px-10 py-8 shadow-xl text-[11px] leading-snug text-black`}
+      >
+        <div className="tpl-rendered-document" dangerouslySetInnerHTML={{ __html: renderedHtml }} />
+      </article>
+    );
+  }
+
   const items = Array.isArray(peserta.rpd_items) ? peserta.rpd_items : [];
   const total = items.length > 0
     ? items.reduce((sum, item) => sum + (Number(item.jumlah) || calcRpdItemTotal(item)), 0)
@@ -209,7 +239,7 @@ function RpdSingleSheet({ suratTugas, peserta, bendahara, ppk }) {
   );
 }
 
-export default function CetakRpd({ suratTugas, selectedPesertaId, bendahara, ppk, backUrl }) {
+export default function CetakRpd({ suratTugas, selectedPesertaId, bendahara, ppk, backUrl, activeTemplate = null }) {
   const pegawaiList = Array.isArray(suratTugas.pegawai_list) ? suratTugas.pegawai_list : [];
   const [activeId, setActiveId] = useState(selectedPesertaId || pegawaiList[0]?.id || null);
   const [printAll, setPrintAll] = useState(false);
@@ -222,7 +252,8 @@ export default function CetakRpd({ suratTugas, selectedPesertaId, bendahara, ppk
     <div className="min-h-screen bg-slate-200 text-black font-sans">
       <Head title={`Rincian Biaya Perjalanan Dinas (RPD) - ${suratTugas.nomor_spd || suratTugas.nomor_nota}`} />
       <style>{`
-        @page { size: A4 portrait; margin: 12mm 14mm; }
+        ${TEMPLATE_DOCUMENT_STYLES}
+        @page { size: A4 ${activeTemplate?.orientasi === 'landscape' ? 'landscape' : 'portrait'}; margin: 12mm 14mm; }
         @media print {
           .no-print { display: none !important; }
           body { background: white !important; }
@@ -312,6 +343,7 @@ export default function CetakRpd({ suratTugas, selectedPesertaId, bendahara, ppk
             peserta={peserta}
             bendahara={bendahara}
             ppk={ppk}
+            activeTemplate={activeTemplate}
           />
         ))}
       </main>

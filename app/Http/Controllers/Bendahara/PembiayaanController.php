@@ -9,6 +9,7 @@ use App\Models\SuratTugasPegawai;
 use App\Models\User;
 use App\Services\Admin\RbacService;
 use App\Services\SuratTugas\WorkflowService;
+use App\Services\TemplateSuratService;
 use App\Support\SuratTugasStatus;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\RedirectResponse;
@@ -233,6 +234,9 @@ class PembiayaanController extends Controller
             'bendahara' => $bendahara,
             'ppk' => $ppk,
             'backUrl' => $canManage ? route('bendahara.pembiayaan.index') : route('surat-tugas.show', $suratTugas->id),
+            'activeTemplate' => app(TemplateSuratService::class)->activeTemplatesMap([
+                TemplateSuratService::JENIS_RPD,
+            ])[TemplateSuratService::JENIS_RPD] ?? null,
         ]);
     }
 
@@ -251,6 +255,9 @@ class PembiayaanController extends Controller
             'bendahara' => $bendahara,
             'ppk' => $ppk,
             'backUrl' => $canManage ? route('bendahara.pembiayaan.index') : route('surat-tugas.show', $suratTugas->id),
+            'activeTemplate' => app(TemplateSuratService::class)->activeTemplatesMap([
+                TemplateSuratService::JENIS_NOMINATIF,
+            ])[TemplateSuratService::JENIS_NOMINATIF] ?? null,
         ]);
     }
 

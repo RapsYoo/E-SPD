@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { calcRpdItemTotal, formatRupiah, terbilangRupiah } from '@/Utils/terbilang';
+import { buildRpdContext, renderTemplateHtml } from '@/Utils/templateRenderer';
 
 function formatLongDate(value) {
   if (!value) return '-';
@@ -32,6 +33,7 @@ export default function RpdSheet({
   ppkNip,
   bendaharaNama,
   bendaharaNip,
+  customTemplate = null,
   isActive,
 }) {
   const [selectedId, setSelectedId] = useState(pegawaiList[0]?.id || null);
@@ -80,6 +82,32 @@ export default function RpdSheet({
       )}
 
       {activeList.map((peserta) => {
+        if (customTemplate?.konten_html) {
+          const renderedHtml = renderTemplateHtml(
+            customTemplate.konten_html,
+            buildRpdContext({
+              suratTugas,
+              peserta,
+              nomorSPD,
+              ppkNama,
+              ppkNip,
+              bendaharaNama,
+              bendaharaNip,
+            })
+          );
+
+          return (
+            <div
+              key={peserta.id}
+              className={`print-sheet-rpd mx-auto w-full ${
+                customTemplate.orientasi === 'landscape' ? 'max-w-[297mm]' : 'max-w-[210mm]'
+              } border border-slate-300 bg-white px-8 py-7 shadow text-[11px] leading-snug text-black`}
+            >
+              <div className="tpl-rendered-document" dangerouslySetInnerHTML={{ __html: renderedHtml }} />
+            </div>
+          );
+        }
+
         const items = Array.isArray(peserta.rpd_items) ? peserta.rpd_items : [];
         const total = items.length > 0
           ? items.reduce((sum, item) => sum + (Number(item.jumlah) || calcRpdItemTotal(item)), 0)

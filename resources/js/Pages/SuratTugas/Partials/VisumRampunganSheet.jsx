@@ -1,5 +1,6 @@
 import React from "react";
 import { formatDate } from "./printHelpers";
+import { buildVisumContext, renderTemplateHtml } from "@/Utils/templateRenderer";
 
 function VisumSignatureBlock() {
     return (
@@ -21,9 +22,51 @@ export default function VisumRampunganSheet({
     tujuanPerjalanan = "-",
     ppkNama = "-",
     ppkNip = "-",
+    customTemplate = null,
     isActive = true,
 }) {
     const visumParticipants = pegawaiList.length > 0 ? pegawaiList : [null];
+
+    if (customTemplate?.konten_html) {
+        return (
+            <>
+                {visumParticipants.map((pegawai, index) => {
+                    const renderedHtml = renderTemplateHtml(
+                        customTemplate.konten_html,
+                        buildVisumContext({
+                            suratTugas,
+                            pegawai,
+                            tanggalBerangkat,
+                            tanggalKembali,
+                            tujuanPerjalanan,
+                            ppkNama,
+                            ppkNip,
+                        })
+                    );
+
+                    return (
+                        <section
+                            key={pegawai?.id || pegawai?.nip || index}
+                            className={`print-preview-sheet print-sheet-visum space-y-4 text-[10px] leading-snug ${
+                                isActive ? "" : "hidden"
+                            }`}
+                            style={{
+                                breakAfter:
+                                    index < visumParticipants.length - 1
+                                        ? "page"
+                                        : "auto",
+                            }}
+                        >
+                            <div
+                                className="tpl-rendered-document"
+                                dangerouslySetInnerHTML={{ __html: renderedHtml }}
+                            />
+                        </section>
+                    );
+                })}
+            </>
+        );
+    }
     const multiRoutes = suratTugas.is_multi_trip && Array.isArray(suratTugas.rute_perjalanan) && suratTugas.rute_perjalanan.length > 0
         ? suratTugas.rute_perjalanan
         : null;

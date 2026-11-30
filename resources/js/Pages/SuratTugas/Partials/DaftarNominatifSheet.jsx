@@ -1,5 +1,6 @@
 import React from 'react';
 import { calcRpdItemTotal, formatRupiah } from '@/Utils/terbilang';
+import { buildNominatifContext, renderTemplateHtml } from '@/Utils/templateRenderer';
 
 function formatRangeTanggal(start, end) {
   if (!start && !end) return '-';
@@ -41,9 +42,35 @@ export default function DaftarNominatifSheet({
   ppkNip,
   bendaharaNama,
   bendaharaNip,
+  customTemplate = null,
   isActive,
 }) {
   if (!isActive) return null;
+
+  if (customTemplate?.konten_html) {
+    const renderedHtml = renderTemplateHtml(
+      customTemplate.konten_html,
+      buildNominatifContext({
+        suratTugas,
+        pegawaiList,
+        tujuanPerjalanan,
+        ppkNama,
+        ppkNip,
+        bendaharaNama,
+        bendaharaNip,
+      })
+    );
+
+    return (
+      <div
+        className={`print-sheet-lampiran mx-auto w-full ${
+          customTemplate.orientasi === 'portrait' ? 'max-w-[210mm]' : 'max-w-[297mm]'
+        } border border-slate-300 bg-white px-7 py-6 shadow text-[10px] leading-snug text-black`}
+      >
+        <div className="tpl-rendered-document" dangerouslySetInnerHTML={{ __html: renderedHtml }} />
+      </div>
+    );
+  }
 
   const tanggalDoc = suratTugas.tanggal_rpd || suratTugas.tanggal_surat || suratTugas.tanggal_berangkat;
 

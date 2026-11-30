@@ -1,5 +1,6 @@
 import React from 'react';
 import { formatDate } from './printHelpers';
+import { buildSuratTugasContext, renderTemplateHtml } from '@/Utils/templateRenderer';
 
 export default function SuratTugasSheet({
   suratTugas,
@@ -12,8 +13,39 @@ export default function SuratTugasSheet({
   tahunAnggaran = '-',
   kapusNama = null,
   kapusNip = null,
+  customTemplate = null,
   isActive = true,
 }) {
+  if (customTemplate?.konten_html) {
+    const renderedHtml = renderTemplateHtml(
+      customTemplate.konten_html,
+      buildSuratTugasContext({
+        suratTugas,
+        pegawaiList,
+        nomorST,
+        tanggalSurat,
+        tanggalBerangkat,
+        tanggalKembali,
+        tujuanPerjalanan,
+        tahunAnggaran,
+        kapusNama,
+        kapusNip,
+      })
+    );
+
+    return (
+      <div
+        className={`print-preview-sheet print-sheet-st ${
+          customTemplate.orientasi === 'landscape' ? 'max-w-[297mm]' : 'max-w-[210mm]'
+        } mx-auto my-6 bg-white px-12 sm:px-20 py-8 sm:py-12 shadow-2xl border border-slate-300 doc-st print-hide-border ${
+          isActive ? '' : 'hidden'
+        }`}
+      >
+        <div className="tpl-rendered-document" dangerouslySetInnerHTML={{ __html: renderedHtml }} />
+      </div>
+    );
+  }
+
   return (
     <div
       className={`print-preview-sheet print-sheet-st max-w-[210mm] mx-auto my-6 bg-white px-12 sm:px-20 py-8 sm:py-12 shadow-2xl border border-slate-300 doc-st print-hide-border ${

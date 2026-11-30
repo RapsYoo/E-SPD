@@ -15,6 +15,7 @@ use App\Services\SuratTugas\DraftService;
 use App\Services\SuratTugas\QueryService;
 use App\Services\SuratTugas\SubmissionService;
 use App\Services\SuratTugas\WorkflowService;
+use App\Services\TemplateSuratService;
 use App\Support\SuratTugasStatus;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
@@ -139,6 +140,14 @@ class SuratTugasController extends Controller
                 'nama' => $suratTugas->bendahara_nama_snapshot ?: ($bendaharaUser?->pegawai?->nama ?? $bendaharaUser?->name),
                 'nip' => $suratTugas->bendahara_nip_snapshot ?: $bendaharaUser?->pegawai?->nip,
             ],
+            'activeTemplates' => app(TemplateSuratService::class)->activeTemplatesMap([
+                TemplateSuratService::JENIS_SURAT_TUGAS,
+                TemplateSuratService::JENIS_SPD,
+                TemplateSuratService::JENIS_LAMPIRAN_SPD,
+                TemplateSuratService::JENIS_VISUM,
+                TemplateSuratService::JENIS_RPD,
+                TemplateSuratService::JENIS_NOMINATIF,
+            ]),
         ]);
     }
 
@@ -251,6 +260,14 @@ class SuratTugasController extends Controller
                 'nama' => $suratTugas->bendahara_nama_snapshot ?: ($bendaharaUser?->pegawai?->nama ?? $bendaharaUser?->name),
                 'nip' => $suratTugas->bendahara_nip_snapshot ?: $bendaharaUser?->pegawai?->nip,
             ],
+            'activeTemplates' => app(TemplateSuratService::class)->activeTemplatesMap([
+                TemplateSuratService::JENIS_SURAT_TUGAS,
+                TemplateSuratService::JENIS_SPD,
+                TemplateSuratService::JENIS_LAMPIRAN_SPD,
+                TemplateSuratService::JENIS_VISUM,
+                TemplateSuratService::JENIS_RPD,
+                TemplateSuratService::JENIS_NOMINATIF,
+            ]),
         ]);
     }
 

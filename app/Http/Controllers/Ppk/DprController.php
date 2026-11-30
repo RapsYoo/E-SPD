@@ -9,6 +9,7 @@ use App\Models\SuratTugasPegawai;
 use App\Models\TiketPerjalanan;
 use App\Models\User;
 use App\Services\Admin\RbacService;
+use App\Services\TemplateSuratService;
 use App\Support\SuratTugasStatus;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\RedirectResponse;
@@ -167,6 +168,9 @@ class DprController extends Controller
                 'unit_kerja',
             ]),
             'backUrl' => route('ppk.dpr.index'),
+            'activeTemplate' => app(TemplateSuratService::class)->activeTemplatesMap([
+                TemplateSuratService::JENIS_PENGELUARAN_RIIL,
+            ])[TemplateSuratService::JENIS_PENGELUARAN_RIIL] ?? null,
         ]);
     }
 

@@ -4,6 +4,7 @@ use App\Http\Controllers\Admin\DashboardController as AdminDashboardController;
 use App\Http\Controllers\Admin\PegawaiController;
 use App\Http\Controllers\Admin\RbacController;
 use App\Http\Controllers\Admin\ReferensiController;
+use App\Http\Controllers\Admin\TemplateSuratController;
 use App\Http\Controllers\Admin\UnitKerjaController;
 use App\Http\Controllers\Admin\UptBidangController;
 use App\Http\Controllers\Admin\UserController;
@@ -33,6 +34,7 @@ Route::middleware('auth')->group(function () {
     Route::match(['patch', 'post'], '/profile', [ProfileController::class, 'update'])->name('profile.update');
     Route::delete('/profile', [ProfileController::class, 'destroy'])->name('profile.destroy');
     Route::get('/pegawai/{pegawai}/foto', [PegawaiDirectoryController::class, 'foto'])->name('pegawai.foto');
+    Route::get('/template-surat/asset/{filename}', [TemplateSuratController::class, 'asset'])->name('template-surat.asset');
 
     // P0: proteksi lapis route berbasis modul RBAC dinamis.
     // PENTING: route statis /create harus di atas wildcard {suratTugas} agar tidak dikira id.
@@ -168,6 +170,16 @@ Route::middleware('auth')->prefix('admin')->name('admin.')->group(function () {
         Route::post('referensi/jenis-angkutan', [ReferensiController::class, 'storeJenisAngkutan'])->name('referensi.jenis-angkutan.store');
         Route::put('referensi/jenis-angkutan/{jenisAngkutan}', [ReferensiController::class, 'updateJenisAngkutan'])->name('referensi.jenis-angkutan.update');
         Route::delete('referensi/jenis-angkutan/{jenisAngkutan}', [ReferensiController::class, 'destroyJenisAngkutan'])->name('referensi.jenis-angkutan.destroy');
+    });
+
+    // Template Surat (dikontrol RBAC master_template.manage, default: admin)
+    Route::middleware('module:master_template.manage')->prefix('template-surat')->name('template-surat.')->group(function () {
+        Route::get('/', [TemplateSuratController::class, 'index'])->name('index');
+        Route::post('/', [TemplateSuratController::class, 'store'])->name('store');
+        Route::post('/upload-image', [TemplateSuratController::class, 'uploadImage'])->name('upload-image');
+        Route::post('/{templateSurat}/activate', [TemplateSuratController::class, 'activate'])->name('activate');
+        Route::post('/reset/{jenis}', [TemplateSuratController::class, 'resetDefault'])->name('reset');
+        Route::delete('/{templateSurat}', [TemplateSuratController::class, 'destroy'])->name('destroy');
     });
 });
 

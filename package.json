@@ -25,7 +25,20 @@
         "@laravel/multiplex": "^0.4.1"
     },
     "dependencies": {
+        "@tiptap/extension-color": "^3.35.0",
+        "@tiptap/extension-image": "^3.35.0",
+        "@tiptap/extension-table": "^3.35.0",
+        "@tiptap/extension-table-cell": "^3.35.0",
+        "@tiptap/extension-table-header": "^3.35.0",
+        "@tiptap/extension-table-row": "^3.35.0",
+        "@tiptap/extension-text-align": "^3.35.0",
+        "@tiptap/extension-text-style": "^3.35.0",
+        "@tiptap/extension-underline": "^3.35.0",
+        "@tiptap/pm": "^3.35.0",
+        "@tiptap/react": "^3.35.0",
+        "@tiptap/starter-kit": "^3.35.0",
         "chart.js": "^4.6.1",
+        "dompurify": "^3.5.0",
         "lucide-react": "^1.52.0",
         "mammoth": "^1.13.0",
         "react-chartjs-2": "^5.3.1"

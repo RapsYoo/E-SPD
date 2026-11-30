@@ -8,8 +8,9 @@ import LampiranMatriksSheet from './Partials/LampiranMatriksSheet';
 import VisumRampunganSheet from './Partials/VisumRampunganSheet';
 import RpdSheet from './Partials/RpdSheet';
 import DaftarNominatifSheet from './Partials/DaftarNominatifSheet';
+import { TEMPLATE_DOCUMENT_STYLES } from '@/Utils/templateRenderer';
 
-export default function Print({ suratTugas, kapus = {}, ppk = {}, bendahara = {} }) {
+export default function Print({ suratTugas, kapus = {}, ppk = {}, bendahara = {}, activeTemplates = {} }) {
   const initialDoc = (() => {
     if (typeof window === 'undefined') return 'st';
     const param = new URLSearchParams(window.location.search).get('doc');
@@ -63,12 +64,24 @@ export default function Print({ suratTugas, kapus = {}, ppk = {}, bendahara = {}
     bendaharaNip: bendahara?.nip || suratTugas.bendahara_nip_snapshot || null,
   };
 
-  const isLandscapeDoc = activeDocument === 'lampiran' || activeDocument === 'nominatif';
+  const docToTemplateKey = {
+    st: 'surat_tugas',
+    spd: 'spd',
+    lampiran: 'lampiran_spd',
+    visum: 'visum',
+    rpd: 'rpd',
+    nominatif: 'nominatif',
+  };
+  const activeCustomTemplate = activeTemplates?.[docToTemplateKey[activeDocument]] || null;
+  const isLandscapeDoc = activeCustomTemplate?.orientasi
+    ? activeCustomTemplate.orientasi === 'landscape'
+    : activeDocument === 'lampiran' || activeDocument === 'nominatif';
 
   return (
     <div className="print-document-flow min-h-screen bg-slate-200 font-sans text-black">
       <Head title={`Pratinjau ST & SPD - ${nomorST}`} />
       <style>{`
+        ${TEMPLATE_DOCUMENT_STYLES}
         @media screen {
           .print-preview-sheet table td,
           .print-preview-sheet table th {
@@ -251,36 +264,42 @@ export default function Print({ suratTugas, kapus = {}, ppk = {}, bendahara = {}
       {/* 1. SURAT TUGAS (ST) */}
       <SuratTugasSheet
         {...commonProps}
+        customTemplate={activeTemplates?.surat_tugas || null}
         isActive={activeDocument === 'st'}
       />
 
       {/* 2. SURAT PERJALANAN DINAS (SPD LEMBAR 1) */}
       <SpdSheet
         {...commonProps}
+        customTemplate={activeTemplates?.spd || null}
         isActive={activeDocument === 'spd'}
       />
 
       {/* 3. LAMPIRAN MATRIKS SPD */}
       <LampiranMatriksSheet
         {...commonProps}
+        customTemplate={activeTemplates?.lampiran_spd || null}
         isActive={activeDocument === 'lampiran'}
       />
 
       {/* 4. VISUM RAMPUNGAN */}
       <VisumRampunganSheet
         {...commonProps}
+        customTemplate={activeTemplates?.visum || null}
         isActive={activeDocument === 'visum'}
       />
 
       {/* 5. RPD (RINCIAN BIAYA PERJALANAN DINAS) */}
       <RpdSheet
         {...commonProps}
+        customTemplate={activeTemplates?.rpd || null}
         isActive={activeDocument === 'rpd'}
       />
 
       {/* 6. DAFTAR NOMINATIF BIAYA PERJALANAN DINAS */}
       <DaftarNominatifSheet
         {...commonProps}
+        customTemplate={activeTemplates?.nominatif || null}
         isActive={activeDocument === 'nominatif'}
       />
     </div>

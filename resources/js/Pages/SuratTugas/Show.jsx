@@ -8,6 +8,7 @@ import LampiranMatriksSheet from './Partials/LampiranMatriksSheet';
 import VisumRampunganSheet from './Partials/VisumRampunganSheet';
 import RpdSheet from './Partials/RpdSheet';
 import DaftarNominatifSheet from './Partials/DaftarNominatifSheet';
+import { TEMPLATE_DOCUMENT_STYLES } from '@/Utils/templateRenderer';
 import { 
   FileSignature, 
   CheckCircle2, 
@@ -109,6 +110,7 @@ export default function Show({
   kapus = {},
   ppk = {},
   bendahara = {},
+  activeTemplates = {},
 }) {
   const { auth } = usePage().props;
   const permissions = Array.isArray(auth?.permissions) ? auth.permissions : [];
@@ -723,15 +725,40 @@ export default function Show({
                   box-shadow: 0 10px 15px -3px rgb(15 23 42 / 0.08);
                   font-family: Arial, "Helvetica Neue", Helvetica, sans-serif;
                 }
+                ${TEMPLATE_DOCUMENT_STYLES}
               `}</style>
-              <SuratTugasSheet {...sheetCommonProps} isActive={activeDocTab === 'st'} />
-              <SpdSheet {...sheetCommonProps} isActive={activeDocTab === 'spd'} />
-              <LampiranMatriksSheet {...sheetCommonProps} isActive={activeDocTab === 'lampiran'} />
-              <VisumRampunganSheet {...sheetCommonProps} isActive={activeDocTab === 'visum'} />
+              <SuratTugasSheet
+                {...sheetCommonProps}
+                customTemplate={activeTemplates?.surat_tugas || null}
+                isActive={activeDocTab === 'st'}
+              />
+              <SpdSheet
+                {...sheetCommonProps}
+                customTemplate={activeTemplates?.spd || null}
+                isActive={activeDocTab === 'spd'}
+              />
+              <LampiranMatriksSheet
+                {...sheetCommonProps}
+                customTemplate={activeTemplates?.lampiran_spd || null}
+                isActive={activeDocTab === 'lampiran'}
+              />
+              <VisumRampunganSheet
+                {...sheetCommonProps}
+                customTemplate={activeTemplates?.visum || null}
+                isActive={activeDocTab === 'visum'}
+              />
               {canViewRpd && (
                 <>
-                  <RpdSheet {...sheetCommonProps} isActive={activeDocTab === 'rpd'} />
-                  <DaftarNominatifSheet {...sheetCommonProps} isActive={activeDocTab === 'nominatif'} />
+                  <RpdSheet
+                    {...sheetCommonProps}
+                    customTemplate={activeTemplates?.rpd || null}
+                    isActive={activeDocTab === 'rpd'}
+                  />
+                  <DaftarNominatifSheet
+                    {...sheetCommonProps}
+                    customTemplate={activeTemplates?.nominatif || null}
+                    isActive={activeDocTab === 'nominatif'}
+                  />
                 </>
               )}
             </div>

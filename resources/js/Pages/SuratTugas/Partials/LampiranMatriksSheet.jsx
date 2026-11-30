@@ -1,5 +1,6 @@
 import React from 'react';
 import { formatShortDate } from './printHelpers';
+import { buildLampiranSpdContext, renderTemplateHtml } from '@/Utils/templateRenderer';
 
 export default function LampiranMatriksSheet({
   suratTugas,
@@ -13,8 +14,38 @@ export default function LampiranMatriksSheet({
   tujuanPerjalanan = '-',
   ppkNama = '-',
   ppkNip = '-',
+  customTemplate = null,
   isActive = true,
 }) {
+  if (customTemplate?.konten_html) {
+    const renderedHtml = renderTemplateHtml(
+      customTemplate.konten_html,
+      buildLampiranSpdContext({
+        suratTugas,
+        pegawaiList,
+        nomorST,
+        nomorSPD,
+        tanggalSurat,
+        tanggalSuratRaw,
+        tanggalBerangkat,
+        tanggalKembali,
+        tujuanPerjalanan,
+        ppkNama,
+        ppkNip,
+      })
+    );
+
+    return (
+      <section
+        className={`print-preview-sheet print-sheet-lampiran space-y-5 text-[10px] leading-snug ${
+          isActive ? '' : 'hidden'
+        }`}
+      >
+        <div className="tpl-rendered-document" dangerouslySetInnerHTML={{ __html: renderedHtml }} />
+      </section>
+    );
+  }
+
   return (
     <section
       className={`print-preview-sheet print-sheet-lampiran space-y-5 text-[10px] leading-snug ${

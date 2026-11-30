@@ -212,6 +212,13 @@ class RbacService
             'description' => 'Menampilkan menu Biaya & Angkutan di sidebar & mengizinkan pengelolaan tingkat biaya dan jenis angkutan.',
             'route_hint' => '/admin/referensi',
         ],
+        [
+            'key' => 'master_template.manage',
+            'category' => 'Direktori & Master Database',
+            'label' => 'Kelola Template Surat (Editor & Versi)',
+            'description' => 'Menampilkan menu Template Surat di sidebar & mengizinkan penyuntingan format kop, isi, dan aktivasi versi template untuk seluruh dokumen cetak.',
+            'route_hint' => '/admin/template-surat',
+        ],
     ];
 
     /**

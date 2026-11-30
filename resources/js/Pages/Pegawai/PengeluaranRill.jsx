@@ -1,6 +1,11 @@
 import React from 'react';
 import { Head, Link } from '@inertiajs/react';
 import { ArrowLeft, Printer } from 'lucide-react';
+import {
+  buildPengeluaranRiilContext,
+  renderTemplateHtml,
+  TEMPLATE_DOCUMENT_STYLES,
+} from '@/Utils/templateRenderer';
 
 function formatDate(value) {
   if (!value) return '-';
@@ -11,7 +16,7 @@ function formatDate(value) {
     : date.toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: 'numeric' });
 }
 
-export default function PengeluaranRill({ suratTugas, pegawai, backUrl = null }) {
+export default function PengeluaranRill({ suratTugas, pegawai, backUrl = null, activeTemplate = null }) {
   const tujuan = [
     suratTugas.tempat_tujuan,
     suratTugas.kategori_perjalanan === 'LUAR_NEGERI' ? suratTugas.negara_tujuan : null,
@@ -21,7 +26,8 @@ export default function PengeluaranRill({ suratTugas, pegawai, backUrl = null })
     <div className="min-h-screen bg-slate-200 text-black">
       <Head title={`Daftar Pengeluaran Riil - ${suratTugas.nomor_st || suratTugas.id}`} />
       <style>{`
-        @page { size: A4 portrait; margin: 15mm; }
+        ${TEMPLATE_DOCUMENT_STYLES}
+        @page { size: A4 ${activeTemplate?.orientasi === 'landscape' ? 'landscape' : 'portrait'}; margin: 15mm; }
         @media print {
           .no-print { display: none !important; }
           .expense-sheet { width: 100% !important; margin: 0 !important; border: 0 !important; box-shadow: none !important; }
@@ -43,6 +49,23 @@ export default function PengeluaranRill({ suratTugas, pegawai, backUrl = null })
         </button>
       </div>
 
+      {activeTemplate?.konten_html ? (
+        <main
+          className={`expense-sheet mx-auto my-6 w-full ${
+            activeTemplate.orientasi === 'landscape' ? 'max-w-[297mm]' : 'max-w-[210mm]'
+          } border border-slate-300 bg-white p-8 shadow-xl sm:p-12`}
+        >
+          <div
+            className="tpl-rendered-document"
+            dangerouslySetInnerHTML={{
+              __html: renderTemplateHtml(
+                activeTemplate.konten_html,
+                buildPengeluaranRiilContext({ suratTugas, pegawai })
+              ),
+            }}
+          />
+        </main>
+      ) : (
       <main className="expense-sheet mx-auto my-6 w-full max-w-[210mm] border border-slate-300 bg-white p-8 shadow-xl sm:p-12">
         <header className="mb-6 text-center">
           <img src="/images/kemlu-logo.webp" alt="Lambang Kementerian Luar Negeri" className="mx-auto mb-2 h-16 w-auto object-contain" />
@@ -120,6 +143,7 @@ export default function PengeluaranRill({ suratTugas, pegawai, backUrl = null })
           </div>
         </div>
       </main>
+      )}
     </div>
   );
 }

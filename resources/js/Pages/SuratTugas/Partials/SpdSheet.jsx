@@ -1,5 +1,6 @@
 import React from 'react';
 import { spellNumber } from './printHelpers';
+import { buildSpdContext, renderTemplateHtml } from '@/Utils/templateRenderer';
 
 export default function SpdSheet({
   suratTugas,
@@ -13,8 +14,40 @@ export default function SpdSheet({
   tahunAnggaran = '-',
   ppkNama = '-',
   ppkNip = '-',
+  customTemplate = null,
   isActive = true,
 }) {
+  if (customTemplate?.konten_html) {
+    const renderedHtml = renderTemplateHtml(
+      customTemplate.konten_html,
+      buildSpdContext({
+        suratTugas,
+        pegawaiList,
+        nomorST,
+        nomorSPD,
+        tanggalSurat,
+        tanggalBerangkat,
+        tanggalKembali,
+        tujuanPerjalanan,
+        tahunAnggaran,
+        ppkNama,
+        ppkNip,
+      })
+    );
+
+    return (
+      <div
+        className={`print-preview-sheet print-sheet-spd ${
+          customTemplate.orientasi === 'landscape' ? 'max-w-[297mm]' : 'max-w-[210mm]'
+        } mx-auto my-6 bg-white px-10 sm:px-16 py-6 sm:py-10 shadow-2xl border border-slate-300 doc-st print-hide-border ${
+          isActive ? '' : 'hidden'
+        }`}
+      >
+        <div className="tpl-rendered-document" dangerouslySetInnerHTML={{ __html: renderedHtml }} />
+      </div>
+    );
+  }
+
   const pegawaiMain = pegawaiList[0] || { nama: '-', nip: '-', pangkat: '-', golongan: '-', jabatan: '-' };
   const multiPegawai = pegawaiList.length > 1;
   const pengikutList = pegawaiList.slice(1);

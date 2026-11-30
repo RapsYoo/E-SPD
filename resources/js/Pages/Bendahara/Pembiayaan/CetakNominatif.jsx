@@ -2,6 +2,11 @@ import React from 'react';
 import { Head, Link } from '@inertiajs/react';
 import { ArrowLeft, Printer, FileText } from 'lucide-react';
 import { calcRpdItemTotal, formatRupiah } from '@/Utils/terbilang';
+import {
+  buildNominatifContext,
+  renderTemplateHtml,
+  TEMPLATE_DOCUMENT_STYLES,
+} from '@/Utils/templateRenderer';
 
 function formatRangeTanggal(start, end) {
   if (!start && !end) return '-';
@@ -35,7 +40,7 @@ function formatMonthYear(value) {
     : d.toLocaleDateString('id-ID', { month: 'long', year: 'numeric' });
 }
 
-export default function CetakNominatif({ suratTugas, bendahara, ppk, backUrl }) {
+export default function CetakNominatif({ suratTugas, bendahara, ppk, backUrl, activeTemplate = null }) {
   const pegawaiList = Array.isArray(suratTugas.pegawai_list) ? suratTugas.pegawai_list : [];
   const tujuan = [
     suratTugas.tempat_tujuan,
@@ -75,7 +80,8 @@ export default function CetakNominatif({ suratTugas, bendahara, ppk, backUrl }) 
     <div className="min-h-screen bg-slate-200 text-black font-sans">
       <Head title={`Daftar Nominatif Biaya Perjalanan Dinas - ${suratTugas.perihal_nota}`} />
       <style>{`
-        @page { size: A4 landscape; margin: 10mm 12mm; }
+        ${TEMPLATE_DOCUMENT_STYLES}
+        @page { size: A4 ${activeTemplate?.orientasi === 'portrait' ? 'portrait' : 'landscape'}; margin: 10mm 12mm; }
         @media print {
           .no-print { display: none !important; }
           body { background: white !important; }
@@ -123,6 +129,31 @@ export default function CetakNominatif({ suratTugas, bendahara, ppk, backUrl }) 
 
       {/* Landscape Sheet */}
       <main className="px-4 py-4">
+        {activeTemplate?.konten_html ? (
+          <article
+            className={`nominatif-sheet mx-auto w-full ${
+              activeTemplate.orientasi === 'portrait' ? 'max-w-[210mm]' : 'max-w-[297mm]'
+            } border border-slate-300 bg-white px-8 py-7 shadow-xl text-[10.5px] leading-snug text-black`}
+          >
+            <div
+              className="tpl-rendered-document"
+              dangerouslySetInnerHTML={{
+                __html: renderTemplateHtml(
+                  activeTemplate.konten_html,
+                  buildNominatifContext({
+                    suratTugas,
+                    pegawaiList,
+                    tujuanPerjalanan: tujuan,
+                    ppkNama: ppk?.nama,
+                    ppkNip: ppk?.nip,
+                    bendaharaNama: bendahara?.nama,
+                    bendaharaNip: bendahara?.nip,
+                  })
+                ),
+              }}
+            />
+          </article>
+        ) : (
         <article className="nominatif-sheet mx-auto w-full max-w-[297mm] border border-slate-300 bg-white px-8 py-7 shadow-xl text-[10.5px] leading-snug text-black">
           {/* Kop Kiri Atas */}
           <div className="mb-4 inline-block border-b border-black pb-1 text-center text-[10.5px] font-medium">
@@ -268,6 +299,7 @@ export default function CetakNominatif({ suratTugas, bendahara, ppk, backUrl }) 
             </div>
           </div>
         </article>
+        )}
       </main>
     </div>
   );
