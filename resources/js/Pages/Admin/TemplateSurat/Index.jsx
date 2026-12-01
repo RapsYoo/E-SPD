@@ -390,7 +390,7 @@ export default function Index({ types = [], selectedType }) {
                 </div>
                 <div className="overflow-x-auto p-4 sm:p-6">
                   <div
-                    className={`mx-auto bg-white shadow-2xl border border-slate-300 px-10 py-8 sm:px-14 sm:py-10 ${
+                    className={`mx-auto template-paper bg-white shadow-2xl border border-slate-300 px-10 py-8 sm:px-14 sm:py-10 ${
                       orientasi === 'landscape' ? 'w-[297mm] max-w-full' : 'w-[210mm] max-w-full'
                     }`}
                   >

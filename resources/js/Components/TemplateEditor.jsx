@@ -754,7 +754,7 @@ const TemplateEditor = forwardRef(function TemplateEditor(
       {/* Kertas A4 Canvas */}
       <div className="overflow-x-auto bg-slate-200/80 p-4 sm:p-6">
         <div
-          className={`mx-auto bg-white shadow-xl border border-slate-300 transition-all ${
+          className={`mx-auto template-paper bg-white shadow-xl border border-slate-300 transition-all ${
             orientasi === 'landscape' ? 'w-[297mm] max-w-full' : 'w-[210mm] max-w-full'
           }`}
           style={{

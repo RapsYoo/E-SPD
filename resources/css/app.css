@@ -22,6 +22,11 @@ body {
     background-color: #1e2030 !important;
 }
 
+:root[data-theme="dark"] .template-paper {
+    background-color: #ffffff !important;
+    color: #000000;
+}
+
 :root[data-theme="dark"] .bg-gray-50,
 :root[data-theme="dark"] .bg-slate-50,
 :root[data-theme="dark"] .bg-slate-50\/60,
@@ -262,6 +267,32 @@ body {
 :root[data-theme="dark"] select,
 :root[data-theme="dark"] textarea {
     color-scheme: dark;
+}
+
+:root[data-theme="dark"] input:not([type]),
+:root[data-theme="dark"] input[type="text"],
+:root[data-theme="dark"] input[type="email"],
+:root[data-theme="dark"] input[type="password"],
+:root[data-theme="dark"] input[type="search"],
+:root[data-theme="dark"] input[type="number"],
+:root[data-theme="dark"] input[type="tel"],
+:root[data-theme="dark"] input[type="url"],
+:root[data-theme="dark"] input[type="date"],
+:root[data-theme="dark"] input[type="datetime-local"],
+:root[data-theme="dark"] input[type="month"],
+:root[data-theme="dark"] input[type="week"],
+:root[data-theme="dark"] input[type="time"],
+:root[data-theme="dark"] select,
+:root[data-theme="dark"] textarea {
+    color: #e2e8f0 !important;
+    background-color: #25283a !important;
+    border-color: #4b5068 !important;
+}
+
+:root[data-theme="dark"] input::placeholder,
+:root[data-theme="dark"] textarea::placeholder {
+    color: #a4adc2;
+    opacity: 1;
 }
 
 body[data-submitting="true"] button[type="submit"],

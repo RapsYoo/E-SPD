@@ -371,6 +371,14 @@
     background-color: #492c36 !important;
 }
 
+:root[data-theme="dark"] .rekap-table tbody tr:nth-child(odd) {
+    background-color: #1e2030 !important;
+}
+
+:root[data-theme="dark"] .rekap-table tbody tr:nth-child(even) {
+    background-color: #25283a !important;
+}
+
 .rekap-analytics[data-theme="dark"] .rekap-icon-warning {
     color: #f8d78e;
 }
