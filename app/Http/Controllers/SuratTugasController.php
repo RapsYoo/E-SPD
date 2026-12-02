@@ -126,7 +126,7 @@ class SuratTugasController extends Controller
             'authUserId' => $user?->id,
             'logs' => $isPegawai ? [] : $suratTugas->logs,
             'attachments' => $isPegawai ? [] : $this->attachments->payload($suratTugas),
-            'runningNumber' => app(RbacService::class)->hasPermission($user, 'surat_tugas.penomoran')
+            'runningNumber' => app(RbacService::class)->hasAnyPermission($user, ['surat_tugas.disposisi', 'surat_tugas.penomoran'])
                 ? $this->queries->lastNumbered()
                 : null,
             'kapus' => [

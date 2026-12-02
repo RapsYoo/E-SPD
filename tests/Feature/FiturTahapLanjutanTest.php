@@ -208,6 +208,7 @@ class FiturTahapLanjutanTest extends TestCase
         $surat = $this->makeSurat($admin, S::MENUNGGU_DISPOSISI_KAPUS);
         $this->actingAs($kapusUser)->post("/surat-tugas/{$surat->id}/disposisi", [
             'kapus_decision' => 'YA',
+            'nomor_st' => 'ST/KAPUS/SNAPSHOT/001',
             'catatan_kapus' => 'Setuju lanjutkan',
         ])->assertRedirect();
 

@@ -43,6 +43,7 @@ class SuratTugasP1Test extends TestCase
         $this->actingAs($kapus)
             ->post(route('surat-tugas.disposisi', $surat->id), [
                 'kapus_decision' => 'YA',
+                'nomor_st' => 'ST/P1/2026/001',
                 'catatan_kapus' => 'Setuju',
             ])
             ->assertRedirect();

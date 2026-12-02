@@ -52,19 +52,34 @@ class WorkflowService
         $kapus = $this->kapusAktif($user);
 
         $dari = $suratTugas->status;
-        $suratTugas->update([
-            'kapus_decision' => $validated['kapus_decision'],
-            'catatan_kapus' => $validated['catatan_kapus'] ?? null,
-            'kapus_nama_snapshot' => $validated['kapus_decision'] === 'YA'
-                ? ($kapus['nama'] ?? $suratTugas->kapus_nama_snapshot)
-                : $suratTugas->kapus_nama_snapshot,
-            'kapus_nip_snapshot' => $validated['kapus_decision'] === 'YA'
-                ? ($kapus['nip'] ?? $suratTugas->kapus_nip_snapshot)
-                : $suratTugas->kapus_nip_snapshot,
-            'status' => $status,
-            'draft_data' => $draftData ?: null,
-        ]);
-        $this->audit->log($suratTugas->fresh(), 'DISPOSISI_'.$validated['kapus_decision'], $dari, $status, $validated['catatan_kapus'] ?? null);
+        $nomorSt = $validated['kapus_decision'] === 'YA'
+            ? (trim((string) ($validated['nomor_st'] ?? $suratTugas->nomor_st)) ?: null)
+            : $suratTugas->nomor_st;
+
+        try {
+            $suratTugas->update([
+                'kapus_decision' => $validated['kapus_decision'],
+                'catatan_kapus' => $validated['catatan_kapus'] ?? null,
+                'nomor_st' => $nomorSt,
+                'kapus_nama_snapshot' => $validated['kapus_decision'] === 'YA'
+                    ? ($kapus['nama'] ?? $suratTugas->kapus_nama_snapshot)
+                    : $suratTugas->kapus_nama_snapshot,
+                'kapus_nip_snapshot' => $validated['kapus_decision'] === 'YA'
+                    ? ($kapus['nip'] ?? $suratTugas->kapus_nip_snapshot)
+                    : $suratTugas->kapus_nip_snapshot,
+                'status' => $status,
+                'draft_data' => $draftData ?: null,
+            ]);
+        } catch (UniqueConstraintViolationException $e) {
+            throw new WorkflowException('Nomor ST sudah dipakai surat lain. Gunakan nomor berbeda.', 0, $e);
+        }
+
+        $keterangan = $validated['catatan_kapus'] ?? null;
+        if ($validated['kapus_decision'] === 'YA' && $nomorSt) {
+            $keterangan = trim('No. ST: '.$nomorSt.($keterangan ? ' | '.$keterangan : ''));
+        }
+
+        $this->audit->log($suratTugas->fresh(), 'DISPOSISI_'.$validated['kapus_decision'], $dari, $status, $keterangan);
     }
 
     // Step 4: Penomoran Resmi TU
@@ -82,10 +97,12 @@ class WorkflowService
         try {
             // P1: lock baris agar dua TU tidak bisa rebut nomor yang sama.
             $dari = $suratTugas->status;
-            DB::transaction(function () use ($suratTugas, $validated, $draftData, $kapus, $ppk) {
+            $resolvedNomorSt = ! empty($validated['nomor_st']) ? $validated['nomor_st'] : $suratTugas->nomor_st;
+
+            DB::transaction(function () use ($suratTugas, $validated, $draftData, $kapus, $ppk, $resolvedNomorSt) {
                 SuratTugas::whereKey($suratTugas->id)->lockForUpdate()->firstOrFail();
                 $suratTugas->update([
-                    'nomor_st' => $validated['nomor_st'],
+                    'nomor_st' => $resolvedNomorSt,
                     'nomor_spd' => $validated['nomor_spd'],
                     'tanggal_surat' => $validated['tanggal_surat'],
                     'status' => S::SELESAI_TERBIT,
@@ -97,7 +114,7 @@ class WorkflowService
                     'draft_data' => $draftData ?: null,
                 ]);
             });
-            $this->audit->log($suratTugas->fresh(), 'PENOMORAN', $dari, S::SELESAI_TERBIT, 'ST: '.$validated['nomor_st'].' | SPD: '.$validated['nomor_spd']);
+            $this->audit->log($suratTugas->fresh(), 'PENOMORAN', $dari, S::SELESAI_TERBIT, 'ST: '.$resolvedNomorSt.' | SPD: '.$validated['nomor_spd']);
         } catch (UniqueConstraintViolationException $e) {
             throw new WorkflowException('Nomor ST/SPD sudah dipakai surat lain. Gunakan nomor berbeda.', 0, $e);
         }
@@ -162,6 +179,7 @@ class WorkflowService
 
         $suratTugas->update([
             'status' => S::DRAFT,
+            'nomor_st' => null,
             'kapus_decision' => null,
             'kapus_nama_snapshot' => null,
             'kapus_nip_snapshot' => null,
@@ -194,6 +212,7 @@ class WorkflowService
         $dari = $suratTugas->status;
         $suratTugas->update([
             'status' => S::DRAFT,
+            'nomor_st' => null,
             'kapus_decision' => null,
             'kapus_nama_snapshot' => null,
             'kapus_nip_snapshot' => null,

@@ -53,6 +53,7 @@ class ActorDraftRequest extends FormRequest
             'kapus' => [
                 'actor' => 'required|in:kapus',
                 'kapus_decision' => 'nullable|in:YA,REVISI,STOP',
+                'nomor_st' => 'nullable|string|max:255',
                 'catatan_kapus' => 'nullable|string|max:5000',
             ],
             'tu' => [

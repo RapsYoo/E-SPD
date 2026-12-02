@@ -5,6 +5,7 @@ namespace App\Services\Admin;
 use App\Models\RolePermission;
 use App\Models\User;
 use App\Models\UserPermission;
+use App\Services\UptScopeService;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
@@ -322,10 +323,17 @@ class RbacService
             return $this->allModuleKeys();
         }
 
-        return array_values(array_unique([
+        $permissions = [
             ...$this->permissionsForRole((string) $user->role),
             ...$this->extraPermissionsForUser($user),
-        ]));
+        ];
+
+        // PIC / Pemohon yang berada di UPT TU otomatis berhak melakukan penomoran SPD (TU).
+        if (app(UptScopeService::class)->isTuUser($user)) {
+            $permissions[] = 'surat_tugas.penomoran';
+        }
+
+        return array_values(array_unique($permissions));
     }
 
     /**

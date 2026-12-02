@@ -14,10 +14,17 @@ class PenomoranRequest extends FormRequest
 
     public function rules(): array
     {
-        $id = $this->route('suratTugas')?->id;
+        $suratTugas = $this->route('suratTugas');
+        $id = $suratTugas?->id;
+        $hasExistingSt = ! empty($suratTugas?->nomor_st);
 
         return [
-            'nomor_st' => ['required', 'string', 'max:255', Rule::unique('surat_tugas', 'nomor_st')->ignore($id)],
+            'nomor_st' => [
+                $hasExistingSt ? 'nullable' : 'required',
+                'string',
+                'max:255',
+                Rule::unique('surat_tugas', 'nomor_st')->ignore($id),
+            ],
             'nomor_spd' => ['required', 'string', 'max:255', Rule::unique('surat_tugas', 'nomor_spd')->ignore($id)],
             'tanggal_surat' => 'required|date',
         ];

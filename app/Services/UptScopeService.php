@@ -161,8 +161,36 @@ class UptScopeService
     }
 
     /**
+     * Apakah pengguna merupakan petugas TU (role `tu` atau PIC/Pemohon yang berada di UPT TU / Tata Usaha).
+     */
+    public function isTuUser(?User $user): bool
+    {
+        if (! $user) {
+            return false;
+        }
+
+        if ($user->role === 'tu') {
+            return true;
+        }
+
+        if ($user->role !== 'pemohon') {
+            return false;
+        }
+
+        $upt = $this->resolveUserUpt($user);
+        $nama = strtolower(trim((string) ($upt['nama'] ?? '')));
+        if ($nama === '') {
+            return false;
+        }
+
+        return in_array($nama, ['tu', 'upt tu', 'tata usaha', 'upt tata usaha', 'subbagian tata usaha', 'subbagian tu'], true)
+            || str_contains($nama, 'tata usaha');
+    }
+
+    /**
      * Filter query SuratTugas agar PIC UPT (pemohon/sespalu) melihat usulan miliknya sendiri
      * atau usulan lain yang berasal dari UPT yang sama.
+     * Khusus PIC TU, ikut menampilkan seluruh surat yang menunggu penomoran SPD atau sudah terbit agar dapat diproses.
      */
     public function filterSuratTugasForUser(Builder $query, ?User $user): Builder
     {
@@ -171,9 +199,14 @@ class UptScopeService
         }
 
         $upt = $this->resolveUserUpt($user);
+        $isTuPic = $this->isTuUser($user);
 
-        return $query->where(function (Builder $q) use ($user, $upt): void {
+        return $query->where(function (Builder $q) use ($user, $upt, $isTuPic): void {
             $q->where('user_id', $user->id);
+
+            if ($isTuPic) {
+                $q->orWhereIn('status', ['MENUNGGU_PENOMORAN_TU', 'SELESAI_TERBIT']);
+            }
 
             if ($upt['id'] !== null || $upt['nama'] !== null) {
                 $q->orWhereHas('user.pegawai', function (Builder $pq) use ($upt): void {
