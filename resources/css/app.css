@@ -234,6 +234,10 @@ body {
 /* Pastikan lembaran kertas cetak & kanvas editor A4 tetap putih dengan tinta gelap di Dark Mode */
 :root[data-theme="dark"] .template-paper,
 :root[data-theme="dark"] .print-preview-sheet,
+:root[data-theme="dark"] .print-sheet-st,
+:root[data-theme="dark"] .print-sheet-spd,
+:root[data-theme="dark"] .print-sheet-lampiran,
+:root[data-theme="dark"] .print-sheet-visum,
 :root[data-theme="dark"] .print-sheet-rpd,
 :root[data-theme="dark"] .rpd-sheet,
 :root[data-theme="dark"] .nominatif-sheet,
@@ -251,6 +255,8 @@ body {
 :root[data-theme="dark"] .print-preview-sheet .text-slate-800,
 :root[data-theme="dark"] .print-preview-sheet .text-slate-700,
 :root[data-theme="dark"] .print-preview-sheet .text-black,
+:root[data-theme="dark"] .print-sheet-lampiran .text-slate-900,
+:root[data-theme="dark"] .print-sheet-lampiran .text-black,
 :root[data-theme="dark"] .print-sheet-rpd .text-slate-900,
 :root[data-theme="dark"] .print-sheet-rpd .text-black,
 :root[data-theme="dark"] .rpd-sheet .text-slate-900,
@@ -273,6 +279,7 @@ body {
 }
 
 :root[data-theme="dark"] .print-preview-sheet .bg-slate-200\/80,
+:root[data-theme="dark"] .print-sheet-lampiran .bg-slate-200\/80,
 :root[data-theme="dark"] .nominatif-sheet .bg-slate-200\/80 {
     background-color: #e2e8f0 !important;
     color: #000000 !important;
@@ -280,6 +287,8 @@ body {
 
 :root[data-theme="dark"] .print-preview-sheet td,
 :root[data-theme="dark"] .print-preview-sheet th,
+:root[data-theme="dark"] .print-sheet-lampiran td,
+:root[data-theme="dark"] .print-sheet-lampiran th,
 :root[data-theme="dark"] .print-sheet-rpd td,
 :root[data-theme="dark"] .print-sheet-rpd th,
 :root[data-theme="dark"] .rpd-sheet td,
