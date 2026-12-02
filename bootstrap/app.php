@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Middleware\EnsureSingleDeviceSession;
 use App\Http\Middleware\EnsureUserHasModuleAccess;
 use App\Http\Middleware\EnsureUserHasRole;
 use App\Http\Middleware\HandleInertiaRequests;
@@ -17,6 +18,7 @@ return Application::configure(basePath: dirname(__DIR__))
     )
     ->withMiddleware(function (Middleware $middleware): void {
         $middleware->web(append: [
+            EnsureSingleDeviceSession::class,
             HandleInertiaRequests::class,
             AddLinkHeadersForPreloadedAssets::class,
         ]);
