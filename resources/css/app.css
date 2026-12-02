@@ -18,7 +18,9 @@ body {
     color: #e2e8f0;
 }
 
-:root[data-theme="dark"] .bg-white {
+:root[data-theme="dark"] .bg-white,
+:root[data-theme="dark"] .odd\:bg-white:nth-child(odd),
+:root[data-theme="dark"] .even\:bg-white:nth-child(even) {
     background-color: #1e2030 !important;
 }
 
@@ -31,22 +33,31 @@ body {
 :root[data-theme="dark"] .bg-slate-50,
 :root[data-theme="dark"] .bg-slate-50\/60,
 :root[data-theme="dark"] .bg-slate-50\/70,
-:root[data-theme="dark"] .bg-slate-50\/80 {
+:root[data-theme="dark"] .bg-slate-50\/80,
+:root[data-theme="dark"] .bg-slate-50\/90,
+:root[data-theme="dark"] .even\:bg-slate-50:nth-child(even),
+:root[data-theme="dark"] .even\:bg-slate-50\/70:nth-child(even),
+:root[data-theme="dark"] .odd\:bg-slate-50:nth-child(odd) {
     background-color: #191b29 !important;
 }
 
 :root[data-theme="dark"] .bg-gray-100,
-:root[data-theme="dark"] .bg-slate-100 {
+:root[data-theme="dark"] .bg-slate-100,
+:root[data-theme="dark"] .bg-slate-100\/90 {
     background-color: #202233 !important;
 }
 
 :root[data-theme="dark"] .bg-gray-200,
-:root[data-theme="dark"] .bg-slate-200 {
+:root[data-theme="dark"] .bg-slate-200,
+:root[data-theme="dark"] .bg-slate-200\/70,
+:root[data-theme="dark"] .bg-slate-200\/80,
+:root[data-theme="dark"] .bg-slate-300\/80 {
     background-color: #2b2e40 !important;
 }
 
 :root[data-theme="dark"] .bg-blue-50,
 :root[data-theme="dark"] .bg-blue-100,
+:root[data-theme="dark"] .bg-blue-100\/70,
 :root[data-theme="dark"] .bg-indigo-50,
 :root[data-theme="dark"] .bg-indigo-100,
 :root[data-theme="dark"] .bg-sky-50 {
@@ -55,14 +66,16 @@ body {
 
 :root[data-theme="dark"] .bg-emerald-50,
 :root[data-theme="dark"] .bg-emerald-100,
-:root[data-theme="dark"] .bg-green-50 {
+:root[data-theme="dark"] .bg-green-50,
+:root[data-theme="dark"] .bg-green-100 {
     background-color: #20382f !important;
 }
 
 :root[data-theme="dark"] .bg-amber-50,
 :root[data-theme="dark"] .bg-amber-100,
 :root[data-theme="dark"] .bg-amber-200,
-:root[data-theme="dark"] .bg-yellow-50 {
+:root[data-theme="dark"] .bg-yellow-50,
+:root[data-theme="dark"] .bg-yellow-100 {
     background-color: #3a3222 !important;
 }
 
@@ -75,6 +88,7 @@ body {
 
 :root[data-theme="dark"] .bg-emerald-50\/25,
 :root[data-theme="dark"] .bg-emerald-50\/50,
+:root[data-theme="dark"] .bg-emerald-50\/60,
 :root[data-theme="dark"] .bg-emerald-100\/90 {
     background-color: #20382f !important;
 }
@@ -82,7 +96,8 @@ body {
 :root[data-theme="dark"] .bg-amber-50\/40,
 :root[data-theme="dark"] .bg-amber-50\/50,
 :root[data-theme="dark"] .bg-amber-50\/60,
-:root[data-theme="dark"] .bg-amber-50\/70 {
+:root[data-theme="dark"] .bg-amber-50\/70,
+:root[data-theme="dark"] .bg-amber-50\/80 {
     background-color: #302b22 !important;
 }
 
@@ -142,9 +157,11 @@ body {
 :root[data-theme="dark"] .text-blue-700,
 :root[data-theme="dark"] .text-blue-600,
 :root[data-theme="dark"] .text-blue-800,
+:root[data-theme="dark"] .text-blue-800\/90,
 :root[data-theme="dark"] .text-blue-900,
 :root[data-theme="dark"] .text-blue-950,
 :root[data-theme="dark"] .text-indigo-800,
+:root[data-theme="dark"] .text-indigo-900,
 :root[data-theme="dark"] .text-indigo-600,
 :root[data-theme="dark"] .text-indigo-500,
 :root[data-theme="dark"] .text-indigo-700,
@@ -164,8 +181,10 @@ body {
 :root[data-theme="dark"] .text-emerald-700,
 :root[data-theme="dark"] .text-emerald-600,
 :root[data-theme="dark"] .text-emerald-800,
+:root[data-theme="dark"] .text-emerald-900,
 :root[data-theme="dark"] .text-green-600,
-:root[data-theme="dark"] .text-green-700 {
+:root[data-theme="dark"] .text-green-700,
+:root[data-theme="dark"] .text-green-800 {
     color: #82e2a8 !important;
 }
 
@@ -173,7 +192,9 @@ body {
 :root[data-theme="dark"] .text-amber-600,
 :root[data-theme="dark"] .text-amber-700,
 :root[data-theme="dark"] .text-amber-800,
-:root[data-theme="dark"] .text-amber-900 {
+:root[data-theme="dark"] .text-amber-900,
+:root[data-theme="dark"] .text-amber-950,
+:root[data-theme="dark"] .text-yellow-800 {
     color: #f8d78e !important;
 }
 
@@ -184,14 +205,17 @@ body {
 }
 
 :root[data-theme="dark"] .text-cyan-700,
+:root[data-theme="dark"] .text-teal-700,
 :root[data-theme="dark"] .text-teal-800 {
     color: #5eead4 !important;
 }
 
 :root[data-theme="dark"] .text-red-600,
 :root[data-theme="dark"] .text-red-800,
+:root[data-theme="dark"] .text-red-900,
 :root[data-theme="dark"] .text-rose-600,
 :root[data-theme="dark"] .text-rose-800,
+:root[data-theme="dark"] .text-rose-900,
 :root[data-theme="dark"] .text-\[\#c0392b\] {
     color: #ffb4b4 !important;
 }
@@ -199,6 +223,72 @@ body {
 :root[data-theme="dark"] .text-rose-700,
 :root[data-theme="dark"] .text-red-700 {
     color: #ffb4b4 !important;
+}
+
+:root[data-theme="dark"] .rekap-table,
+:root[data-theme="dark"] .rekap-table th,
+:root[data-theme="dark"] .rekap-table td {
+    border-color: #3a3d52 !important;
+}
+
+/* Pastikan lembaran kertas cetak & kanvas editor A4 tetap putih dengan tinta gelap di Dark Mode */
+:root[data-theme="dark"] .template-paper,
+:root[data-theme="dark"] .print-preview-sheet,
+:root[data-theme="dark"] .print-sheet-rpd,
+:root[data-theme="dark"] .rpd-sheet,
+:root[data-theme="dark"] .nominatif-sheet,
+:root[data-theme="dark"] .expense-sheet,
+:root[data-theme="dark"] .tpl-paper-sheet {
+    background-color: #ffffff !important;
+    color: #000000 !important;
+}
+
+:root[data-theme="dark"] .template-paper .text-slate-900,
+:root[data-theme="dark"] .template-paper .text-slate-800,
+:root[data-theme="dark"] .template-paper .text-slate-700,
+:root[data-theme="dark"] .template-paper .text-black,
+:root[data-theme="dark"] .print-preview-sheet .text-slate-900,
+:root[data-theme="dark"] .print-preview-sheet .text-slate-800,
+:root[data-theme="dark"] .print-preview-sheet .text-slate-700,
+:root[data-theme="dark"] .print-preview-sheet .text-black,
+:root[data-theme="dark"] .print-sheet-rpd .text-slate-900,
+:root[data-theme="dark"] .print-sheet-rpd .text-black,
+:root[data-theme="dark"] .rpd-sheet .text-slate-900,
+:root[data-theme="dark"] .rpd-sheet .text-black,
+:root[data-theme="dark"] .nominatif-sheet .text-black,
+:root[data-theme="dark"] .expense-sheet .text-black {
+    color: #000000 !important;
+}
+
+:root[data-theme="dark"] .print-preview-sheet .text-blue-900,
+:root[data-theme="dark"] .print-sheet-rpd .text-\[\#0F2C59\],
+:root[data-theme="dark"] .rpd-sheet .text-\[\#0F2C59\] {
+    color: #1e3a8a !important;
+}
+
+:root[data-theme="dark"] .print-preview-sheet .text-red-700,
+:root[data-theme="dark"] .print-sheet-rpd .text-\[\#8B1E24\],
+:root[data-theme="dark"] .rpd-sheet .text-\[\#8B1E24\] {
+    color: #b91c1c !important;
+}
+
+:root[data-theme="dark"] .print-preview-sheet .bg-slate-200\/80,
+:root[data-theme="dark"] .nominatif-sheet .bg-slate-200\/80 {
+    background-color: #e2e8f0 !important;
+    color: #000000 !important;
+}
+
+:root[data-theme="dark"] .print-preview-sheet td,
+:root[data-theme="dark"] .print-preview-sheet th,
+:root[data-theme="dark"] .print-sheet-rpd td,
+:root[data-theme="dark"] .print-sheet-rpd th,
+:root[data-theme="dark"] .rpd-sheet td,
+:root[data-theme="dark"] .rpd-sheet th,
+:root[data-theme="dark"] .nominatif-sheet td,
+:root[data-theme="dark"] .nominatif-sheet th,
+:root[data-theme="dark"] .expense-sheet td,
+:root[data-theme="dark"] .expense-sheet th {
+    border-color: #0f172a !important;
 }
 
 :root[data-theme="dark"] .border-gray-100,
