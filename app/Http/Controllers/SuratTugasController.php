@@ -16,6 +16,7 @@ use App\Services\SuratTugas\QueryService;
 use App\Services\SuratTugas\SubmissionService;
 use App\Services\SuratTugas\WorkflowService;
 use App\Services\TemplateSuratService;
+use App\Support\SafeFileResponse;
 use App\Support\SuratTugasStatus;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
@@ -286,15 +287,18 @@ class SuratTugasController extends Controller
         abort_unless($this->workflow->canView($suratTugas, $request->user()), 403, 'Anda tidak memiliki akses ke lampiran surat ini.');
 
         $path = $type === 'setneg' ? $suratTugas->file_izin_setneg : $suratTugas->file_undangan;
-        abort_unless(is_string($path) && $path !== '' && Storage::disk('public')->exists($path), 404, 'Berkas lampiran tidak ditemukan.');
+        abort_unless(is_string($path) && $path !== '', 404, 'Berkas lampiran tidak ditemukan.');
 
         $nameKey = $type === 'setneg' ? 'file_izin_setneg_name' : 'file_undangan_name';
         $filename = $suratTugas->draft_data[$nameKey] ?? basename($path);
-        $disposition = $request->boolean('download') ? 'attachment' : 'inline';
 
-        return Storage::disk('public')->response($path, $filename, [
-            'Content-Disposition' => $disposition.'; filename="'.addslashes($filename).'"',
-        ]);
+        return SafeFileResponse::stream(
+            disk: 'public',
+            relativePath: $path,
+            downloadName: $filename,
+            asAttachment: $request->boolean('download'),
+            notFoundMessage: 'Berkas lampiran tidak ditemukan.',
+        );
     }
 
     private function saveDraft(SaveDraftRequest $request, ?SuratTugas $suratTugas = null)

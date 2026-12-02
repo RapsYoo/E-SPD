@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\Pegawai;
 use App\Models\UptBidang;
+use App\Support\SafeFileResponse;
 use App\Support\SearchQuery;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
@@ -49,10 +50,13 @@ class PegawaiDirectoryController extends Controller
      */
     public function foto(Pegawai $pegawai)
     {
-        if ($pegawai->foto && Storage::disk('public')->exists($pegawai->foto)) {
-            return Storage::disk('public')->response($pegawai->foto);
-        }
+        abort_unless(is_string($pegawai->foto) && $pegawai->foto !== '', 404, 'Foto tidak ditemukan');
 
-        abort(404, 'Foto tidak ditemukan');
+        return SafeFileResponse::stream(
+            disk: 'public',
+            relativePath: $pegawai->foto,
+            asAttachment: false,
+            notFoundMessage: 'Foto tidak ditemukan',
+        );
     }
 }

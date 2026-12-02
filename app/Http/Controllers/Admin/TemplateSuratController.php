@@ -5,10 +5,10 @@ namespace App\Http\Controllers\Admin;
 use App\Http\Controllers\Controller;
 use App\Models\TemplateSurat;
 use App\Services\TemplateSuratService;
+use App\Support\SafeFileResponse;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
 use Inertia\Inertia;
@@ -161,8 +161,12 @@ class TemplateSuratController extends Controller
         abort_unless($safeName === $filename && preg_match('/^[A-Za-z0-9._-]+$/', $safeName) === 1, 404);
 
         $path = 'template-assets/'.$safeName;
-        abort_unless(Storage::disk('public')->exists($path), 404);
 
-        return Storage::disk('public')->response($path);
+        return SafeFileResponse::stream(
+            disk: 'public',
+            relativePath: $path,
+            downloadName: $safeName,
+            asAttachment: false,
+        );
     }
 }

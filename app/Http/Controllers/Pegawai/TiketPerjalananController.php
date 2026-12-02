@@ -8,6 +8,7 @@ use App\Models\SuratTugasPegawai;
 use App\Models\TiketPerjalanan;
 use App\Models\User;
 use App\Services\TemplateSuratService;
+use App\Support\SafeFileResponse;
 use App\Support\SuratTugasStatus;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -82,9 +83,14 @@ class TiketPerjalananController extends Controller
         $peserta = $this->completedTripParticipant($suratTugas, $user);
 
         abort_unless((int) $ticket->surat_tugas_pegawai_id === (int) $peserta->id, 404);
-        abort_unless(Storage::disk('local')->exists($ticket->file_path), 404, 'Berkas tiket tidak ditemukan.');
 
-        return Storage::disk('local')->download($ticket->file_path, $ticket->original_name);
+        return SafeFileResponse::stream(
+            disk: 'local',
+            relativePath: $ticket->file_path,
+            downloadName: $ticket->original_name,
+            asAttachment: true,
+            notFoundMessage: 'Berkas tiket tidak ditemukan.',
+        );
     }
 
     public function cetakPengeluaranRill(Request $request, SuratTugas $suratTugas): Response
