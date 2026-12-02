@@ -361,6 +361,16 @@ export default function Create({
     });
   };
 
+  // Sinkronkan activeStep & draft_id ketika redirect dari Tahap 1 (/surat-tugas/create) ke Tahap 2 (/surat-tugas/{id}/draft)
+  useEffect(() => {
+    if (draft?.id) {
+      setData('draft_id', draft.id);
+    }
+    if (draftStep) {
+      setActiveStep(draftStep);
+    }
+  }, [draft?.id, draftStep]);
+
   const handleSubmit = (e) => {
     e.preventDefault();
     if (processing || savingDraft) {
@@ -401,7 +411,14 @@ export default function Create({
         pegawai_ids: selectedPegawaiIds,
       };
     });
-    post('/surat-tugas');
+    post('/surat-tugas', {
+      onSuccess: () => {
+        if (activeStep === 1) {
+          setActiveStep(2);
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+      },
+    });
   };
 
   const handleInvalidCapture = (event) => {

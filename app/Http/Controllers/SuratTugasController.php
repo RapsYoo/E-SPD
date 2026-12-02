@@ -98,7 +98,7 @@ class SuratTugasController extends Controller
             $suratTugas = $this->submissions->submitNote($validated, $undangan, $setneg, $user, $request->draft());
 
             return redirect()->route('surat-tugas.draft.edit', $suratTugas->id)
-                ->with('success', 'Nota/undangan disimpan sebagai draft. Lengkapi Surat Tugas & SPD sebelum dikirim ke Kapus.');
+                ->with('success', 'Nota/undangan berhasil disimpan. Lanjutkan ke Tahap 2: Draft Personel & SPD.');
         }
 
         $suratTugas = $this->submissions->submitFull($validated, $undangan, $setneg, $user, $request->draft());
