@@ -83,7 +83,7 @@ export default function Navbar({
           </span>
         );
       default: {
-        const userUpt = auth?.user?.pegawai?.upt_bidang;
+        const userUpt = auth?.user?.upt_bidang || auth?.user?.pegawai?.upt_bidang;
         return (
           <span className="bg-indigo-600 text-white text-xs font-extrabold px-3 py-1 rounded-full uppercase tracking-wider shadow">
             {userUpt ? `PIC ${userUpt}` : 'PIC UPT / Pemohon'}

@@ -67,6 +67,13 @@ class RbacService
      */
     public const MODULES = [
         [
+            'key' => 'dashboard.filter_upt',
+            'category' => 'Dashboard & Rekapitulasi',
+            'label' => 'Filter Dashboard Lintas UPT (Seluruh Pusdiklat)',
+            'description' => 'Mengizinkan pemilihan filter Jaldis lintas UPT dan tampilan seluruh Pusdiklat di Dashboard. Tanpa izin ini, Dashboard hanya menampilkan data UPT milik akun.',
+            'route_hint' => '/dashboard?upt=...',
+        ],
+        [
             'key' => 'surat_tugas.view',
             'category' => 'Dokumen Jaldis',
             'label' => 'Lihat Daftar & Detail Jaldis',

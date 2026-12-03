@@ -4,13 +4,16 @@ namespace App\Services\Admin;
 
 use App\Exceptions\WorkflowException;
 use App\Models\Pegawai;
+use App\Models\UptBidang;
 use App\Models\User;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Collection;
 use Illuminate\Validation\ValidationException;
 
 /**
- * Manajemen akun pengguna. Nama akun selalu mengikuti data pegawai.
+ * Manajemen akun pengguna.
+ * - Role pemohon (PIC UPT): akun fungsional 1 per UPT tanpa identitas pegawai (pegawai_id = null, upt_bidang terisi).
+ * - Role lainnya: nama akun mengikuti data pegawai terkait.
  */
 class UserService
 {
@@ -36,6 +39,7 @@ class UserService
             $query->where(function ($q) use ($search) {
                 $q->where('name', 'like', "%{$search}%")
                     ->orWhere('email', 'like', "%{$search}%")
+                    ->orWhere('upt_bidang', 'like', "%{$search}%")
                     ->orWhereHas('pegawai', fn ($p) => $p->where('nip', 'like', "%{$search}%"));
             });
         }
@@ -67,9 +71,43 @@ class UserService
             ]);
     }
 
+    /** Daftar UPT aktif beserta id akun PIC (role pemohon) jika sudah ada. */
+    public function uptOptions(): Collection
+    {
+        $picByUpt = User::query()
+            ->where('role', 'pemohon')
+            ->whereNotNull('upt_bidang')
+            ->pluck('id', 'upt_bidang');
+
+        return UptBidang::query()
+            ->where('is_active', true)
+            ->orderBy('nama')
+            ->get(['id', 'kode', 'nama'])
+            ->map(fn (UptBidang $upt) => [
+                'id' => $upt->id,
+                'kode' => $upt->kode,
+                'nama' => $upt->nama,
+                'pic_user_id' => $picByUpt[$upt->nama] ?? null,
+            ]);
+    }
+
     public function create(array $validated): User
     {
-        // Nama selalu diambil dari data pegawai, bukan dari input pengguna.
+        if ($validated['role'] === 'pemohon') {
+            $uptNama = trim((string) $validated['upt_bidang']);
+            $user = new User([
+                'name' => 'PIC '.$uptNama,
+                'email' => $validated['email'],
+                'password' => $validated['password'], // di-hash oleh cast 'hashed'
+                'pegawai_id' => null,
+                'upt_bidang' => $uptNama,
+            ]);
+            $user->forceFill(['role' => 'pemohon'])->save();
+
+            return $user;
+        }
+
+        // Untuk role selain PIC UPT, nama selalu diambil dari data pegawai.
         $pegawai = Pegawai::findOrFail($validated['pegawai_id']);
 
         $user = new User([
@@ -77,6 +115,7 @@ class UserService
             'email' => $validated['email'],
             'password' => $validated['password'], // di-hash oleh cast 'hashed'
             'pegawai_id' => $pegawai->id,
+            'upt_bidang' => null,
         ]);
         // role di luar fillable (anti mass-assign) -> paksa via forceFill.
         $user->forceFill(['role' => $validated['role']])->save();
@@ -95,14 +134,25 @@ class UserService
             }
         }
 
-        $values = [
-            'email' => $validated['email'],
-            'pegawai_id' => $validated['pegawai_id'] ?? null,
-        ];
+        if ($validated['role'] === 'pemohon') {
+            $uptNama = trim((string) $validated['upt_bidang']);
+            $values = [
+                'name' => 'PIC '.$uptNama,
+                'email' => $validated['email'],
+                'pegawai_id' => null,
+                'upt_bidang' => $uptNama,
+            ];
+        } else {
+            $values = [
+                'email' => $validated['email'],
+                'pegawai_id' => $validated['pegawai_id'] ?? null,
+                'upt_bidang' => null,
+            ];
 
-        // Bila terhubung ke pegawai, nama selalu mengikuti data pegawai.
-        if (! empty($validated['pegawai_id'])) {
-            $values['name'] = Pegawai::findOrFail($validated['pegawai_id'])->nama;
+            // Bila terhubung ke pegawai, nama selalu mengikuti data pegawai.
+            if (! empty($validated['pegawai_id'])) {
+                $values['name'] = Pegawai::findOrFail($validated['pegawai_id'])->nama;
+            }
         }
 
         if (! empty($validated['password'])) {

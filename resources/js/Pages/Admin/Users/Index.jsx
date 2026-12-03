@@ -16,6 +16,7 @@ import {
   EyeOff,
   ChevronDown,
   Link2Off,
+  Building2,
 } from 'lucide-react';
 
 const ROLE_STYLES = {
@@ -29,7 +30,7 @@ const ROLE_STYLES = {
   pegawai: 'bg-teal-100 text-teal-800 border-teal-300',
 };
 
-export default function Index({ users, filters, roles, pegawaiOptions, currentUserId }) {
+export default function Index({ users, filters, roles, pegawaiOptions, uptOptions = [], currentUserId }) {
   const searchTimeout = useRef(null);
   const [search, setSearch] = useState(filters?.search || '');
   const [roleFilter, setRoleFilter] = useState(filters?.role || '');
@@ -43,6 +44,7 @@ export default function Index({ users, filters, roles, pegawaiOptions, currentUs
 
   const { data, setData, post, put, delete: destroy, processing, errors, reset, clearErrors } = useForm({
     pegawai_id: '',
+    upt_bidang: '',
     email: '',
     role: 'pemohon',
     password: '',
@@ -114,6 +116,7 @@ export default function Index({ users, filters, roles, pegawaiOptions, currentUs
     clearErrors();
     setData({
       pegawai_id: item.pegawai_id ? String(item.pegawai_id) : '',
+      upt_bidang: item.upt_bidang || '',
       email: item.email || '',
       role: item.role || 'pemohon',
       password: '',
@@ -272,7 +275,11 @@ export default function Index({ users, filters, roles, pegawaiOptions, currentUs
                               <span className="text-[10px] font-bold bg-amber-100 text-amber-800 px-1.5 py-0.5 rounded">Anda</span>
                             )}
                           </div>
-                          {item.pegawai ? (
+                          {item.role === 'pemohon' && item.upt_bidang ? (
+                            <div className="inline-flex items-center gap-1 text-[10px] font-semibold text-indigo-700 bg-indigo-50 border border-indigo-200 px-1.5 py-0.5 rounded mt-0.5">
+                              <Building2 className="w-3 h-3" /> Akun Fungsional PIC • {item.upt_bidang}
+                            </div>
+                          ) : item.pegawai ? (
                             <div className="text-[11px] text-slate-500">
                               <span className="font-mono">NIP: {item.pegawai.nip}</span>
                               {item.pegawai.jabatan && <span> • {item.pegawai.jabatan}</span>}
@@ -344,11 +351,10 @@ export default function Index({ users, filters, roles, pegawaiOptions, currentUs
                   <button
                     key={idx}
                     onClick={() => router.get(link.url, {}, { preserveState: true })}
-                    className={`px-2.5 py-1 rounded-md transition font-medium ${
-                      link.active
+                    className={`px-2.5 py-1 rounded-md transition font-medium ${link.active
                         ? 'bg-[#0F2C59] text-white font-bold'
                         : 'bg-slate-100 text-slate-700 hover:bg-slate-200'
-                    }`}
+                      }`}
                     dangerouslySetInnerHTML={{ __html: link.label }}
                   />
                 );
@@ -384,89 +390,155 @@ export default function Index({ users, filters, roles, pegawaiOptions, currentUs
             </div>
 
             <form onSubmit={handleSubmit} className="space-y-4">
-              {/* Pegawai (pilih dari DB, bukan ketik) */}
-              <div ref={dropdownRef}>
-                <label className="block text-xs font-semibold text-slate-700 mb-1">
-                  Pegawai {canPickPegawaiOptional ? '(opsional)' : '*'}
-                </label>
+              <div>
+                <label className="block text-xs font-semibold text-slate-700 mb-1">Peran / Aktor *</label>
+                <select
+                  value={data.role}
+                  onChange={(e) => {
+                    const nextRole = e.target.value;
+                    setData((prev) => ({
+                      ...prev,
+                      role: nextRole,
+                      pegawai_id: nextRole === 'pemohon' ? '' : prev.pegawai_id,
+                      upt_bidang: nextRole === 'pemohon' ? prev.upt_bidang : '',
+                    }));
+                  }}
+                  className="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-amber-500 focus:outline-none"
+                >
+                  {Object.entries(roles).map(([value, label]) => (
+                    <option key={value} value={value}>{label}</option>
+                  ))}
+                </select>
+                {errors.role && <span className="text-xs text-red-500 mt-1 block">{errors.role}</span>}
+              </div>
 
-                {selectedPegawai ? (
-                  <div className="rounded-xl border border-amber-200 bg-amber-50/60 p-3 flex items-start justify-between gap-3">
-                    <div className="flex items-start gap-3 min-w-0">
-                      <div className="w-9 h-9 rounded-full bg-slate-800 border-2 border-amber-500/70 flex items-center justify-center text-amber-400 font-bold flex-shrink-0">
-                        {selectedPegawai.nama.charAt(0).toUpperCase()}
-                      </div>
-                      <div className="min-w-0">
-                        <div className="text-sm font-bold text-slate-900">{selectedPegawai.nama}</div>
-                        <div className="text-[11px] font-mono text-slate-600">NIP: {selectedPegawai.nip}</div>
-                        <div className="text-[11px] text-slate-500">
-                          {[selectedPegawai.pangkat && `${selectedPegawai.pangkat} (${selectedPegawai.golongan})`, selectedPegawai.jabatan]
-                            .filter(Boolean)
-                            .join(' • ')}
+              {data.role === 'pemohon' ? (
+                <div>
+                  <label className="block text-xs font-semibold text-slate-700 mb-1">
+                    UPT / Bidang (1 Akun PIC per UPT) *
+                  </label>
+                  <div className="relative">
+                    <Building2 className="w-4 h-4 absolute left-3.5 top-2.5 text-slate-400 pointer-events-none" />
+                    <select
+                      required
+                      value={data.upt_bidang}
+                      onChange={(e) => {
+                        const chosen = e.target.value;
+                        const slug = chosen.toLowerCase().replace(/^upt\s+/i, '').replace(/[^a-z0-9]+/g, '.').replace(/^\.+|\.+$/g, '');
+                        setData((prev) => ({
+                          ...prev,
+                          upt_bidang: chosen,
+                          pegawai_id: '',
+                          email: !editingUser && (!prev.email || prev.email.startsWith('pic.'))
+                            ? (slug ? `pic.${slug}@pusdiklat.kemlu.go.id` : '')
+                            : prev.email,
+                        }));
+                      }}
+                      className="w-full pl-10 pr-3.5 py-2 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-amber-500 focus:outline-none"
+                    >
+                      <option value="">-- Pilih UPT / Bidang --</option>
+                      {uptOptions.map((u) => {
+                        const taken = Boolean(u.pic_user_id) && u.pic_user_id !== editingUser?.id;
+                        return (
+                          <option key={u.id} value={u.nama} disabled={taken}>
+                            {u.nama}{taken ? ' (Sudah memiliki akun PIC)' : ''}
+                          </option>
+                        );
+                      })}
+                    </select>
+                  </div>
+                  {data.upt_bidang && (
+                    <div className="mt-2 rounded-xl border border-indigo-200 bg-indigo-50/70 px-3 py-2 text-[11px] text-indigo-800">
+                      Nama akun otomatis: <strong>PIC {data.upt_bidang}</strong> (akun fungsional UPT tanpa nama/identitas pegawai).
+                    </div>
+                  )}
+                  {errors.upt_bidang && <span className="text-xs text-red-500 mt-1 block">{errors.upt_bidang}</span>}
+                </div>
+              ) : (
+                /* Pegawai (pilih dari DB, bukan ketik) */
+                <div ref={dropdownRef}>
+                  <label className="block text-xs font-semibold text-slate-700 mb-1">
+                    Pegawai {canPickPegawaiOptional ? '(opsional)' : '*'}
+                  </label>
+
+                  {selectedPegawai ? (
+                    <div className="rounded-xl border border-amber-200 bg-amber-50/60 p-3 flex items-start justify-between gap-3">
+                      <div className="flex items-start gap-3 min-w-0">
+                        <div className="w-9 h-9 rounded-full bg-slate-800 border-2 border-amber-500/70 flex items-center justify-center text-amber-400 font-bold flex-shrink-0">
+                          {selectedPegawai.nama.charAt(0).toUpperCase()}
+                        </div>
+                        <div className="min-w-0">
+                          <div className="text-sm font-bold text-slate-900">{selectedPegawai.nama}</div>
+                          <div className="text-[11px] font-mono text-slate-600">NIP: {selectedPegawai.nip}</div>
+                          <div className="text-[11px] text-slate-500">
+                            {[selectedPegawai.pangkat && `${selectedPegawai.pangkat} (${selectedPegawai.golongan})`, selectedPegawai.jabatan]
+                              .filter(Boolean)
+                              .join(' • ')}
+                          </div>
                         </div>
                       </div>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setData('pegawai_id', '');
+                          setDropdownOpen(true);
+                        }}
+                        className="text-[11px] font-bold text-amber-800 hover:text-amber-950 bg-white border border-amber-300 px-2 py-1 rounded-lg flex-shrink-0"
+                      >
+                        Ganti
+                      </button>
                     </div>
-                    <button
-                      type="button"
-                      onClick={() => {
-                        setData('pegawai_id', '');
-                        setDropdownOpen(true);
-                      }}
-                      className="text-[11px] font-bold text-amber-800 hover:text-amber-950 bg-white border border-amber-300 px-2 py-1 rounded-lg flex-shrink-0"
-                    >
-                      Ganti
-                    </button>
-                  </div>
-                ) : (
-                  <div className="relative">
-                    <UserRound className="w-4 h-4 absolute left-3.5 top-2.5 text-slate-400" />
-                    <input
-                      type="text"
-                      value={pegawaiSearch}
-                      onChange={(e) => {
-                        setPegawaiSearch(e.target.value);
-                        setDropdownOpen(true);
-                      }}
-                      onFocus={() => setDropdownOpen(true)}
-                      placeholder="Cari & pilih pegawai berdasarkan nama atau NIP..."
-                      className="w-full pl-10 pr-9 py-2 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-amber-500 focus:outline-none"
-                    />
-                    <ChevronDown className="w-4 h-4 absolute right-3.5 top-2.5 text-slate-400 pointer-events-none" />
+                  ) : (
+                    <div className="relative">
+                      <UserRound className="w-4 h-4 absolute left-3.5 top-2.5 text-slate-400" />
+                      <input
+                        type="text"
+                        value={pegawaiSearch}
+                        onChange={(e) => {
+                          setPegawaiSearch(e.target.value);
+                          setDropdownOpen(true);
+                        }}
+                        onFocus={() => setDropdownOpen(true)}
+                        placeholder="Cari & pilih pegawai berdasarkan nama atau NIP..."
+                        className="w-full pl-10 pr-9 py-2 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-amber-500 focus:outline-none"
+                      />
+                      <ChevronDown className="w-4 h-4 absolute right-3.5 top-2.5 text-slate-400 pointer-events-none" />
 
-                    {dropdownOpen && (
-                      <div className="absolute z-50 mt-1 w-full bg-white border border-slate-200 rounded-xl shadow-lg overflow-hidden">
-                        <ul className="max-h-56 overflow-y-auto divide-y divide-slate-100">
-                          {filteredPegawai.length > 0 ? (
-                            filteredPegawai.map((p) => (
-                              <li
-                                key={p.id}
-                                onClick={() => choosePegawai(p)}
-                                className="px-3 py-2 cursor-pointer hover:bg-amber-50 text-xs"
-                              >
-                                <span className="font-semibold text-slate-800">{p.nama}</span>
-                                <span className="text-slate-500 ml-1 font-mono">— {p.nip}</span>
-                                <div className="text-[10px] text-slate-400 truncate">{p.jabatan}</div>
+                      {dropdownOpen && (
+                        <div className="absolute z-50 mt-1 w-full bg-white border border-slate-200 rounded-xl shadow-lg overflow-hidden">
+                          <ul className="max-h-56 overflow-y-auto divide-y divide-slate-100">
+                            {filteredPegawai.length > 0 ? (
+                              filteredPegawai.map((p) => (
+                                <li
+                                  key={p.id}
+                                  onClick={() => choosePegawai(p)}
+                                  className="px-3 py-2 cursor-pointer hover:bg-amber-50 text-xs"
+                                >
+                                  <span className="font-semibold text-slate-800">{p.nama}</span>
+                                  <span className="text-slate-500 ml-1 font-mono">— {p.nip}</span>
+                                  <div className="text-[10px] text-slate-400 truncate">{p.jabatan}</div>
+                                </li>
+                              ))
+                            ) : (
+                              <li className="px-3 py-3 text-xs text-slate-400 text-center">
+                                {availablePegawai.length === 0
+                                  ? 'Semua pegawai aktif sudah memiliki akun.'
+                                  : 'Pegawai tidak ditemukan.'}
                               </li>
-                            ))
-                          ) : (
-                            <li className="px-3 py-3 text-xs text-slate-400 text-center">
-                              {availablePegawai.length === 0
-                                ? 'Semua pegawai aktif sudah memiliki akun.'
-                                : 'Pegawai tidak ditemukan.'}
-                            </li>
-                          )}
-                        </ul>
-                      </div>
-                    )}
-                  </div>
-                )}
-                {errors.pegawai_id && <span className="text-xs text-red-500 mt-1 block">{errors.pegawai_id}</span>}
-                {canPickPegawaiOptional && !selectedPegawai && (
-                  <span className="text-[11px] text-slate-500 mt-1 block">
-                    Akun lama belum terhubung ke data pegawai. Pilih pegawai agar nama akun mengikuti data pegawai.
-                  </span>
-                )}
-              </div>
+                            )}
+                          </ul>
+                        </div>
+                      )}
+                    </div>
+                  )}
+                  {errors.pegawai_id && <span className="text-xs text-red-500 mt-1 block">{errors.pegawai_id}</span>}
+                  {canPickPegawaiOptional && !selectedPegawai && (
+                    <span className="text-[11px] text-slate-500 mt-1 block">
+                      Akun lama belum terhubung ke data pegawai. Pilih pegawai agar nama akun mengikuti data pegawai.
+                    </span>
+                  )}
+                </div>
+              )}
 
               <div>
                 <label className="block text-xs font-semibold text-slate-700 mb-1">Email Login *</label>
@@ -477,25 +549,11 @@ export default function Index({ users, filters, roles, pegawaiOptions, currentUs
                     required
                     value={data.email}
                     onChange={(e) => setData('email', e.target.value)}
-                    placeholder="nama@pusdiklat.kemlu.go.id"
+                    placeholder={data.role === 'pemohon' ? 'pic.tu@pusdiklat.kemlu.go.id' : 'nama@pusdiklat.kemlu.go.id'}
                     className="w-full pl-10 pr-3.5 py-2 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-amber-500 focus:outline-none"
                   />
                 </div>
                 {errors.email && <span className="text-xs text-red-500 mt-1 block">{errors.email}</span>}
-              </div>
-
-              <div>
-                <label className="block text-xs font-semibold text-slate-700 mb-1">Peran / Aktor *</label>
-                <select
-                  value={data.role}
-                  onChange={(e) => setData('role', e.target.value)}
-                  className="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-amber-500 focus:outline-none"
-                >
-                  {Object.entries(roles).map(([value, label]) => (
-                    <option key={value} value={value}>{label}</option>
-                  ))}
-                </select>
-                {errors.role && <span className="text-xs text-red-500 mt-1 block">{errors.role}</span>}
               </div>
 
               <div>

@@ -50,6 +50,17 @@ class UptScopeService
             return ['id' => null, 'nama' => null];
         }
 
+        // Prioritas 1: Akun fungsional PIC UPT (pemohon) menyimpan upt_bidang langsung pada tabel users tanpa identitas pegawai.
+        $directUpt = trim((string) ($user->upt_bidang ?? ''));
+        if ($directUpt !== '' && $directUpt !== '-') {
+            $directId = UptBidang::query()->where('nama', $directUpt)->value('id');
+
+            return [
+                'id' => $directId ? (int) $directId : null,
+                'nama' => $directUpt,
+            ];
+        }
+
         $user->loadMissing('pegawai.upt');
         $uptId = $user->pegawai?->upt_bidang_id;
         $uptNama = $user->pegawai?->upt?->nama ?: $user->pegawai?->upt_bidang;

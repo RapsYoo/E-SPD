@@ -11,6 +11,7 @@ use App\Models\SuratTugasPegawai;
 use App\Models\TingkatBiaya;
 use App\Models\UptBidang;
 use App\Models\User;
+use App\Services\Admin\RbacService;
 use App\Support\SuratTugasStatus as S;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Collection;
@@ -22,22 +23,74 @@ use Illuminate\Support\Facades\Schema;
  */
 class DashboardService
 {
-    /** Statistik menyeluruh organisasi (terbuka untuk semua aktor). */
-    public function overview(User $user): array
+    /** Statistik menyeluruh organisasi (atau terfilter per UPT / langsung UPT sendiri untuk PIC/Pemohon). */
+    public function overview(User $user, ?string $selectedUpt = null): array
     {
         $today = now()->toDateString();
         $upcomingLimit = now()->addDays(7)->toDateString();
         $urgentLimit = now()->addDays(3)->toDateString();
 
-        $globalTotal = SuratTugas::count();
-        $globalStatusStats = $this->countBy('status');
-        $globalKategoriStats = $this->countBy('kategori_perjalanan');
+        $uptScope = app(UptScopeService::class);
+        $canFilterAllUpt = app(RbacService::class)->hasPermission($user, 'dashboard.filter_upt');
+        $isUptScoped = ! $canFilterAllUpt;
+
+        if ($isUptScoped) {
+            $upt = $uptScope->resolveUserUpt($user);
+            $uptTotal = $this->applySameUptScope(SuratTugas::query(), $user)->count();
+            $uptStatusStats = $this->countBy('status', null, $user);
+            $uptKategoriStats = $this->countBy('kategori_perjalanan', null, $user);
+
+            return [
+                'isUptScoped' => true,
+                'uptScopeName' => $upt['nama'],
+                'uptOptions' => [],
+                'selectedUpt' => null,
+                'totalSurat' => $uptTotal,
+                'statusStats' => $uptStatusStats,
+                'kategoriStats' => $uptKategoriStats,
+                'scopeStats' => null,
+                'recentSurat' => $this->applySameUptScope(SuratTugas::query(), $user)
+                    ->with(['pegawaiList', 'user'])
+                    ->orderBy('created_at', 'desc')
+                    ->limit(5)
+                    ->get(),
+                'needsAction' => $this->needsAction($user),
+                'pendingDprs' => $this->pendingDprs($user),
+                'onDutyToday' => $this->onDutyToday($today),
+                'upcomingTrips' => $this->upcomingTrips($today, $upcomingLimit),
+                'urgentPending' => $this->urgentPending($user, $urgentLimit),
+                'recentActivities' => $this->recentActivities(),
+            ];
+        }
+
+        $uptOptions = UptBidang::query()
+            ->where('is_active', true)
+            ->orderBy('nama')
+            ->pluck('nama')
+            ->all();
+
+        $activeUpt = ($selectedUpt && in_array($selectedUpt, $uptOptions, true))
+            ? $selectedUpt
+            : null;
+
+        $baseQuery = SuratTugas::query();
+        if ($activeUpt !== null) {
+            $this->applyUptNameScope($baseQuery, $activeUpt);
+        }
+
+        $globalTotal = (clone $baseQuery)->count();
+        $globalStatusStats = $this->countBy('status', null, null, $activeUpt);
+        $globalKategoriStats = $this->countBy('kategori_perjalanan', null, null, $activeUpt);
 
         $personalTotal = SuratTugas::where('user_id', $user->id)->count();
         $personalStatusStats = $this->countBy('status', $user->id);
         $personalKategoriStats = $this->countBy('kategori_perjalanan', $user->id);
 
         return [
+            'isUptScoped' => false,
+            'uptScopeName' => null,
+            'uptOptions' => $uptOptions,
+            'selectedUpt' => $activeUpt,
             // Backward-compatible direct stats
             'totalSurat' => $globalTotal,
             'statusStats' => $globalStatusStats,
@@ -57,7 +110,7 @@ class DashboardService
                 ],
             ],
 
-            'recentSurat' => SuratTugas::query()
+            'recentSurat' => (clone $baseQuery)
                 ->with(['pegawaiList', 'user'])
                 ->orderBy('created_at', 'desc')
                 ->limit(5)
@@ -154,12 +207,16 @@ class DashboardService
         ];
     }
 
-    private function countBy(string $column, ?int $userId = null): array
+    private function countBy(string $column, ?int $userId = null, ?User $uptUser = null, ?string $uptName = null): array
     {
         $query = SuratTugas::query()
             ->select($column, DB::raw('count(*) as total'));
 
-        if ($userId !== null) {
+        if ($uptUser !== null) {
+            $this->applySameUptScope($query, $uptUser);
+        } elseif ($uptName !== null) {
+            $this->applyUptNameScope($query, $uptName);
+        } elseif ($userId !== null) {
             $query->where('user_id', $userId);
         }
 
@@ -167,6 +224,107 @@ class DashboardService
             ->get()
             ->pluck('total', $column)
             ->toArray();
+    }
+
+    /**
+     * Batasi query Surat Tugas ke UPT/Bidang tertentu berdasarkan nama UPT (filter dropdown dashboard).
+     *
+     * @param  Builder<SuratTugas>  $query
+     * @return Builder<SuratTugas>
+     */
+    private function applyUptNameScope(Builder $query, string $uptName): Builder
+    {
+        $uptId = UptBidang::query()->where('nama', $uptName)->value('id');
+
+        $matchingPegawaiIds = Pegawai::query()
+            ->where(function (Builder $q) use ($uptId, $uptName): void {
+                if ($uptId !== null) {
+                    $q->where('upt_bidang_id', $uptId);
+                }
+                $q->orWhere('upt_bidang', $uptName);
+            })
+            ->pluck('id')
+            ->all();
+
+        $matchingUserIds = User::query()
+            ->where(function (Builder $q) use ($uptName, $matchingPegawaiIds): void {
+                $q->where('upt_bidang', $uptName);
+                if (! empty($matchingPegawaiIds)) {
+                    $q->orWhereIn('pegawai_id', $matchingPegawaiIds);
+                }
+            })
+            ->pluck('id')
+            ->all();
+
+        return $query->where(function (Builder $q) use ($uptName, $matchingPegawaiIds, $matchingUserIds): void {
+            if (! empty($matchingUserIds)) {
+                $q->whereIn('user_id', $matchingUserIds);
+            }
+
+            $q->orWhereHas('pegawaiList', function (Builder $pq) use ($uptName, $matchingPegawaiIds): void {
+                if (! empty($matchingPegawaiIds)) {
+                    $pq->whereIn('pegawai_id', $matchingPegawaiIds);
+                }
+                $pq->orWhere('unit_kerja', $uptName);
+            });
+        });
+    }
+
+    /**
+     * Batasi query Surat Tugas ke seluruh dokumen yang berasal dari UPT yang sama dengan user PIC/Pemohon.
+     *
+     * @param  Builder<SuratTugas>  $query
+     * @return Builder<SuratTugas>
+     */
+    private function applySameUptScope(Builder $query, User $user): Builder
+    {
+        $upt = app(UptScopeService::class)->resolveUserUpt($user);
+        if ($upt['id'] === null && $upt['nama'] === null) {
+            return $query->where('user_id', $user->id);
+        }
+
+        $matchingPegawaiIds = Pegawai::query()
+            ->where(function (Builder $q) use ($upt): void {
+                if ($upt['id'] !== null) {
+                    $q->where('upt_bidang_id', $upt['id']);
+                }
+                if ($upt['nama'] !== null) {
+                    $q->orWhere('upt_bidang', $upt['nama']);
+                }
+            })
+            ->pluck('id')
+            ->all();
+
+        $matchingUserIds = User::query()
+            ->where(function (Builder $q) use ($upt, $matchingPegawaiIds): void {
+                if ($upt['nama'] !== null) {
+                    $q->where('upt_bidang', $upt['nama']);
+                }
+                if (! empty($matchingPegawaiIds)) {
+                    $q->orWhereIn('pegawai_id', $matchingPegawaiIds);
+                }
+            })
+            ->pluck('id')
+            ->all();
+
+        return $query->where(function (Builder $q) use ($user, $upt, $matchingPegawaiIds, $matchingUserIds): void {
+            $q->where('user_id', $user->id);
+
+            if (! empty($matchingUserIds)) {
+                $q->orWhereIn('user_id', $matchingUserIds);
+            }
+
+            if (! empty($matchingPegawaiIds) || $upt['nama'] !== null) {
+                $q->orWhereHas('pegawaiList', function (Builder $pq) use ($upt, $matchingPegawaiIds): void {
+                    if (! empty($matchingPegawaiIds)) {
+                        $pq->whereIn('pegawai_id', $matchingPegawaiIds);
+                    }
+                    if ($upt['nama'] !== null) {
+                        $pq->orWhere('unit_kerja', $upt['nama']);
+                    }
+                });
+            }
+        });
     }
 
     /** Surat yang memerlukan aksi pengguna saat ini, menurut perannya. */
@@ -181,7 +339,7 @@ class DashboardService
             $user->role === 'kapus' => SuratTugas::where('status', S::MENUNGGU_DISPOSISI_KAPUS),
             $user->role === 'tu' => SuratTugas::where('status', S::MENUNGGU_PENOMORAN_TU),
             $user->role === 'ppk' => SuratTugas::where('status', S::SELESAI_TERBIT)->where('is_ppk_signed', false),
-            in_array($user->role, ['pemohon', 'sespalu'], true) => SuratTugas::where('user_id', $user->id)
+            in_array($user->role, ['pemohon', 'sespalu'], true) => $this->applySameUptScope(SuratTugas::query(), $user)
                 ->whereIn('status', [S::DRAFT, S::DISPOSISI_KAPUS_YA, S::DISPOSISI_KAPUS_REVISI, S::DISPOSISI_KAPUS_STOP]),
             $user->role === 'admin' => SuratTugas::whereIn('status', [
                 S::DRAFT,

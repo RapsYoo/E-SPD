@@ -17,32 +17,60 @@ class UserRequest extends FormRequest
     public function rules(): array
     {
         $roles = array_keys(UserService::ROLES);
+        $isPemohon = $this->input('role') === 'pemohon';
+        $user = $this->route('user');
+        $userId = $user?->id;
+
+        $uptUniqueRule = Rule::unique('users', 'upt_bidang')
+            ->where(fn ($query) => $query->where('role', 'pemohon'));
+        if ($userId) {
+            $uptUniqueRule = $uptUniqueRule->ignore($userId);
+        }
 
         if ($this->isMethod('POST')) {
             return [
-                'pegawai_id' => [
-                    'required',
-                    Rule::exists('pegawai', 'id')->where('is_active', true),
-                    'unique:users,pegawai_id',
-                ],
-                'email' => 'required|email|max:255|unique:users,email',
                 'role' => ['required', Rule::in($roles)],
+                'pegawai_id' => $isPemohon
+                    ? ['nullable']
+                    : [
+                        'required',
+                        Rule::exists('pegawai', 'id')->where('is_active', true),
+                        'unique:users,pegawai_id',
+                    ],
+                'upt_bidang' => $isPemohon
+                    ? [
+                        'required',
+                        'string',
+                        'max:255',
+                        Rule::exists('upt_bidang', 'nama')->where('is_active', true),
+                        $uptUniqueRule,
+                    ]
+                    : ['nullable', 'string', 'max:255'],
+                'email' => 'required|email|max:255|unique:users,email',
                 'password' => 'required|string|min:8|max:255',
             ];
         }
 
-        $user = $this->route('user');
-
         return [
-            // Akun lama (hasil seeder) belum terhubung ke pegawai, jadi boleh kosong.
-            'pegawai_id' => [
-                Rule::requiredIf($user->pegawai_id !== null),
-                'nullable',
-                Rule::exists('pegawai', 'id')->where('is_active', true),
-                Rule::unique('users', 'pegawai_id')->ignore($user->id),
-            ],
-            'email' => ['required', 'email', 'max:255', Rule::unique('users', 'email')->ignore($user->id)],
             'role' => ['required', Rule::in($roles)],
+            'pegawai_id' => $isPemohon
+                ? ['nullable']
+                : [
+                    Rule::requiredIf($user?->pegawai_id !== null),
+                    'nullable',
+                    Rule::exists('pegawai', 'id')->where('is_active', true),
+                    Rule::unique('users', 'pegawai_id')->ignore($userId),
+                ],
+            'upt_bidang' => $isPemohon
+                ? [
+                    'required',
+                    'string',
+                    'max:255',
+                    Rule::exists('upt_bidang', 'nama')->where('is_active', true),
+                    $uptUniqueRule,
+                ]
+                : ['nullable', 'string', 'max:255'],
+            'email' => ['required', 'email', 'max:255', Rule::unique('users', 'email')->ignore($userId)],
             'password' => 'nullable|string|min:8|max:255',
         ];
     }
@@ -53,6 +81,9 @@ class UserRequest extends FormRequest
             'pegawai_id.required' => 'Pilih pegawai dari daftar data pegawai.',
             'pegawai_id.unique' => $this->isMethod('POST') ? 'Pegawai ini sudah memiliki akun.' : 'Pegawai ini sudah memiliki akun lain.',
             'pegawai_id.exists' => 'Pegawai tidak ditemukan.',
+            'upt_bidang.required' => 'Pilih UPT/Bidang untuk akun PIC / Pemohon.',
+            'upt_bidang.exists' => 'UPT/Bidang tidak ditemukan atau tidak aktif.',
+            'upt_bidang.unique' => 'UPT/Bidang ini sudah memiliki akun PIC / Pemohon (maksimal 1 akun per UPT).',
         ];
     }
 }

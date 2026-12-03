@@ -11,9 +11,7 @@ use Inertia\Inertia;
 
 class UserController extends Controller
 {
-    public function __construct(private UserService $users)
-    {
-    }
+    public function __construct(private UserService $users) {}
 
     public function index(Request $request)
     {
@@ -22,6 +20,7 @@ class UserController extends Controller
             'filters' => $request->only(['search', 'role']),
             'roles' => UserService::ROLES,
             'pegawaiOptions' => $this->users->pegawaiOptions(),
+            'uptOptions' => $this->users->uptOptions(),
             'currentUserId' => auth()->id(),
         ]);
     }
