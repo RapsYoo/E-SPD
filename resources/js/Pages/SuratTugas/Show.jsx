@@ -582,7 +582,12 @@ export default function Show({
 
               <div>
                 <span className="text-slate-500">Waktu & Durasi:</span>
-                <p className="font-bold text-slate-900">{suratTugas.tanggal_berangkat} s/d {suratTugas.tanggal_kembali}</p>
+                <p className="font-bold text-slate-900">
+                  {suratTugas.tanggal_berangkat}
+                  {suratTugas.tanggal_kembali && suratTugas.tanggal_kembali !== suratTugas.tanggal_berangkat
+                    ? ` s/d ${suratTugas.tanggal_kembali}`
+                    : ''}
+                </p>
                 <p className="text-amber-600 font-bold text-[11px]">{suratTugas.durasi_hari} Hari Dinas</p>
               </div>
             </div>

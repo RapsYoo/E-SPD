@@ -64,7 +64,7 @@ export default function SpdSheet({
           <div />
           <div className="spd-brand text-center">
             <img
-              src="/images/kemlu-logo.webp"
+              src="/images/kemlu-logo-surat.png"
               alt="Lambang Kementerian Luar Negeri"
               className="mx-auto h-20 w-auto object-contain"
             />
@@ -263,7 +263,7 @@ export default function SpdSheet({
             <div className="leading-snug text-[11px]">
               <p>Dikeluarkan di: Jakarta</p>
               <p>Pada Tanggal: {tanggalSurat}</p>
-              <p className="font-bold uppercase mt-1">Pejabat Pembuat Komitmen (PPK)</p>
+              <p className="font-bold uppercase mt-1">Pejabat Pembuat Komitmen</p>
             </div>
 
             <div className="spd-stamp-space h-16" />

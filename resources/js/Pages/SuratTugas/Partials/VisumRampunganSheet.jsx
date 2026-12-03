@@ -93,7 +93,7 @@ export default function VisumRampunganSheet({
                 >
                     <header className="text-center text-black">
                         <img
-                            src="/images/kemlu-logo.webp"
+                            src="/images/kemlu-logo-surat.png"
                             alt="Lambang Kementerian Luar Negeri"
                             className="mx-auto h-20 w-auto object-contain"
                         />

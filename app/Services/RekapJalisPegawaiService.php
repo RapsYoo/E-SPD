@@ -501,71 +501,19 @@ class RekapJalisPegawaiService
     }
 
     /**
-     * Ekspor Rekapitulasi Jaldis Pegawai ke CSV atau Excel.
+     * Ekspor Rekapitulasi Jaldis Pegawai ke CSV atau Excel Matriks Multi-Sheet.
      *
      * @param  array<string, mixed>  $filters
      */
     public function export(array $filters, string $format): StreamedResponse
     {
+        if ($format === 'xls') {
+            return app(RekapExcelMatriksService::class)->export($filters);
+        }
+
         $report = $this->buildReport($filters);
         $rows = $report['rows'];
-        $filename = 'rekap-jaldis-pegawai-'.now()->format('Ymd-His').'.'.$format;
-
-        if ($format === 'xls') {
-            return response()->streamDownload(function () use ($rows, $report) {
-                echo "\xEF\xBB\xBF";
-                echo '<!doctype html><html><head><meta charset="UTF-8"><style>
-                    @page { size: landscape; margin: 10mm; }
-                    body { font-family: Arial, sans-serif; color: #1e293b; }
-                    .title { text-align: center; font-size: 14pt; font-weight: bold; margin-bottom: 12px; }
-                    table { width: 100%; border-collapse: collapse; }
-                    th, td { border: 1px solid #000; padding: 5px; font-size: 9pt; }
-                    th { background: #0F2C59; color: #ffffff; text-align: center; }
-                    .center { text-align: center; }
-                    .right { text-align: right; }
-                </style></head><body>';
-                echo '<div class="title">REKAPITULASI PERJALANAN DINAS (JALDIS) & BIAYA PEGAWAI</div>';
-                echo '<table><thead><tr>
-                    <th>No</th>
-                    <th>Nama Pegawai</th>
-                    <th>NIP</th>
-                    <th>Pangkat / Gol.</th>
-                    <th>Jabatan</th>
-                    <th>UPT / Bidang</th>
-                    <th>Jaldis Dalam Negeri</th>
-                    <th>Jaldis Luar Negeri</th>
-                    <th>Total Jaldis</th>
-                    <th>Total Hari Dinas</th>
-                    <th>Total Biaya (Rp)</th>
-                </tr></thead><tbody>';
-
-                foreach ($rows as $idx => $r) {
-                    echo '<tr>';
-                    echo '<td class="center">'.($idx + 1).'</td>';
-                    echo '<td>'.e($r['nama']).'</td>';
-                    echo '<td style="mso-number-format:\'\\@\'">'.e($r['nip']).'</td>';
-                    echo '<td>'.e($r['pangkat'].' / '.$r['golongan']).'</td>';
-                    echo '<td>'.e($r['jabatan']).'</td>';
-                    echo '<td>'.e($r['upt_bidang']).'</td>';
-                    echo '<td class="center">'.(int) $r['jalis_dalam_negeri'].'</td>';
-                    echo '<td class="center">'.(int) $r['jalis_luar_negeri'].'</td>';
-                    echo '<td class="center"><strong>'.(int) $r['total_jalis'].'</strong></td>';
-                    echo '<td class="center">'.(int) $r['total_hari'].' hari</td>';
-                    echo '<td class="right">Rp '.number_format((int) $r['total_biaya'], 0, ',', '.').'</td>';
-                    echo '</tr>';
-                }
-
-                echo '<tr>
-                    <th colspan="6">TOTAL KESELURUHAN</th>
-                    <th>'.(int) $report['summary']['jalis_dalam_negeri'].'</th>
-                    <th>'.(int) $report['summary']['jalis_luar_negeri'].'</th>
-                    <th>'.(int) $report['summary']['total_jalis'].'</th>
-                    <th>'.(int) $report['summary']['total_hari'].' hari</th>
-                    <th class="right">Rp '.number_format((int) $report['summary']['total_biaya'], 0, ',', '.').'</th>
-                </tr>';
-                echo '</tbody></table></body></html>';
-            }, $filename, ['Content-Type' => 'application/vnd.ms-excel; charset=UTF-8']);
-        }
+        $filename = 'rekap-jaldis-pegawai-'.now()->format('Ymd-His').'.csv';
 
         return response()->streamDownload(function () use ($rows) {
             $out = fopen('php://output', 'w');

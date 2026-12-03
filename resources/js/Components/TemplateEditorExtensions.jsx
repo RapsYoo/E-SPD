@@ -8,6 +8,7 @@ import {
   NodeViewContent,
 } from '@tiptap/react';
 import Image from '@tiptap/extension-image';
+import { buildSamplePreviewContext } from '@/Utils/templateRenderer';
 import {
   AlignLeft,
   AlignCenter,
@@ -622,5 +623,124 @@ export const ParagraphSpacing = Extension.create({
           );
         },
     };
+  },
+});
+
+export const DYNAMIC_TABLE_META = {
+  tabel_pegawai: { jenis: 'surat_tugas', label: 'Tabel Daftar Personel' },
+  tabel_spd: { jenis: 'spd', label: 'Tabel SPD (Baris 1–10)' },
+  tabel_lampiran_spd: { jenis: 'lampiran_spd', label: 'Tabel Lampiran Matriks SPD' },
+  tabel_visum: { jenis: 'visum', label: 'Tabel Visum Rampungan (I–VI)' },
+  tabel_rincian_biaya: { jenis: 'rpd', label: 'Tabel Rincian Biaya (RPD)' },
+  tabel_nominatif: { jenis: 'nominatif', label: 'Tabel Daftar Nominatif' },
+  tabel_pengeluaran_riil: { jenis: 'pengeluaran_riil', label: 'Tabel Pengeluaran Riil (DPR)' },
+};
+
+const sampleTableCache = {};
+function getSampleTableHtml(token) {
+  if (sampleTableCache[token]) return sampleTableCache[token];
+  const meta = DYNAMIC_TABLE_META[token];
+  if (!meta) return '';
+  const ctx = buildSamplePreviewContext(meta.jenis);
+  const html = ctx?.blocks?.[token] || '';
+  sampleTableCache[token] = html;
+  return html;
+}
+
+function DynamicTableBlockView({ node, selected, deleteNode }) {
+  const token = node.attrs.token;
+  const meta = DYNAMIC_TABLE_META[token] || { label: `Tabel ${token}` };
+  const sampleHtml = getSampleTableHtml(token);
+
+  return (
+    <NodeViewWrapper
+      className={`group relative my-2 rounded transition ${
+        selected
+          ? 'ring-2 ring-amber-500 ring-offset-2'
+          : 'hover:ring-1 hover:ring-amber-400/80'
+      }`}
+      data-drag-handle=""
+      contentEditable={false}
+    >
+      <div
+        className={`flex items-center justify-between gap-2 rounded-t border border-b-0 px-2 py-1 text-[10px] font-semibold transition ${
+          selected
+            ? 'border-amber-400 bg-amber-50 text-amber-900'
+            : 'border-slate-200 bg-slate-50/90 text-slate-600'
+        }`}
+      >
+        <div className="flex items-center gap-1.5">
+          <span
+            data-drag-handle=""
+            className="cursor-grab text-slate-400 hover:text-slate-700 active:cursor-grabbing"
+            title="Tarik untuk memindahkan posisi tabel"
+          >
+            <GripVertical className="h-3.5 w-3.5" />
+          </span>
+          <span>{meta.label}</span>
+          <span className="rounded bg-white px-1.5 py-0.5 font-mono text-[9.5px] text-slate-500 border border-slate-200">
+            {`{{${token}}}`}
+          </span>
+          <span className="hidden sm:inline text-[9.5px] font-normal text-slate-500">
+            • Data terisi otomatis saat cetak
+          </span>
+        </div>
+        <button
+          type="button"
+          onClick={deleteNode}
+          className="rounded p-0.5 text-slate-400 hover:bg-red-50 hover:text-red-600"
+          title="Hapus blok tabel ini"
+        >
+          <Trash2 className="h-3.5 w-3.5" />
+        </button>
+      </div>
+
+      <div
+        className="pointer-events-none select-none overflow-x-auto bg-white"
+        dangerouslySetInnerHTML={{ __html: sampleHtml }}
+      />
+    </NodeViewWrapper>
+  );
+}
+
+export const DynamicTableBlock = Node.create({
+  name: 'dynamicTableBlock',
+  group: 'block',
+  atom: true,
+  draggable: true,
+  priority: 1000,
+
+  addAttributes() {
+    return {
+      token: {
+        default: 'tabel_pegawai',
+      },
+    };
+  },
+
+  parseHTML() {
+    return [
+      {
+        tag: 'p',
+        priority: 1000,
+        getAttrs: (element) => {
+          if (!element || element.children?.length > 0) return false;
+          const text = (element.textContent || '').trim();
+          const match = text.match(/^\{\{\s*(tabel_[a-z_]+)\s*\}\}$/i);
+          if (!match) return false;
+          const key = match[1].toLowerCase();
+          if (!DYNAMIC_TABLE_META[key]) return false;
+          return { token: key };
+        },
+      },
+    ];
+  },
+
+  renderHTML({ node }) {
+    return ['p', {}, `{{${node.attrs.token}}}`];
+  },
+
+  addNodeView() {
+    return ReactNodeViewRenderer(DynamicTableBlockView);
   },
 });

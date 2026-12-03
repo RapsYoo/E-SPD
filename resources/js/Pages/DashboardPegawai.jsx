@@ -274,11 +274,12 @@ export default function DashboardPegawai({
                                                     <span className="tabular-nums">
                                                         {formatDate(
                                                             trip.tanggal_berangkat,
-                                                        )}{" "}
-                                                        s/d{" "}
-                                                        {formatDate(
-                                                            trip.tanggal_kembali,
                                                         )}
+                                                        {trip.tanggal_kembali &&
+                                                        trip.tanggal_kembali !==
+                                                            trip.tanggal_berangkat
+                                                            ? ` s/d ${formatDate(trip.tanggal_kembali)}`
+                                                            : ""}
                                                         {trip.durasi_hari
                                                             ? ` (${trip.durasi_hari} hari)`
                                                             : ""}

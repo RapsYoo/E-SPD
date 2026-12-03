@@ -35,12 +35,22 @@ export default function SuratTugasSheet({
 
     return (
       <div
-        className={`print-preview-sheet print-sheet-st ${
+        className={`relative print-preview-sheet print-sheet-st ${
           customTemplate.orientasi === 'landscape' ? 'max-w-[297mm]' : 'max-w-[210mm]'
         } mx-auto my-6 bg-white px-12 sm:px-20 py-8 sm:py-12 shadow-2xl border border-slate-300 doc-st print-hide-border ${
           isActive ? '' : 'hidden'
         }`}
       >
+        {/* Mark merah vertikal di kanan atas seukuran kop surat */}
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute right-0 top-0 w-3.5 h-[230px]"
+          style={{
+            backgroundColor: '#b40000',
+            WebkitPrintColorAdjust: 'exact',
+            printColorAdjust: 'exact',
+          }}
+        />
         <div className="tpl-rendered-document" dangerouslySetInnerHTML={{ __html: renderedHtml }} />
       </div>
     );
@@ -48,15 +58,25 @@ export default function SuratTugasSheet({
 
   return (
     <div
-      className={`print-preview-sheet print-sheet-st max-w-[210mm] mx-auto my-6 bg-white px-12 sm:px-20 py-8 sm:py-12 shadow-2xl border border-slate-300 doc-st print-hide-border ${
+      className={`relative print-preview-sheet print-sheet-st max-w-[210mm] mx-auto my-6 bg-white px-12 sm:px-20 py-8 sm:py-12 shadow-2xl border border-slate-300 doc-st print-hide-border ${
         isActive ? '' : 'hidden'
       }`}
     >
+      {/* Mark merah vertikal di kanan atas seukuran kop surat */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute right-0 top-0 w-3.5 h-[230px]"
+        style={{
+          backgroundColor: '#b40000',
+          WebkitPrintColorAdjust: 'exact',
+          printColorAdjust: 'exact',
+        }}
+      />
       <div className="space-y-4">
         {/* Kop Surat Kementerian Luar Negeri */}
         <div className="text-center pb-2 flex flex-col items-center justify-center">
           <img
-            src="/images/kemlu-logo.webp"
+            src="/images/kemlu-logo-surat.png"
             alt="Lambang Kementerian Luar Negeri"
             className="h-20 w-auto object-contain"
           />
@@ -94,7 +114,14 @@ export default function SuratTugasSheet({
               <col className="w-[28%]" />
             </colgroup>
             <thead>
-              <tr className="font-bold">
+              <tr
+                className="font-bold"
+                style={{
+                  backgroundColor: '#ccebf7',
+                  WebkitPrintColorAdjust: 'exact',
+                  printColorAdjust: 'exact',
+                }}
+              >
                 <th className="border border-slate-900 p-2 text-center">No</th>
                 <th className="border border-slate-900 p-2 text-center">Nama/NIP</th>
                 <th className="border border-slate-900 p-2 text-center">Pangkat/Golongan</th>
@@ -132,7 +159,7 @@ export default function SuratTugasSheet({
             <strong>{tujuanPerjalanan}</strong> pada tanggal{' '}
             <strong>
               {tanggalBerangkat}
-              {tanggalKembali !== '-' ? ` s.d. ${tanggalKembali}` : ''}
+              {tanggalKembali !== '-' && tanggalKembali !== tanggalBerangkat ? ` s.d. ${tanggalKembali}` : ''}
             </strong>
             .
           </p>

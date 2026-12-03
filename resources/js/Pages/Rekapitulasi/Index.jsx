@@ -172,8 +172,8 @@ export default function Index({
             <a href={exportUrl('csv')} className="inline-flex items-center gap-2 rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 text-sm font-semibold text-slate-700 shadow-sm transition hover:border-slate-300 hover:bg-slate-50">
               <Download className="w-4 h-4" /> CSV
             </a>
-            <a href={exportUrl('xls')} className="inline-flex items-center gap-2 rounded-xl bg-emerald-600 px-3.5 py-2.5 text-sm font-semibold text-white shadow-sm shadow-emerald-900/10 transition hover:bg-emerald-700">
-              <FileSpreadsheet className="w-4 h-4" /> Excel
+            <a href={exportUrl('xls')} title="Unduh Excel Matriks 3 Sheet (Rekap Multi-Tahun, Matriks Bulanan, Keterangan Kegiatan)" className="inline-flex items-center gap-2 rounded-xl bg-emerald-600 px-3.5 py-2.5 text-sm font-semibold text-white shadow-sm shadow-emerald-900/10 transition hover:bg-emerald-700">
+              <FileSpreadsheet className="w-4 h-4" /> Excel Matriks
             </a>
             <button onClick={() => window.print()} className="inline-flex items-center gap-2 rounded-xl bg-amber-500 px-3.5 py-2.5 text-sm font-semibold text-slate-950 shadow-sm shadow-amber-900/10 transition hover:bg-amber-400">
               <Printer className="w-4 h-4" /> PDF / Cetak

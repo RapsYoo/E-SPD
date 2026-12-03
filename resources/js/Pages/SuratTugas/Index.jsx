@@ -64,7 +64,10 @@ const formatDateRange = (startDate, endDate, duration) => {
         return "–";
     }
 
-    const range = `${start || "–"} – ${end || "–"}`;
+    const range =
+        start && end && start === end
+            ? start
+            : `${start || "–"} – ${end || "–"}`;
     const durationLabel = formatDisplayValue(duration).replace(/\s*hari$/i, "");
     return durationLabel === "–"
         ? range

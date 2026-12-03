@@ -44,6 +44,9 @@ function formatRangeTanggal(start, end) {
     const sameMonth = d1.getMonth() === d2.getMonth() && d1.getFullYear() === d2.getFullYear();
     if (sameMonth) {
       const monthYear = d2.toLocaleDateString('id-ID', { month: 'long', year: 'numeric' });
+      if (d1.getDate() === d2.getDate()) {
+        return `${d1.getDate()} ${monthYear}`;
+      }
       return `${d1.getDate()} - ${d2.getDate()} ${monthYear}`;
     }
     return `${d1.toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: 'numeric' })} - ${d2.toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: 'numeric' })}`;
@@ -120,7 +123,7 @@ export function buildSuratTugasContext({
   kapusNama = null,
   kapusNip = null,
 }) {
-  const rentangTanggal = tanggalKembali && tanggalKembali !== '-'
+  const rentangTanggal = tanggalKembali && tanggalKembali !== '-' && tanggalKembali !== tanggalBerangkat
     ? `${tanggalBerangkat} s.d. ${tanggalKembali}`
     : tanggalBerangkat;
 
@@ -144,7 +147,7 @@ export function buildSuratTugasContext({
         <col style="width:28%" />
       </colgroup>
       <thead>
-        <tr style="font-weight:bold;">
+        <tr style="font-weight:bold;background-color:#ccebf7;-webkit-print-color-adjust:exact;print-color-adjust:exact;">
           <th style="border:1px solid #0f172a;padding:6px;text-align:center;">No</th>
           <th style="border:1px solid #0f172a;padding:6px;text-align:center;">Nama/NIP</th>
           <th style="border:1px solid #0f172a;padding:6px;text-align:center;">Pangkat/Golongan</th>
@@ -345,7 +348,7 @@ export function buildLampiranSpdContext({
   ppkNama = '-',
   ppkNip = '-',
 }) {
-  const rentangTanggal = tanggalKembali && tanggalKembali !== '-'
+  const rentangTanggal = tanggalKembali && tanggalKembali !== '-' && tanggalKembali !== tanggalBerangkat
     ? `${tanggalBerangkat} s.d ${tanggalKembali}`
     : tanggalBerangkat;
 
@@ -677,7 +680,10 @@ export function buildNominatifContext({
   const grandTotal = computedRows.reduce((sum, row) => sum + row.total, 0);
 
   const bodyHtml = computedRows.map(({ peg, items, total }, pegIdx) => (
-    items.map((item, itemIdx) => `
+    items.map((item, itemIdx) => {
+      const bottomBorder = itemIdx === items.length - 1 ? 'border-bottom:1px solid #000;' : 'border-bottom:0;';
+      const midBorder = `border-left:1px solid #000;border-right:1px solid #000;border-top:0;${bottomBorder}`;
+      return `
       <tr>
         ${itemIdx === 0 ? `
           <td rowspan="${items.length}" style="border:1px solid #000;padding:5px;text-align:center;vertical-align:middle;">${pegIdx + 1}</td>
@@ -688,15 +694,15 @@ export function buildNominatifContext({
             <div>${escapeHtml([peg.pangkat, peg.golongan].filter(Boolean).join('/ ') || '-')}</div>
           </td>
         ` : ''}
-        <td style="border-left:1px solid #000;border-right:1px solid #000;padding:4px;">${escapeHtml(item.jenis || item.uraian || '-')}</td>
-        <td style="border-left:1px solid #000;border-right:1px solid #000;padding:4px;text-align:center;font-family:monospace;">${escapeHtml(item.jumlah_satuan || '')}</td>
-        <td style="border-left:1px solid #000;border-right:1px solid #000;padding:4px;font-family:monospace;">
+        <td style="${midBorder}padding:4px;">${escapeHtml(item.jenis || item.uraian || '-')}</td>
+        <td style="${midBorder}padding:4px;text-align:center;font-family:monospace;">${escapeHtml(item.jumlah_satuan || '')}</td>
+        <td style="${midBorder}padding:4px;font-family:monospace;">
           ${item.besaran_idr > 0 ? `<div style="display:flex;justify-content:space-between;"><span>Rp</span><span>${escapeHtml(formatRupiah(item.besaran_idr))}</span></div>` : ''}
         </td>
-        <td style="border-left:1px solid #000;border-right:1px solid #000;padding:4px;font-family:monospace;">
+        <td style="${midBorder}padding:4px;font-family:monospace;">
           ${item.jumlah_idr > 0 ? `<div style="display:flex;justify-content:space-between;"><span>Rp</span><span>${escapeHtml(formatRupiah(item.jumlah_idr))}</span></div>` : ''}
         </td>
-        <td style="border-left:1px solid #000;border-right:1px solid #000;padding:4px;text-align:center;font-family:monospace;">${item.jumlah_idr > 0 ? `${escapeHtml(item.persentase ?? 100)}%` : ''}</td>
+        <td style="${midBorder}padding:4px;text-align:center;font-family:monospace;">${item.jumlah_idr > 0 ? `${escapeHtml(item.persentase ?? 100)}%` : ''}</td>
         ${itemIdx === 0 ? `
           <td rowspan="${items.length}" style="border:1px solid #000;padding:5px;vertical-align:middle;font-family:monospace;font-weight:600;">
             <div style="display:flex;justify-content:space-between;"><span>Rp</span><span>${escapeHtml(formatRupiah(total))}</span></div>
@@ -708,7 +714,8 @@ export function buildNominatifContext({
           </td>
         ` : ''}
       </tr>
-    `).join('')
+    `;
+    }).join('')
   )).join('');
 
   const tabelNominatif = `
@@ -993,11 +1000,17 @@ export const TEMPLATE_DOCUMENT_STYLES = `
     padding: 0.35rem 0.45rem;
     vertical-align: top;
   }
-  .tpl-rendered-document table.tpl-layout-table,
+  .tpl-rendered-document table.tpl-layout-table {
+    table-layout: fixed;
+    width: 100%;
+    border: 0 !important;
+  }
   .tpl-rendered-document table.tpl-layout-table td,
   .tpl-rendered-document table.tpl-layout-table th {
     border: 0 !important;
     padding: 0.15rem 0.35rem !important;
+    vertical-align: top;
+  }
     vertical-align: top;
   }
 `;

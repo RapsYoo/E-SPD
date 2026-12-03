@@ -15,6 +15,9 @@ function formatRangeTanggal(start, end) {
     const sameMonth = d1.getMonth() === d2.getMonth() && d1.getFullYear() === d2.getFullYear();
     if (sameMonth) {
       const monthYear = d2.toLocaleDateString('id-ID', { month: 'long', year: 'numeric' });
+      if (d1.getDate() === d2.getDate()) {
+        return `${d1.getDate()} ${monthYear}`;
+      }
       return `${d1.getDate()} - ${d2.getDate()} ${monthYear}`;
     }
     return `${d1.toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: 'numeric' })} - ${d2.toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: 'numeric' })}`;
@@ -132,7 +135,11 @@ export default function DaftarNominatifSheet({
         </thead>
         <tbody>
           {computedRows.map(({ peg, items, total }, pegIdx) =>
-            items.map((item, itemIdx) => (
+            items.map((item, itemIdx) => {
+              const isLastItem = itemIdx === items.length - 1;
+              const cellBorder = isLastItem ? 'border-x border-b border-black' : 'border-x border-black';
+
+              return (
               <tr key={`${peg.id}-${itemIdx}`} className="align-top">
                 {itemIdx === 0 && (
                   <>
@@ -151,13 +158,13 @@ export default function DaftarNominatifSheet({
                   </>
                 )}
 
-                <td className="border-x border-black px-2 py-1">
+                <td className={`${cellBorder} px-2 py-1`}>
                   {item.jenis || item.uraian || '-'}
                 </td>
-                <td className="border-x border-black px-1 py-1 text-center font-mono">
+                <td className={`${cellBorder} px-1 py-1 text-center font-mono`}>
                   {item.jumlah_satuan ? item.jumlah_satuan : ''}
                 </td>
-                <td className="border-x border-black px-2 py-1 font-mono">
+                <td className={`${cellBorder} px-2 py-1 font-mono`}>
                   {item.besaran_idr > 0 ? (
                     <div className="flex justify-between">
                       <span>Rp</span>
@@ -165,7 +172,7 @@ export default function DaftarNominatifSheet({
                     </div>
                   ) : null}
                 </td>
-                <td className="border-x border-black px-2 py-1 font-mono">
+                <td className={`${cellBorder} px-2 py-1 font-mono`}>
                   {item.jumlah_idr > 0 ? (
                     <div className="flex justify-between">
                       <span>Rp</span>
@@ -173,7 +180,7 @@ export default function DaftarNominatifSheet({
                     </div>
                   ) : null}
                 </td>
-                <td className="border-x border-black px-1 py-1 text-center font-mono">
+                <td className={`${cellBorder} px-1 py-1 text-center font-mono`}>
                   {item.jumlah_idr > 0 ? `${item.persentase ?? 100}%` : ''}
                 </td>
 
@@ -199,7 +206,8 @@ export default function DaftarNominatifSheet({
                   </>
                 )}
               </tr>
-            ))
+              );
+            })
           )}
 
           <tr className="bg-slate-200/80 font-bold">

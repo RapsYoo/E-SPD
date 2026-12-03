@@ -33,9 +33,16 @@ import {
   SquarePlus,
   Highlighter,
   Maximize2,
+  Minimize2,
 } from 'lucide-react';
 import { TEMPLATE_DOCUMENT_STYLES } from '@/Utils/templateRenderer';
-import { ResizableImage, TextBox, ParagraphSpacing } from './TemplateEditorExtensions';
+import {
+  ResizableImage,
+  TextBox,
+  ParagraphSpacing,
+  DynamicTableBlock,
+  DYNAMIC_TABLE_META,
+} from './TemplateEditorExtensions';
 
 const CustomTable = Table.extend({
   addAttributes() {
@@ -45,6 +52,37 @@ const CustomTable = Table.extend({
         default: null,
         parseHTML: (element) => element.getAttribute('class'),
         renderHTML: (attributes) => (attributes.class ? { class: attributes.class } : {}),
+      },
+      style: {
+        default: null,
+        parseHTML: (element) => element.getAttribute('style'),
+        renderHTML: (attributes) => (attributes.style ? { style: attributes.style } : {}),
+      },
+    };
+  },
+});
+
+const CustomTableCell = TableCell.extend({
+  addAttributes() {
+    return {
+      ...this.parent?.(),
+      style: {
+        default: null,
+        parseHTML: (element) => element.getAttribute('style'),
+        renderHTML: (attributes) => (attributes.style ? { style: attributes.style } : {}),
+      },
+    };
+  },
+});
+
+const CustomTableHeader = TableHeader.extend({
+  addAttributes() {
+    return {
+      ...this.parent?.(),
+      style: {
+        default: null,
+        parseHTML: (element) => element.getAttribute('style'),
+        renderHTML: (attributes) => (attributes.style ? { style: attributes.style } : {}),
       },
     };
   },
@@ -112,12 +150,19 @@ const HIGHLIGHT_SWATCHES = [
   { label: 'Abu Muda', value: '#e2e8f0' },
 ];
 
-const FONT_SIZES = ['10px', '11px', '12px', '13px', '14px', '16px', '18px', '20px'];
+const FONT_SIZES = ['9px', '10px', '11px', '12px', '13px', '14px', '16px', '18px', '20px'];
 const LINE_HEIGHTS = ['1.0', '1.15', '1.35', '1.5', '1.75', '2.0'];
 const SPACING_STEPS = ['0px', '4px', '8px', '12px', '16px', '24px'];
 
 const TemplateEditor = forwardRef(function TemplateEditor(
-  { value, onChange, orientasi = 'portrait', uploadImageUrl },
+  {
+    value,
+    onChange,
+    orientasi = 'portrait',
+    uploadImageUrl,
+    isFullscreen = false,
+    onToggleFullscreen = null,
+  },
   ref
 ) {
   const imageInputRef = useRef(null);
@@ -159,12 +204,13 @@ const TemplateEditor = forwardRef(function TemplateEditor(
         resizable: false,
       }),
       TableRow,
-      TableHeader,
-      TableCell,
+      CustomTableHeader,
+      CustomTableCell,
       ResizableImage.configure({
         allowBase64: true,
       }),
       TextBox,
+      DynamicTableBlock,
     ],
     content: initialParsed.innerHtml,
     onUpdate: ({ editor: instance }) => {
@@ -197,6 +243,18 @@ const TemplateEditor = forwardRef(function TemplateEditor(
   useImperativeHandle(ref, () => ({
     insertText(text) {
       if (!editor) return;
+      const match = String(text || '').trim().match(/^\{\{\s*(tabel_[a-z_]+)\s*\}\}$/i);
+      if (match && DYNAMIC_TABLE_META[match[1].toLowerCase()]) {
+        editor
+          .chain()
+          .focus()
+          .insertContent({
+            type: 'dynamicTableBlock',
+            attrs: { token: match[1].toLowerCase() },
+          })
+          .run();
+        return;
+      }
       editor.chain().focus().insertContent(text).run();
     },
     setHtml(html) {
@@ -306,7 +364,13 @@ const TemplateEditor = forwardRef(function TemplateEditor(
     editor.getAttributes('paragraph').marginBottom || editor.getAttributes('heading').marginBottom || '';
 
   return (
-    <div className="rounded-xl border border-slate-300 bg-slate-100 overflow-hidden shadow-sm">
+    <div
+      className={
+        isFullscreen
+          ? 'flex h-full flex-col bg-slate-200/90 overflow-hidden'
+          : 'rounded-xl border border-slate-300 bg-slate-100 overflow-hidden shadow-sm'
+      }
+    >
       <style>{`
         ${TEMPLATE_DOCUMENT_STYLES}
         .tpl-editor-canvas table.tpl-layout-table td,
@@ -735,6 +799,31 @@ const TemplateEditor = forwardRef(function TemplateEditor(
               <FileUp className="h-3.5 w-3.5 text-amber-700" />
               <span>{importingDocx ? 'Mengimpor...' : 'Import .docx'}</span>
             </button>
+
+            {onToggleFullscreen && (
+              <button
+                type="button"
+                onClick={onToggleFullscreen}
+                className={`inline-flex items-center gap-1.5 rounded-md border px-2.5 py-1 text-[11px] font-semibold transition ${
+                  isFullscreen
+                    ? 'border-[#0F2C59] bg-[#0F2C59] text-white hover:bg-slate-800'
+                    : 'border-slate-300 bg-white text-slate-700 hover:bg-slate-100'
+                }`}
+                title={isFullscreen ? 'Keluar dari mode layar penuh (Esc)' : 'Buka editor layar penuh skala 1:1 A4'}
+              >
+                {isFullscreen ? (
+                  <>
+                    <Minimize2 className="h-3.5 w-3.5" />
+                    <span>Keluar Layar Penuh</span>
+                  </>
+                ) : (
+                  <>
+                    <Maximize2 className="h-3.5 w-3.5 text-[#0F2C59]" />
+                    <span>Layar Penuh 1:1</span>
+                  </>
+                )}
+              </button>
+            )}
           </div>
         </div>
       </div>
@@ -751,11 +840,17 @@ const TemplateEditor = forwardRef(function TemplateEditor(
         </div>
       )}
 
-      {/* Kertas A4 Canvas */}
-      <div className="overflow-x-auto bg-slate-200/80 p-4 sm:p-6">
+      {/* Kertas A4 Canvas (Skala 1:1 A4 asli: 210mm Portrait / 297mm Landscape) */}
+      <div
+        className={`overflow-auto bg-slate-200/80 ${
+          isFullscreen ? 'flex-1 p-6 sm:p-8' : 'p-4 sm:p-6'
+        }`}
+      >
         <div
           className={`mx-auto template-paper bg-white shadow-xl border border-slate-300 transition-all ${
-            orientasi === 'landscape' ? 'w-[297mm] max-w-full' : 'w-[210mm] max-w-full'
+            orientasi === 'landscape'
+              ? 'w-[297mm] min-w-[297mm] min-h-[210mm]'
+              : 'w-[210mm] min-w-[210mm] min-h-[297mm]'
           }`}
           style={{
             padding: `${pageMargins.top}mm ${pageMargins.right}mm ${pageMargins.bottom}mm ${pageMargins.left}mm`,

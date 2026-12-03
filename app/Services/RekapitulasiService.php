@@ -116,15 +116,18 @@ class RekapitulasiService
     }
 
     /**
-     * Unduh hasil rekap. Format `csv` (separator `;` + BOM agar terbuka rapi di Excel) atau `xls` (tabel HTML).
+     * Unduh hasil rekap. Format `csv` (separator `;` + BOM agar terbuka rapi di Excel)
+     * atau `xls` (workbook Excel multi-sheet format Matriks Jaldis Pusdiklat).
      */
     public function export(array $filters, string $format): StreamedResponse
     {
-        $filename = 'rekap-perjalanan-dinas-'.now()->format('Ymd-His').'.'.$format;
+        if ($format === 'xls') {
+            return app(RekapExcelMatriksService::class)->export($filters);
+        }
 
-        return $format === 'xls'
-            ? $this->streamExcel($filters, $filename)
-            : $this->streamCsv($filters, $filename);
+        $filename = 'rekap-perjalanan-dinas-'.now()->format('Ymd-His').'.csv';
+
+        return $this->streamCsv($filters, $filename);
     }
 
     private function streamCsv(array $filters, string $filename): StreamedResponse

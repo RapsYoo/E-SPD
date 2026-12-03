@@ -979,11 +979,12 @@ export default function Dashboard({
                                                 {dpr.tempat_tujuan || "-"} ·{" "}
                                                 {formatDate(
                                                     dpr.tanggal_berangkat,
-                                                )}{" "}
-                                                s/d{" "}
-                                                {formatDate(
-                                                    dpr.tanggal_kembali,
                                                 )}
+                                                {dpr.tanggal_kembali &&
+                                                dpr.tanggal_kembali !==
+                                                    dpr.tanggal_berangkat
+                                                    ? ` s/d ${formatDate(dpr.tanggal_kembali)}`
+                                                    : ""}
                                             </p>
                                         </div>
                                         <button

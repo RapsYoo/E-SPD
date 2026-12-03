@@ -78,7 +78,7 @@ export default function LampiranMatriksSheet({
         <span className="pt-2">:</span>
         <span className="pt-2">
           {tanggalBerangkat}
-          {tanggalKembali !== '-' ? ` s.d ${tanggalKembali}` : ''}
+          {tanggalKembali !== '-' && tanggalKembali !== tanggalBerangkat ? ` s.d ${tanggalKembali}` : ''}
         </span>
 
         <span>KOTA TEMPAT PENYELENGGARAAN</span>

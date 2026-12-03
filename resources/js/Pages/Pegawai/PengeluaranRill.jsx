@@ -68,7 +68,7 @@ export default function PengeluaranRill({ suratTugas, pegawai, backUrl = null, a
       ) : (
       <main className="expense-sheet mx-auto my-6 w-full max-w-[210mm] border border-slate-300 bg-white p-8 shadow-xl sm:p-12">
         <header className="mb-6 text-center">
-          <img src="/images/kemlu-logo.webp" alt="Lambang Kementerian Luar Negeri" className="mx-auto mb-2 h-16 w-auto object-contain" />
+          <img src="/images/kemlu-logo-surat.png" alt="Lambang Kementerian Luar Negeri" className="mx-auto mb-2 h-16 w-auto object-contain" />
           <p className="text-sm font-bold tracking-wide">KEMENTERIAN LUAR NEGERI</p>
           <p className="text-xs font-bold tracking-[0.2em]">REPUBLIK INDONESIA</p>
           <h1 className="mt-6 text-base font-bold underline underline-offset-4">DAFTAR PENGELUARAN RIIL</h1>
@@ -81,7 +81,7 @@ export default function PengeluaranRill({ suratTugas, pegawai, backUrl = null, a
           <p>Surat Tugas / SPD <span className="ml-8">: {suratTugas.nomor_st || '-'} / {suratTugas.nomor_spd || '-'}</span></p>
           <p>Maksud Perjalanan <span className="ml-8">: {suratTugas.perihal_nota || '-'}</span></p>
           <p>Tujuan <span className="ml-8">: {tujuan}</span></p>
-          <p>Tanggal Perjalanan <span className="ml-8">: {formatDate(suratTugas.tanggal_berangkat)} s.d. {formatDate(suratTugas.tanggal_kembali)}</span></p>
+          <p>Tanggal Perjalanan <span className="ml-8">: {formatDate(suratTugas.tanggal_berangkat)}{suratTugas.tanggal_kembali && formatDate(suratTugas.tanggal_kembali) !== formatDate(suratTugas.tanggal_berangkat) ? ` s.d. ${formatDate(suratTugas.tanggal_kembali)}` : ''}</span></p>
         </section>
 
         <p className="mb-3 text-sm leading-relaxed">

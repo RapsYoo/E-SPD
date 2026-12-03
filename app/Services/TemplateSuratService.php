@@ -390,11 +390,11 @@ class TemplateSuratService
     private function defaultSuratTugasHtml(): string
     {
         return <<<'HTML'
-<p style="text-align: center;"><img src="/images/kemlu-logo.webp" alt="Lambang Kementerian Luar Negeri" /></p>
-<p style="text-align: center;"><span style="color: #1e3a8a;"><strong>KEMENTERIAN LUAR NEGERI</strong></span></p>
-<p style="text-align: center;"><span style="color: #b91c1c;"><strong>REPUBLIK INDONESIA</strong></span></p>
-<p style="text-align: center;"><strong><u>SURAT TUGAS</u></strong></p>
-<p style="text-align: center;"><strong>Nomor: {{nomor_st}}</strong></p>
+<p style="text-align: center; margin-bottom: 2px;"><img src="/images/kemlu-logo-surat.png" alt="Lambang Kementerian Luar Negeri" /></p>
+<p style="text-align: center; line-height: 1.25; margin-bottom: 0px;"><span style="color: #1e3a8a; font-size: 14px;"><strong>KEMENTERIAN LUAR NEGERI</strong></span></p>
+<p style="text-align: center; line-height: 1.25; margin-bottom: 12px;"><span style="color: #b91c1c; font-size: 13px;"><strong>REPUBLIK INDONESIA</strong></span></p>
+<p style="text-align: center; line-height: 1.25; margin-bottom: 2px;"><span style="font-size: 15px;"><strong><u>SURAT TUGAS</u></strong></span></p>
+<p style="text-align: center; margin-bottom: 12px;"><strong>Nomor: {{nomor_st}}</strong></p>
 <p style="text-align: justify;">Dalam rangka <strong>{{perihal}}</strong>, sesuai {{jenis_sumber}} dari <strong>{{pengirim_nota}}</strong> Nomor <strong>{{nomor_nota}}</strong> tanggal {{tanggal_nota}}, dengan ini kami menugaskan:</p>
 <p>{{tabel_pegawai}}</p>
 <p style="text-align: justify;">untuk menghadiri <strong>{{perihal}}</strong> di <strong>{{tujuan}}</strong> pada tanggal <strong>{{rentang_tanggal}}</strong>.</p>
@@ -428,14 +428,14 @@ HTML;
 <table class="tpl-layout-table">
 <tbody>
 <tr>
-<td style="width: 30%;"></td>
-<td style="width: 35%; text-align: center;">
-<p style="text-align: center;"><img src="/images/kemlu-logo.webp" alt="Lambang Kementerian Luar Negeri" /></p>
-<p style="text-align: center;"><span style="color: #1e3a8a;"><strong>KEMENTERIAN LUAR NEGERI</strong></span></p>
-<p style="text-align: center;"><span style="color: #b91c1c;"><strong>REPUBLIK INDONESIA</strong></span></p>
+<td style="width: 28%;"></td>
+<td style="width: 40%; text-align: center;">
+<p style="text-align: center; margin-bottom: 2px;"><img src="/images/kemlu-logo-surat.png" alt="Lambang Kementerian Luar Negeri" /></p>
+<p style="text-align: center; line-height: 1.2; margin-bottom: 0px;"><span style="color: #1e3a8a; font-size: 13px;"><strong>KEMENTERIAN LUAR NEGERI</strong></span></p>
+<p style="text-align: center; line-height: 1.2; margin-bottom: 0px;"><span style="color: #b91c1c; font-size: 12px;"><strong>REPUBLIK INDONESIA</strong></span></p>
 </td>
-<td style="width: 35%;">
-<p>LAMPIRAN I<br>PERATURAN MENTERI KEUANGAN REPUBLIK INDONESIA<br>NOMOR 113/PMK.05/2012<br>TENTANG<br>PERJALANAN DINAS DALAM NEGERI BAGI PEJABAT NEGARA, PEGAWAI NEGERI, DAN PEGAWAI TIDAK TETAP</p>
+<td style="width: 32%; vertical-align: top;">
+<p style="line-height: 1.25;"><span style="font-size: 9px;">LAMPIRAN I<br>PERATURAN MENTERI KEUANGAN REPUBLIK INDONESIA<br>NOMOR 113/PMK.05/2012<br>TENTANG<br>PERJALANAN DINAS DALAM NEGERI BAGI PEJABAT NEGARA, PEGAWAI NEGERI, DAN PEGAWAI TIDAK TETAP</span></p>
 </td>
 </tr>
 </tbody>
@@ -443,26 +443,26 @@ HTML;
 <table class="tpl-layout-table">
 <tbody>
 <tr>
-<td style="width: 55%;">
-<p><strong>KEMENTERIAN LUAR NEGERI</strong><br><strong>(PUSAT PENDIDIKAN DAN PELATIHAN)</strong></p>
+<td style="width: 55%; vertical-align: top;">
+<p style="line-height: 1.3;"><span style="font-size: 11px;"><strong>KEMENTERIAN LUAR NEGERI</strong><br><strong>(PUSAT PENDIDIKAN DAN PELATIHAN)</strong></span></p>
 </td>
-<td style="width: 45%;">
-<p>Lembar : 1<br>Kode : -<br>Nomor : {{nomor_spd}}</p>
+<td style="width: 45%; vertical-align: top;">
+<p style="line-height: 1.3;"><span style="font-size: 11px;">Lembar : 1<br>Kode : -<br>Nomor : {{nomor_spd}}</span></p>
 </td>
 </tr>
 </tbody>
 </table>
-<p style="text-align: center;"><strong>SURAT PERJALANAN DINAS</strong></p>
+<p style="text-align: center; margin-bottom: 8px;"><span style="font-size: 14px;"><strong>SURAT PERJALANAN DINAS</strong></span></p>
 <p>{{tabel_spd}}</p>
-<p><em>*)coret yang tidak perlu</em></p>
+<p><span style="font-size: 10px;"><em>*)coret yang tidak perlu</em></span></p>
 <table class="tpl-layout-table">
 <tbody>
 <tr>
 <td style="width: 55%;"></td>
 <td style="width: 45%;">
-<p>Dikeluarkan di: Jakarta<br>Pada Tanggal: {{tanggal_surat}}<br><strong>PEJABAT PEMBUAT KOMITMEN (PPK)</strong></p>
+<p style="line-height: 1.35;"><span style="font-size: 11px;">Dikeluarkan di: Jakarta<br>Pada Tanggal: {{tanggal_surat}}<br><strong>PEJABAT PEMBUAT KOMITMEN</strong></span></p>
 <p><br><br></p>
-<p><strong><u>{{ppk_nama}}</u></strong><br>NIP. {{ppk_nip}}</p>
+<p style="line-height: 1.35;"><span style="font-size: 11px;"><strong><u>{{ppk_nama}}</u></strong><br>NIP. {{ppk_nip}}</span></p>
 </td>
 </tr>
 </tbody>
@@ -476,23 +476,23 @@ HTML;
 <table class="tpl-layout-table">
 <tbody>
 <tr>
-<td style="width: 60%;"><p><strong>Lampiran SPD</strong></p></td>
-<td style="width: 40%;">
-<p>LAMPIRAN IV<br>PERATURAN DIRJEN PERBENDAHARAAN NOMOR PER-22/PB/2011 TENTANG KETENTUAN LEBIH LANJUT PELAKSANAAN PERJALANAN DINAS DALAM NEGERI BAGI PEJABAT NEGARA, PEGAWAI NEGERI DAN PEGAWAI TIDAK TETAP</p>
+<td style="width: 58%; vertical-align: top;"><p><span style="font-size: 13px;"><strong>Lampiran SPD</strong></span></p></td>
+<td style="width: 42%; vertical-align: top;">
+<p style="line-height: 1.25;"><span style="font-size: 9px;">LAMPIRAN IV<br>PERATURAN DIRJEN PERBENDAHARAAN NOMOR PER-22/PB/2011 TENTANG KETENTUAN LEBIH LANJUT PELAKSANAAN PERJALANAN DINAS DALAM NEGERI BAGI PEJABAT NEGARA, PEGAWAI NEGERI DAN PEGAWAI TIDAK TETAP</span></p>
 </td>
 </tr>
 </tbody>
 </table>
-<p>Nomor : {{nomor_spd}}<br>Tanggal : {{tanggal_surat}}<br>DAFTAR PESERTA KEGIATAN : {{perihal}}<br>TANGGAL PENYELENGGARAAN : {{rentang_tanggal}}<br>KOTA TEMPAT PENYELENGGARAAN : {{tujuan}}<br>SATUAN KERJA : Pusat Pendidikan dan Pelatihan<br>KEMENTERIAN NEGARA/LEMBAGA : Kementerian Luar Negeri</p>
+<p style="line-height: 1.4;"><span style="font-size: 11px;">Nomor : {{nomor_spd}}<br>Tanggal : {{tanggal_surat}}<br>DAFTAR PESERTA KEGIATAN : {{perihal}}<br>TANGGAL PENYELENGGARAAN : {{rentang_tanggal}}<br>KOTA TEMPAT PENYELENGGARAAN : {{tujuan}}<br>SATUAN KERJA : Pusat Pendidikan dan Pelatihan<br>KEMENTERIAN NEGARA/LEMBAGA : Kementerian Luar Negeri</span></p>
 <p>{{tabel_lampiran_spd}}</p>
 <table class="tpl-layout-table">
 <tbody>
 <tr>
 <td style="width: 65%;"></td>
 <td style="width: 35%; text-align: center;">
-<p style="text-align: center;">Jakarta, {{tanggal_surat}}<br>Mengetahui/Menyetujui:<br>Pejabat Pembuat Komitmen</p>
+<p style="text-align: center; line-height: 1.35;"><span style="font-size: 11px;">Jakarta, {{tanggal_surat}}<br>Mengetahui/Menyetujui:<br>Pejabat Pembuat Komitmen</span></p>
 <p><br><br></p>
-<p style="text-align: center;"><strong><u>{{ppk_nama}}</u></strong><br>NIP. {{ppk_nip}}</p>
+<p style="text-align: center; line-height: 1.35;"><span style="font-size: 11px;"><strong><u>{{ppk_nama}}</u></strong><br>NIP. {{ppk_nip}}</span></p>
 </td>
 </tr>
 </tbody>
@@ -503,10 +503,10 @@ HTML;
     private function defaultVisumHtml(): string
     {
         return <<<'HTML'
-<p style="text-align: center;"><img src="/images/kemlu-logo.webp" alt="Lambang Kementerian Luar Negeri" /></p>
-<p style="text-align: center;"><span style="color: #1e3a8a;"><strong>KEMENTERIAN LUAR NEGERI</strong></span></p>
-<p style="text-align: center;"><span style="color: #b91c1c;"><strong>REPUBLIK INDONESIA</strong></span></p>
-<p style="text-align: center;"><strong>- 2 -</strong></p>
+<p style="text-align: center; margin-bottom: 2px;"><img src="/images/kemlu-logo-surat.png" alt="Lambang Kementerian Luar Negeri" /></p>
+<p style="text-align: center; line-height: 1.2; margin-bottom: 0px;"><span style="color: #1e3a8a; font-size: 13px;"><strong>KEMENTERIAN LUAR NEGERI</strong></span></p>
+<p style="text-align: center; line-height: 1.2; margin-bottom: 4px;"><span style="color: #b91c1c; font-size: 12px;"><strong>REPUBLIK INDONESIA</strong></span></p>
+<p style="text-align: center; margin-bottom: 8px;"><strong>- 2 -</strong></p>
 <p>{{tabel_visum}}</p>
 HTML;
     }
@@ -517,48 +517,48 @@ HTML;
 <table class="tpl-layout-table">
 <tbody>
 <tr>
-<td style="width: 52%;"></td>
-<td style="width: 48%;">
-<p><strong>LAMPIRAN II</strong><br>PERATURAN MENTERI KEUANGAN REPUBLIK INDONESIA<br>NOMOR 113/PMK.05/2012<br>TENTANG<br>PERJALANAN DINAS DALAM NEGERI BAGI PEJABAT NEGARA, PEGAWAI NEGERI, DAN PEGAWAI TIDAK TETAP</p>
+<td style="width: 55%;"></td>
+<td style="width: 45%; vertical-align: top;">
+<p style="line-height: 1.25;"><span style="font-size: 9px;"><strong>LAMPIRAN II</strong><br>PERATURAN MENTERI KEUANGAN REPUBLIK INDONESIA<br>NOMOR 113/PMK.05/2012<br>TENTANG<br>PERJALANAN DINAS DALAM NEGERI BAGI PEJABAT NEGARA, PEGAWAI NEGERI, DAN PEGAWAI TIDAK TETAP</span></p>
 </td>
 </tr>
 </tbody>
 </table>
-<p style="text-align: center;"><img src="/images/kemlu-logo.webp" alt="Lambang Kementerian Luar Negeri" /></p>
-<p style="text-align: center;"><span style="color: #0f2c59;"><strong>KEMENTERIAN LUAR NEGERI</strong></span></p>
-<p style="text-align: center;"><span style="color: #8b1e24;"><strong>REPUBLIK INDONESIA</strong></span></p>
-<p style="text-align: center;"><strong>RINCIAN BIAYA PERJALANAN DINAS</strong></p>
-<p>Lampiran SPD Nomor : <strong>{{nomor_spd}}</strong><br>Tanggal : {{tanggal_rpd}}</p>
+<p style="text-align: center; margin-bottom: 2px;"><img src="/images/kemlu-logo-surat.png" alt="Lambang Kementerian Luar Negeri" /></p>
+<p style="text-align: center; line-height: 1.2; margin-bottom: 0px;"><span style="color: #0f2c59; font-size: 13px;"><strong>KEMENTERIAN LUAR NEGERI</strong></span></p>
+<p style="text-align: center; line-height: 1.2; margin-bottom: 8px;"><span style="color: #8b1e24; font-size: 12px;"><strong>REPUBLIK INDONESIA</strong></span></p>
+<p style="text-align: center; margin-bottom: 8px;"><span style="font-size: 14px;"><strong>RINCIAN BIAYA PERJALANAN DINAS</strong></span></p>
+<p style="line-height: 1.35;"><span style="font-size: 11px;">Lampiran SPD Nomor : <strong>{{nomor_spd}}</strong><br>Tanggal : {{tanggal_rpd}}</span></p>
 <p>{{tabel_rincian_biaya}}</p>
 <table class="tpl-layout-table">
 <tbody>
 <tr>
-<td style="width: 50%;">
-<p>Telah dibayar sejumlah<br><strong>Rp {{rpd_telah_dibayar}}</strong></p>
-<p>Bendahara Pengeluaran</p>
+<td style="width: 50%; vertical-align: top; text-align: center;">
+<p style="text-align: center; line-height: 1.35;"><span style="font-size: 11px;">Telah dibayar sejumlah<br><strong>Rp {{rpd_telah_dibayar}}</strong></span></p>
+<p style="text-align: center; line-height: 1.35;"><span style="font-size: 11px;">Bendahara Pengeluaran</span></p>
 <p><br><br></p>
-<p><strong><u>{{bendahara_nama}}</u></strong><br>NIP. {{bendahara_nip}}</p>
+<p style="text-align: center; line-height: 1.35;"><span style="font-size: 11px;"><strong><u>{{bendahara_nama}}</u></strong><br>NIP. {{bendahara_nip}}</span></p>
 </td>
-<td style="width: 50%;">
-<p>Jakarta, {{tanggal_rpd}}<br>Telah menerima jumlah uang sebesar<br><strong>Rp {{rpd_total}}</strong></p>
-<p>Yang Menerima</p>
+<td style="width: 50%; vertical-align: top; text-align: center;">
+<p style="text-align: center; line-height: 1.35;"><span style="font-size: 11px;">Jakarta, {{tanggal_rpd}}<br>Telah menerima jumlah uang sebesar<br><strong>Rp {{rpd_total}}</strong></span></p>
+<p style="text-align: center; line-height: 1.35;"><span style="font-size: 11px;">Yang Menerima</span></p>
 <p><br><br></p>
-<p><strong><u>{{peserta_nama}}</u></strong><br>NIP. {{peserta_nip}}</p>
+<p style="text-align: center; line-height: 1.35;"><span style="font-size: 11px;"><strong><u>{{peserta_nama}}</u></strong><br>NIP. {{peserta_nip}}</span></p>
 </td>
 </tr>
 </tbody>
 </table>
 <hr />
-<p style="text-align: center;"><strong>PERHITUNGAN SPD RAMPUNG</strong></p>
-<p>Ditetapkan sejumlah : Rp. <strong>{{rpd_total}}</strong><br>Yang telah dibayar : Rp. <strong>{{rpd_telah_dibayar}}</strong><br>Sisa kurang/lebih : Rp. <strong>{{rpd_sisa}}</strong></p>
+<p style="text-align: center; margin-bottom: 6px;"><span style="font-size: 13px;"><strong>PERHITUNGAN SPD RAMPUNG</strong></span></p>
+<p style="line-height: 1.4;"><span style="font-size: 11px;">Ditetapkan sejumlah : Rp. <strong>{{rpd_total}}</strong><br>Yang telah dibayar : Rp. <strong>{{rpd_telah_dibayar}}</strong><br>Sisa kurang/lebih : Rp. <strong>{{rpd_sisa}}</strong></span></p>
 <table class="tpl-layout-table">
 <tbody>
 <tr>
 <td style="width: 55%;"></td>
 <td style="width: 45%; text-align: center;">
-<p style="text-align: center;">Pejabat Pembuat Komitmen</p>
+<p style="text-align: center; line-height: 1.35;"><span style="font-size: 11px;">Pejabat Pembuat Komitmen</span></p>
 <p><br><br></p>
-<p style="text-align: center;"><strong><u>{{ppk_nama}}</u></strong><br>NIP. {{ppk_nip}}</p>
+<p style="text-align: center; line-height: 1.35;"><span style="font-size: 11px;"><strong><u>{{ppk_nama}}</u></strong><br>NIP. {{ppk_nip}}</span></p>
 </td>
 </tr>
 </tbody>
@@ -569,22 +569,22 @@ HTML;
     private function defaultNominatifHtml(): string
     {
         return <<<'HTML'
-<p><strong><u>Pusat Pendidikan dan Pelatihan</u></strong><br><strong><u>Kementerian Luar Negeri</u></strong></p>
-<p style="text-align: center;"><strong>DAFTAR NOMINATIF BIAYA PERJALANAN DINAS</strong></p>
-<p style="text-align: center;"><strong>Dalam rangka {{perihal}}, di {{tujuan}} pada tanggal {{rentang_tanggal_ringkas}}</strong></p>
+<p style="line-height: 1.3;"><span style="font-size: 11px;"><strong><u>Pusat Pendidikan dan Pelatihan</u></strong><br><strong><u>Kementerian Luar Negeri</u></strong></span></p>
+<p style="text-align: center; margin-bottom: 2px;"><span style="font-size: 13px;"><strong>DAFTAR NOMINATIF BIAYA PERJALANAN DINAS</strong></span></p>
+<p style="text-align: center; margin-bottom: 10px;"><span style="font-size: 11px;"><strong>Dalam rangka {{perihal}}, di {{tujuan}} pada tanggal {{rentang_tanggal_ringkas}}</strong></span></p>
 <p>{{tabel_nominatif}}</p>
 <table class="tpl-layout-table">
 <tbody>
 <tr>
-<td style="width: 50%; text-align: center;">
-<p style="text-align: center;">Mengetahui/Menyetujui,<br>Pejabat Pembuat Komitmen</p>
+<td style="width: 50%; text-align: center; vertical-align: top;">
+<p style="text-align: center; line-height: 1.35;"><span style="font-size: 11px;">Mengetahui/Menyetujui,<br>Pejabat Pembuat Komitmen</span></p>
 <p><br><br></p>
-<p style="text-align: center;"><strong><u>{{ppk_nama}}</u></strong><br>NIP. {{ppk_nip}}</p>
+<p style="text-align: center; line-height: 1.35;"><span style="font-size: 11px;"><strong><u>{{ppk_nama}}</u></strong><br>NIP. {{ppk_nip}}</span></p>
 </td>
-<td style="width: 50%; text-align: center;">
-<p style="text-align: center;">Jakarta, {{bulan_tahun_dokumen}}<br>Yang membayarkan,<br>Bendahara Pengeluaran</p>
+<td style="width: 50%; text-align: center; vertical-align: top;">
+<p style="text-align: center; line-height: 1.35;"><span style="font-size: 11px;">Jakarta, {{bulan_tahun_dokumen}}<br>Yang membayarkan,<br>Bendahara Pengeluaran</span></p>
 <p><br><br></p>
-<p style="text-align: center;"><strong><u>{{bendahara_nama}}</u></strong><br>NIP. {{bendahara_nip}}</p>
+<p style="text-align: center; line-height: 1.35;"><span style="font-size: 11px;"><strong><u>{{bendahara_nama}}</u></strong><br>NIP. {{bendahara_nip}}</span></p>
 </td>
 </tr>
 </tbody>
@@ -595,26 +595,26 @@ HTML;
     private function defaultPengeluaranRiilHtml(): string
     {
         return <<<'HTML'
-<p style="text-align: center;"><img src="/images/kemlu-logo.webp" alt="Lambang Kementerian Luar Negeri" /></p>
-<p style="text-align: center;"><strong>KEMENTERIAN LUAR NEGERI</strong></p>
-<p style="text-align: center;"><strong>REPUBLIK INDONESIA</strong></p>
-<p style="text-align: center;"><strong><u>DAFTAR PENGELUARAN RIIL</u></strong></p>
-<p>Nama/NIP : {{pegawai_nama}} / {{pegawai_nip}}<br>Pangkat/Golongan : {{pegawai_pangkat}} / {{pegawai_golongan}}<br>Jabatan/Unit Kerja : {{pegawai_jabatan}} / {{pegawai_unit_kerja}}<br>Surat Tugas / SPD : {{nomor_st}} / {{nomor_spd}}<br>Maksud Perjalanan : {{perihal}}<br>Tujuan : {{tujuan}}<br>Tanggal Perjalanan : {{tanggal_berangkat}} s.d. {{tanggal_kembali}}</p>
+<p style="text-align: center; margin-bottom: 2px;"><img src="/images/kemlu-logo-surat.png" alt="Lambang Kementerian Luar Negeri" /></p>
+<p style="text-align: center; line-height: 1.25; margin-bottom: 0px;"><span style="font-size: 14px;"><strong>KEMENTERIAN LUAR NEGERI</strong></span></p>
+<p style="text-align: center; line-height: 1.25; margin-bottom: 10px;"><span style="font-size: 13px;"><strong>REPUBLIK INDONESIA</strong></span></p>
+<p style="text-align: center; margin-bottom: 12px;"><span style="font-size: 14px;"><strong><u>DAFTAR PENGELUARAN RIIL</u></strong></span></p>
+<p style="line-height: 1.45;">Nama/NIP : {{pegawai_nama}} / {{pegawai_nip}}<br>Pangkat/Golongan : {{pegawai_pangkat}} / {{pegawai_golongan}}<br>Jabatan/Unit Kerja : {{pegawai_jabatan}} / {{pegawai_unit_kerja}}<br>Surat Tugas / SPD : {{nomor_st}} / {{nomor_spd}}<br>Maksud Perjalanan : {{perihal}}<br>Tujuan : {{tujuan}}<br>Tanggal Perjalanan : {{tanggal_berangkat}} s.d. {{tanggal_kembali}}</p>
 <p>Berdasarkan Surat Perjalanan Dinas tersebut di atas, bersama ini kami menyampaikan pengeluaran riil selama melaksanakan perjalanan dinas:</p>
 <p>{{tabel_pengeluaran_riil}}</p>
 <p>Bukti pengeluaran terlampir dan dapat dipertanggungjawabkan sesuai ketentuan yang berlaku.</p>
 <table class="tpl-layout-table">
 <tbody>
 <tr>
-<td style="width: 50%; text-align: center;">
-<p style="text-align: center;">Mengetahui,<br>Pejabat Pembuat Komitmen</p>
+<td style="width: 50%; text-align: center; vertical-align: top;">
+<p style="text-align: center; line-height: 1.35;">Mengetahui,<br>Pejabat Pembuat Komitmen</p>
 <p><br><br></p>
-<p style="text-align: center;"><strong><u>{{ppk_nama}}</u></strong><br>NIP. {{ppk_nip}}</p>
+<p style="text-align: center; line-height: 1.35;"><strong><u>{{ppk_nama}}</u></strong><br>NIP. {{ppk_nip}}</p>
 </td>
-<td style="width: 50%; text-align: center;">
-<p style="text-align: center;">{{tujuan}}, {{tanggal_kembali}}<br>Pelaksana Perjalanan Dinas</p>
+<td style="width: 50%; text-align: center; vertical-align: top;">
+<p style="text-align: center; line-height: 1.35;">{{tujuan}}, {{tanggal_kembali}}<br>Pelaksana Perjalanan Dinas</p>
 <p><br><br></p>
-<p style="text-align: center;"><strong><u>{{pegawai_nama}}</u></strong><br>NIP. {{pegawai_nip}}</p>
+<p style="text-align: center; line-height: 1.35;"><strong><u>{{pegawai_nama}}</u></strong><br>NIP. {{pegawai_nip}}</p>
 </td>
 </tr>
 </tbody>

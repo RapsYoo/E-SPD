@@ -1,4 +1,4 @@
-import React, { useMemo, useRef, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { Head, router, usePage } from '@inertiajs/react';
 import AdminLayout from '@/Layouts/AdminLayout';
 import TemplateEditor from '@/Components/TemplateEditor';
@@ -19,6 +19,9 @@ import {
   Sparkles,
   CopyPlus,
   Layers,
+  Maximize2,
+  Minimize2,
+  X,
 } from 'lucide-react';
 
 function formatDateTime(iso) {
@@ -65,8 +68,28 @@ export default function Index({ types = [], selectedType }) {
     () => currentType?.active_version?.konten_html || currentType?.default_html || ''
   );
   const [submitting, setSubmitting] = useState(false);
+  const [isFullscreen, setIsFullscreen] = useState(false);
+  const [showFullscreenVars, setShowFullscreenVars] = useState(false);
 
   const editorRef = useRef(null);
+
+  useEffect(() => {
+    if (!isFullscreen) return undefined;
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+
+    const onKeyDown = (e) => {
+      if (e.key === 'Escape') {
+        setIsFullscreen(false);
+      }
+    };
+    window.addEventListener('keydown', onKeyDown);
+
+    return () => {
+      document.body.style.overflow = prevOverflow;
+      window.removeEventListener('keydown', onKeyDown);
+    };
+  }, [isFullscreen]);
 
   const switchType = (typeKey) => {
     const target = types.find((t) => t.key === typeKey);
@@ -191,6 +214,16 @@ export default function Index({ types = [], selectedType }) {
           </div>
 
           <div className="flex flex-wrap items-center gap-2">
+            <button
+              type="button"
+              onClick={() => setIsFullscreen(true)}
+              className="inline-flex items-center gap-1.5 rounded-xl border border-[#0F2C59]/30 bg-[#0F2C59]/5 px-4 py-2 text-xs font-bold text-[#0F2C59] shadow-sm transition hover:bg-[#0F2C59] hover:text-white"
+              title="Buka editor layar penuh dengan ukuran kertas A4 asli 1:1"
+            >
+              <Maximize2 className="h-4 w-4" />
+              <span>Layar Penuh 1:1</span>
+            </button>
+
             <button
               type="button"
               onClick={() => setMode(mode === 'edit' ? 'preview' : 'edit')}
@@ -360,52 +393,219 @@ export default function Index({ types = [], selectedType }) {
           </div>
         )}
 
-        {/* Main Workspace: Editor / Preview + Right Sidebar */}
-        <div className="grid grid-cols-1 gap-5 xl:grid-cols-12">
-          {/* Editor / Preview Area */}
-          <div className="xl:col-span-8 2xl:col-span-9">
-            {mode === 'edit' ? (
-              <TemplateEditor
-                ref={editorRef}
-                value={html}
-                onChange={setHtml}
-                orientasi={orientasi}
-                uploadImageUrl={route('admin.template-surat.upload-image')}
-              />
-            ) : (
-              <div className="rounded-xl border border-slate-300 bg-slate-200/80 overflow-hidden shadow-sm">
-                <style>{TEMPLATE_DOCUMENT_STYLES}</style>
-                <div className="flex items-center justify-between border-b border-slate-300 bg-[#0F2C59] px-4 py-2.5 text-white">
-                  <div className="flex items-center gap-2 text-xs font-bold">
-                    <Eye className="h-4 w-4 text-amber-400" />
-                    <span>Pratinjau Cetak dengan Data Contoh ({orientasi === 'landscape' ? 'A4 Landscape' : 'A4 Portrait'})</span>
+        {/* Main Workspace: Editor / Preview + Right Sidebar (mendukung mode Layar Penuh 1:1) */}
+        <div
+          className={
+            isFullscreen
+              ? 'fixed inset-0 z-50 flex flex-col bg-slate-200'
+              : 'grid grid-cols-1 gap-5 xl:grid-cols-12'
+          }
+        >
+          {/* Header khusus mode Layar Penuh 1:1 */}
+          {isFullscreen && (
+            <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-700 bg-[#0F2C59] px-4 py-2.5 text-white shadow">
+              <div className="flex flex-wrap items-center gap-2.5">
+                <FileCode2 className="h-4 w-4 text-amber-400" />
+                <span className="text-xs font-bold sm:text-sm">
+                  {currentType?.label || 'Editor Template Surat'}
+                </span>
+                <span className="rounded-full bg-white/15 px-2.5 py-0.5 text-[10px] font-bold text-amber-200">
+                  {orientasi === 'landscape'
+                    ? 'A4 Landscape (297 × 210 mm) · Skala 1:1'
+                    : 'A4 Portrait (210 × 297 mm) · Skala 1:1'}
+                </span>
+              </div>
+
+              <div className="flex flex-wrap items-center gap-2">
+                <button
+                  type="button"
+                  onClick={() => setShowFullscreenVars((v) => !v)}
+                  className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-bold transition ${
+                    showFullscreenVars
+                      ? 'bg-amber-400 text-slate-950'
+                      : 'bg-white/15 text-white hover:bg-white/25'
+                  }`}
+                >
+                  <Sparkles className="h-3.5 w-3.5" />
+                  <span>Variabel</span>
+                </button>
+
+                <button
+                  type="button"
+                  onClick={() => setMode(mode === 'edit' ? 'preview' : 'edit')}
+                  className="inline-flex items-center gap-1.5 rounded-lg bg-white/15 px-3 py-1.5 text-xs font-bold text-white transition hover:bg-white/25"
+                >
+                  {mode === 'preview' ? (
+                    <>
+                      <Pencil className="h-3.5 w-3.5" />
+                      <span>Kembali ke Editor</span>
+                    </>
+                  ) : (
+                    <>
+                      <Eye className="h-3.5 w-3.5 text-amber-300" />
+                      <span>Pratinjau 1:1</span>
+                    </>
+                  )}
+                </button>
+
+                <button
+                  type="button"
+                  disabled={submitting}
+                  onClick={() => handleSave(false)}
+                  className="inline-flex items-center gap-1.5 rounded-lg bg-white/15 px-3 py-1.5 text-xs font-bold text-white transition hover:bg-white/25 disabled:opacity-50"
+                >
+                  <Save className="h-3.5 w-3.5" />
+                  <span>Simpan Draft</span>
+                </button>
+
+                <button
+                  type="button"
+                  disabled={submitting}
+                  onClick={() => handleSave(true)}
+                  className="inline-flex items-center gap-1.5 rounded-lg bg-amber-500 px-3 py-1.5 text-xs font-bold text-slate-950 shadow transition hover:bg-amber-400 disabled:opacity-50"
+                >
+                  <CheckCircle2 className="h-3.5 w-3.5" />
+                  <span>{submitting ? 'Menyimpan...' : 'Simpan & Aktifkan'}</span>
+                </button>
+
+                <button
+                  type="button"
+                  onClick={() => setIsFullscreen(false)}
+                  className="inline-flex items-center gap-1.5 rounded-lg border border-white/25 bg-white/10 px-3 py-1.5 text-xs font-bold text-white transition hover:bg-rose-600 hover:border-rose-500"
+                  title="Keluar dari mode layar penuh (Esc)"
+                >
+                  <Minimize2 className="h-3.5 w-3.5" />
+                  <span>Keluar (Esc)</span>
+                </button>
+              </div>
+            </div>
+          )}
+
+          {/* Body Wrapper (flex-1 di fullscreen, contents di mode normal agar grid 12 kolom tetap aktif) */}
+          <div className={isFullscreen ? 'flex flex-1 min-h-0 overflow-hidden' : 'contents'}>
+            {/* Editor / Preview Area */}
+            <div
+              className={
+                isFullscreen
+                  ? 'flex-1 min-w-0 h-full overflow-hidden'
+                  : 'xl:col-span-8 2xl:col-span-9'
+              }
+            >
+              {mode === 'edit' ? (
+                <TemplateEditor
+                  ref={editorRef}
+                  value={html}
+                  onChange={setHtml}
+                  orientasi={orientasi}
+                  uploadImageUrl={route('admin.template-surat.upload-image')}
+                  isFullscreen={isFullscreen}
+                  onToggleFullscreen={() => setIsFullscreen((v) => !v)}
+                />
+              ) : (
+                <div
+                  className={
+                    isFullscreen
+                      ? 'flex h-full flex-col bg-slate-200/80 overflow-hidden'
+                      : 'rounded-xl border border-slate-300 bg-slate-200/80 overflow-hidden shadow-sm'
+                  }
+                >
+                  <style>{TEMPLATE_DOCUMENT_STYLES}</style>
+                  {!isFullscreen && (
+                    <div className="flex items-center justify-between border-b border-slate-300 bg-[#0F2C59] px-4 py-2.5 text-white">
+                      <div className="flex items-center gap-2 text-xs font-bold">
+                        <Eye className="h-4 w-4 text-amber-400" />
+                        <span>Pratinjau Cetak dengan Data Contoh ({orientasi === 'landscape' ? 'A4 Landscape' : 'A4 Portrait'})</span>
+                      </div>
+                      <div className="flex items-center gap-2">
+                        <button
+                          type="button"
+                          onClick={() => setIsFullscreen(true)}
+                          className="inline-flex items-center gap-1 rounded-lg bg-white/15 px-3 py-1 text-xs font-semibold hover:bg-white/25"
+                        >
+                          <Maximize2 className="h-3.5 w-3.5" />
+                          <span>Layar Penuh 1:1</span>
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => setMode('edit')}
+                          className="rounded-lg bg-white/15 px-3 py-1 text-xs font-semibold hover:bg-white/25"
+                        >
+                          Tutup Pratinjau
+                        </button>
+                      </div>
+                    </div>
+                  )}
+                  <div className={`overflow-auto ${isFullscreen ? 'flex-1 p-6 sm:p-8' : 'p-4 sm:p-6'}`}>
+                    <div
+                      className={`mx-auto template-paper bg-white shadow-2xl border border-slate-300 px-10 py-8 sm:px-14 sm:py-10 ${
+                        orientasi === 'landscape'
+                          ? 'w-[297mm] min-w-[297mm] min-h-[210mm]'
+                          : 'w-[210mm] min-w-[210mm] min-h-[297mm]'
+                      }`}
+                    >
+                      <div
+                        className="tpl-rendered-document"
+                        dangerouslySetInnerHTML={{ __html: previewHtml }}
+                      />
+                    </div>
+                  </div>
+                </div>
+              )}
+            </div>
+
+            {/* Panel Variabel Drawer khusus Layar Penuh */}
+            {isFullscreen && showFullscreenVars && (
+              <aside className="w-80 shrink-0 border-l border-slate-300 bg-white flex flex-col h-full shadow-xl">
+                <div className="flex items-center justify-between border-b border-slate-200 px-4 py-3">
+                  <div className="flex items-center gap-2">
+                    <Sparkles className="h-4 w-4 text-amber-500" />
+                    <h2 className="text-sm font-bold text-slate-900">Sisipkan Variabel</h2>
                   </div>
                   <button
                     type="button"
-                    onClick={() => setMode('edit')}
-                    className="rounded-lg bg-white/15 px-3 py-1 text-xs font-semibold hover:bg-white/25"
+                    onClick={() => setShowFullscreenVars(false)}
+                    className="rounded-lg p-1 text-slate-500 hover:bg-slate-100 hover:text-slate-800"
+                    title="Tutup panel variabel"
                   >
-                    Tutup Pratinjau
+                    <X className="h-4 w-4" />
                   </button>
                 </div>
-                <div className="overflow-x-auto p-4 sm:p-6">
-                  <div
-                    className={`mx-auto template-paper bg-white shadow-2xl border border-slate-300 px-10 py-8 sm:px-14 sm:py-10 ${
-                      orientasi === 'landscape' ? 'w-[297mm] max-w-full' : 'w-[210mm] max-w-full'
-                    }`}
-                  >
-                    <div
-                      className="tpl-rendered-document"
-                      dangerouslySetInnerHTML={{ __html: previewHtml }}
-                    />
-                  </div>
+                <p className="px-4 pt-3 text-[11px] text-slate-500">
+                  Klik variabel untuk menyisipkannya ke posisi kursor di editor.
+                </p>
+                <div className="flex-1 overflow-y-auto p-4 space-y-3">
+                  {Object.entries(groupedPlaceholders).map(([groupName, items]) => (
+                    <div key={groupName}>
+                      <p className="text-[10px] font-bold uppercase tracking-wider text-slate-400 mb-1.5">
+                        {groupName}
+                      </p>
+                      <div className="flex flex-wrap gap-1.5">
+                        {items.map((item) => (
+                          <button
+                            key={item.token}
+                            type="button"
+                            onClick={() => handleInsertPlaceholder(item.token)}
+                            title={`${item.label} (${item.token})`}
+                            className={`rounded-lg border px-2.5 py-1 text-left text-[11px] font-semibold transition ${
+                              item.is_block
+                                ? 'border-amber-300 bg-amber-50 text-amber-900 hover:bg-amber-100'
+                                : 'border-slate-200 bg-slate-50 text-slate-700 hover:border-[#0F2C59] hover:bg-blue-50 hover:text-[#0F2C59]'
+                            }`}
+                          >
+                            <span className="block leading-tight">{item.label}</span>
+                            <span className="block font-mono text-[10px] opacity-70">{item.token}</span>
+                          </button>
+                        ))}
+                      </div>
+                    </div>
+                  ))}
                 </div>
-              </div>
+              </aside>
             )}
-          </div>
 
-          {/* Right Sidebar: Placeholders & Version History */}
-          <div className="space-y-4 xl:col-span-4 2xl:col-span-3">
+            {/* Right Sidebar: Placeholders & Version History (hanya saat tidak fullscreen) */}
+            {!isFullscreen && (
+            <div className="space-y-4 xl:col-span-4 2xl:col-span-3">
             {/* Panel Variabel Placeholder */}
             <div className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
               <div className="flex items-center gap-2 mb-2">
@@ -529,6 +729,8 @@ export default function Index({ types = [], selectedType }) {
                 </div>
               )}
             </div>
+          </div>
+          )}
           </div>
         </div>
       </div>

@@ -57,9 +57,8 @@ function RpdSingleSheet({ suratTugas, peserta, bendahara, ppk, activeTemplate = 
 
     return (
       <article
-        className={`rpd-sheet mx-auto my-6 w-full ${
-          activeTemplate.orientasi === 'landscape' ? 'max-w-[297mm]' : 'max-w-[210mm]'
-        } border border-slate-300 bg-white px-10 py-8 shadow-xl text-[11px] leading-snug text-black`}
+        className={`rpd-sheet mx-auto my-6 w-full ${activeTemplate.orientasi === 'landscape' ? 'max-w-[297mm]' : 'max-w-[210mm]'
+          } border border-slate-300 bg-white px-10 py-8 shadow-xl text-[11px] leading-snug text-black`}
       >
         <div className="tpl-rendered-document" dangerouslySetInnerHTML={{ __html: renderedHtml }} />
       </article>
@@ -182,8 +181,8 @@ function RpdSingleSheet({ suratTugas, peserta, bendahara, ppk, activeTemplate = 
       </table>
 
       {/* Blok Tanda Tangan Bendahara & Yang Menerima */}
-      <div className="mt-5 grid grid-cols-2 gap-8 text-[11px]">
-        <div>
+      <div className="mt-5 flex justify-between px-12 text-[11px]">
+        <div className="text-center">
           <p className="mt-4">Telah dibayar sejumlah</p>
           <p className="font-bold font-mono">Rp {formatRupiah(telahDibayar)}</p>
           <p className="mt-4">Bendahara Pengeluaran</p>
@@ -192,7 +191,7 @@ function RpdSingleSheet({ suratTugas, peserta, bendahara, ppk, activeTemplate = 
           <p>NIP. {bendahara?.nip || '-'}</p>
         </div>
 
-        <div>
+        <div className="text-center">
           <p>Jakarta, {formatLongDate(tanggalDoc) !== '-' ? formatLongDate(tanggalDoc) : formatMonthYear(tanggalDoc)}</p>
           <p>Telah menerima jumlah uang sebesar</p>
           <p className="font-bold font-mono">Rp {formatRupiah(total)}</p>
@@ -301,11 +300,10 @@ export default function CetakRpd({ suratTugas, selectedPesertaId, bendahara, ppk
                       setPrintAll(false);
                       setActiveId(p.id);
                     }}
-                    className={`rounded-lg px-2.5 py-1 text-[11px] font-bold transition ${
-                      !printAll && Number(activeId) === Number(p.id)
+                    className={`rounded-lg px-2.5 py-1 text-[11px] font-bold transition ${!printAll && Number(activeId) === Number(p.id)
                         ? 'bg-amber-500 text-slate-950'
                         : 'text-slate-200 hover:bg-white/10'
-                    }`}
+                      }`}
                   >
                     {p.nama}
                   </button>
@@ -313,9 +311,8 @@ export default function CetakRpd({ suratTugas, selectedPesertaId, bendahara, ppk
                 <button
                   type="button"
                   onClick={() => setPrintAll(true)}
-                  className={`rounded-lg px-2.5 py-1 text-[11px] font-bold transition ${
-                    printAll ? 'bg-amber-500 text-slate-950' : 'text-slate-200 hover:bg-white/10'
-                  }`}
+                  className={`rounded-lg px-2.5 py-1 text-[11px] font-bold transition ${printAll ? 'bg-amber-500 text-slate-950' : 'text-slate-200 hover:bg-white/10'
+                    }`}
                 >
                   Semua ({pegawaiList.length})
                 </button>

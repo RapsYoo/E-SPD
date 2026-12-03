@@ -135,7 +135,7 @@ export default function RpdSheet({
 
             <header className="text-center mb-5">
               <img
-                src="/images/kemlu-logo.webp"
+                src="/images/kemlu-logo-surat.png"
                 alt="Lambang Kementerian Luar Negeri"
                 className="mx-auto mb-1.5 h-14 w-auto object-contain"
               />
@@ -216,8 +216,8 @@ export default function RpdSheet({
               </tbody>
             </table>
 
-            <div className="mt-5 grid grid-cols-2 gap-8 text-[11px]">
-              <div>
+            <div className="mt-5 flex justify-between px-12 text-[11px]">
+              <div className="text-center">
                 <p className="mt-4">Telah dibayar sejumlah</p>
                 <p className="font-bold font-mono">Rp {formatRupiah(telahDibayar)}</p>
                 <p className="mt-4">Bendahara Pengeluaran</p>
@@ -226,7 +226,7 @@ export default function RpdSheet({
                 <p>NIP. {bendaharaNip || '-'}</p>
               </div>
 
-              <div>
+              <div className="text-center">
                 <p>Jakarta, {formatLongDate(tanggalDoc)}</p>
                 <p>Telah menerima jumlah uang sebesar</p>
                 <p className="font-bold font-mono">Rp {formatRupiah(total)}</p>

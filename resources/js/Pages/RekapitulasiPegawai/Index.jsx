@@ -1027,8 +1027,8 @@ export default function Index({
                 <a href={exportUrl('csv')} className="flex items-center gap-2 rounded-lg px-3 py-2 text-xs font-medium text-slate-700 hover:bg-slate-50" aria-label="Unduh CSV" title="Unduh CSV">
                   <Download className="h-4 w-4" /> CSV
                 </a>
-                <a href={exportUrl('xls')} className="flex items-center gap-2 rounded-lg px-3 py-2 text-xs font-medium text-slate-700 hover:bg-slate-50" aria-label="Unduh Excel" title="Unduh Excel">
-                  <FileSpreadsheet className="h-4 w-4" /> Excel
+                <a href={exportUrl('xls')} className="flex items-center gap-2 rounded-lg px-3 py-2 text-xs font-medium text-slate-700 hover:bg-slate-50" aria-label="Unduh Excel Matriks" title="Unduh Excel Matriks 3 Sheet (Rekap Multi-Tahun, Matriks Bulanan, Keterangan)">
+                  <FileSpreadsheet className="h-4 w-4 text-emerald-600" /> Excel Matriks
                 </a>
                 <button type="button" onClick={() => window.print()} className="flex w-full items-center gap-2 rounded-lg px-3 py-2 text-left text-xs font-medium text-slate-700 hover:bg-slate-50" aria-label="Cetak atau simpan sebagai PDF" title="PDF / Cetak">
                   <Printer className="h-4 w-4" /> PDF / Cetak
@@ -1927,7 +1927,10 @@ export default function Index({
                             </td>
                             <td className="py-3 px-3 text-center">
                               <div className="font-medium text-slate-800 tabular-nums">
-                                {trip.tanggal_berangkat || '-'} s/d {trip.tanggal_kembali || '-'}
+                                {trip.tanggal_berangkat || '-'}
+                                {trip.tanggal_kembali && trip.tanggal_kembali !== trip.tanggal_berangkat
+                                  ? ` s/d ${trip.tanggal_kembali}`
+                                  : ''}
                               </div>
                               <div className="text-[11px] font-bold text-amber-600">
                                 {trip.durasi_hari} Hari
