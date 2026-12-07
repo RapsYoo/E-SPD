@@ -150,4 +150,27 @@ class RekapExcelMatriksExportTest extends TestCase
         $this->assertStringContainsString('ST/KP/002/03/2026/79', $xmlLn);
         $this->assertStringNotContainsString('ST/KP/001/01/2026/79', $xmlLn);
     }
+
+    public function test_non_admin_can_export_excel_matriks_for_their_locked_unit(): void
+    {
+        $this->seedSampleTrips();
+        $user = User::factory()->create();
+        $user->forceFill([
+            'role' => 'pemohon',
+            'upt_bidang' => 'TU',
+        ])->save();
+
+        foreach ([
+            '/rekapitulasi/export?format=xls&unit=Kapusdiklat',
+            '/rekapitulasi-pegawai/export?format=xls&unit=Kapusdiklat',
+        ] as $url) {
+            $response = $this->actingAs($user)->get($url);
+            $response->assertOk();
+
+            $content = $response->streamedContent();
+            $this->assertNotFalse(simplexml_load_string($content));
+            $this->assertStringContainsString('ST/KP/001/01/2026/79', $content);
+            $this->assertStringNotContainsString('ST/KP/002/03/2026/79', $content);
+        }
+    }
 }

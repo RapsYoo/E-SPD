@@ -163,6 +163,7 @@ export default function Print({ suratTugas, kapus = {}, ppk = {}, bendahara = {}
             break-inside: avoid !important;
           }
           .print-sheet-st { page: surat-tugas; }
+          .surat-tugas-right-mark { right: -20mm !important; }
           .print-sheet-spd { page: spd; }
           .print-sheet-rpd {
             page: rpd;

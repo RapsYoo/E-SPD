@@ -114,10 +114,7 @@ class RekapExcelMatriksService
 
         if (! empty($filters['unit'])) {
             $unit = trim((string) $filters['unit']);
-            $pegawaiQuery->where(function (Builder $q) use ($unit) {
-                $q->where('upt_bidang', $unit)
-                    ->orWhere('unit_kerja', $unit);
-            });
+            $pegawaiQuery->where('upt_bidang', $unit);
         }
 
         if (! empty($filters['search'])) {
@@ -158,7 +155,6 @@ class RekapExcelMatriksService
             $unit = trim((string) $filters['unit']);
             $matchingPegawaiIds = Pegawai::query()
                 ->where('upt_bidang', $unit)
-                ->orWhere('unit_kerja', $unit)
                 ->pluck('id')
                 ->all();
 

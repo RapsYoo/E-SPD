@@ -44,7 +44,7 @@ export default function SuratTugasSheet({
         {/* Mark merah vertikal di kanan atas seukuran kop surat */}
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute right-0 top-0 w-3.5 h-[230px]"
+          className="surat-tugas-right-mark pointer-events-none absolute right-0 top-0 w-3.5 h-[230px]"
           style={{
             backgroundColor: '#b40000',
             WebkitPrintColorAdjust: 'exact',
@@ -65,7 +65,7 @@ export default function SuratTugasSheet({
       {/* Mark merah vertikal di kanan atas seukuran kop surat */}
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute right-0 top-0 w-3.5 h-[230px]"
+        className="surat-tugas-right-mark pointer-events-none absolute right-0 top-0 w-3.5 h-[230px]"
         style={{
           backgroundColor: '#b40000',
           WebkitPrintColorAdjust: 'exact',
