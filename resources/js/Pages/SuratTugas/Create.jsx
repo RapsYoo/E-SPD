@@ -779,7 +779,7 @@ export default function Create({
                       ? lockedUpt
                         ? `Hanya menampilkan pegawai dari ${lockedUpt} sesuai UPT akun Anda.`
                         : 'Akun Anda belum terhubung ke UPT/Bidang. Hubungi Admin untuk melengkapi data UPT pegawai.'
-                      : 'Profil pangkat & golongan pegawai dikunci saat dokumen dibuat (Admin dapat memilih semua UPT).'}
+                      : 'Profil pangkat & golongan pegawai dikunci saat dokumen dibuat (dapat memilih pegawai dari semua UPT).'}
                   </p>
                 </div>
                 <div className="flex items-center gap-2">

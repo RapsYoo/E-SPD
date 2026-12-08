@@ -397,7 +397,7 @@ class TemplateSuratService
 <p style="text-align: center; margin-bottom: 12px;"><strong>Nomor: {{nomor_st}}</strong></p>
 <p style="text-align: justify;">Dalam rangka <strong>{{perihal}}</strong>, sesuai {{jenis_sumber}} dari <strong>{{pengirim_nota}}</strong> Nomor <strong>{{nomor_nota}}</strong> tanggal {{tanggal_nota}}, dengan ini kami menugaskan:</p>
 <p>{{tabel_pegawai}}</p>
-<p style="text-align: justify;">untuk menghadiri <strong>{{perihal}}</strong> di <strong>{{tujuan}}</strong> pada tanggal <strong>{{rentang_tanggal}}</strong>.</p>
+<p style="text-align: justify;">untuk menghadiri <strong>{{perihal}}</strong> pada tanggal <strong>{{rentang_tanggal}}</strong>.</p>
 <p style="text-align: justify;">Seluruh biaya yang berkaitan dengan pelaksanaan tugas ini dibebankan pada Daftar Isian Pelaksanaan Anggaran (DIPA) Pusat Pendidikan dan Pelatihan Tahun Anggaran {{tahun_anggaran}}.</p>
 <p style="text-align: justify;">Surat tugas ini disusun untuk dilaksanakan dan setelah dilaksanakan pelaksana tugas segera menyampaikan laporan kepada Kepala Pusat Pendidikan dan Pelatihan.</p>
 <p style="text-align: justify;">Demikian Surat Tugas ini dibuat untuk dilaksanakan dengan penuh tanggung jawab.</p>

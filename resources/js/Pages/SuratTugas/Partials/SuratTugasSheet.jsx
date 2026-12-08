@@ -35,11 +35,9 @@ export default function SuratTugasSheet({
 
     return (
       <div
-        className={`relative print-preview-sheet print-sheet-st ${
-          customTemplate.orientasi === 'landscape' ? 'max-w-[297mm]' : 'max-w-[210mm]'
-        } mx-auto my-6 bg-white px-12 sm:px-20 py-8 sm:py-12 shadow-2xl border border-slate-300 doc-st print-hide-border ${
-          isActive ? '' : 'hidden'
-        }`}
+        className={`relative print-preview-sheet print-sheet-st ${customTemplate.orientasi === 'landscape' ? 'max-w-[297mm]' : 'max-w-[210mm]'
+          } mx-auto my-6 bg-white px-12 sm:px-20 py-8 sm:py-12 shadow-2xl border border-slate-300 doc-st print-hide-border ${isActive ? '' : 'hidden'
+          }`}
       >
         {/* Mark merah vertikal di kanan atas seukuran kop surat */}
         <div
@@ -58,9 +56,8 @@ export default function SuratTugasSheet({
 
   return (
     <div
-      className={`relative print-preview-sheet print-sheet-st max-w-[210mm] mx-auto my-6 bg-white px-12 sm:px-20 py-8 sm:py-12 shadow-2xl border border-slate-300 doc-st print-hide-border ${
-        isActive ? '' : 'hidden'
-      }`}
+      className={`relative print-preview-sheet print-sheet-st max-w-[210mm] mx-auto my-6 bg-white px-12 sm:px-20 py-8 sm:py-12 shadow-2xl border border-slate-300 doc-st print-hide-border ${isActive ? '' : 'hidden'
+        }`}
     >
       {/* Mark merah vertikal di kanan atas seukuran kop surat */}
       <div
@@ -155,8 +152,7 @@ export default function SuratTugasSheet({
           </table>
 
           <p className="text-justify">
-            untuk menghadiri <strong>{suratTugas.perihal_nota || '-'}</strong> di{' '}
-            <strong>{tujuanPerjalanan}</strong> pada tanggal{' '}
+            untuk menghadiri <strong>{suratTugas.perihal_nota || '-'}</strong> pada tanggal{' '}
             <strong>
               {tanggalBerangkat}
               {tanggalKembali !== '-' && tanggalKembali !== tanggalBerangkat ? ` s.d. ${tanggalKembali}` : ''}

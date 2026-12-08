@@ -23,12 +23,12 @@ class UptScopeService
     public const UPT_SCOPED_ROLES = ['pemohon', 'sespalu'];
 
     /**
-     * Apakah pemilihan pegawai pada form pengajuan Surat Tugas dibatasi ke UPT milik user.
-     * Semua non-admin dibatasi sesuai UPT-nya; hanya Admin yang dapat memilih pegawai lintas UPT.
+     * Pemilihan pegawai pada form pengajuan Surat Tugas dibuka untuk seluruh UPT
+     * agar penugasan lintas UPT dapat diajukan oleh semua pengusul (PIC UPT / Admin).
      */
     public function isProposalRestricted(?User $user): bool
     {
-        return $user !== null && $user->role !== 'admin';
+        return false;
     }
 
     /**

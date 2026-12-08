@@ -50,7 +50,7 @@ class UptPicScopingTest extends TestCase
         return $user->fresh();
     }
 
-    public function test_pic_upt_and_sesparlu_only_see_pegawai_from_their_own_upt_while_admin_sees_all(): void
+    public function test_pic_upt_sesparlu_and_admin_can_see_pegawai_from_all_upts_on_create(): void
     {
         $uptSesparlu = $this->makeUpt('SESPARLU', 'UPT Sesparlu');
         $uptSesdilu = $this->makeUpt('SESDILU', 'UPT Sesdilu');
@@ -64,27 +64,29 @@ class UptPicScopingTest extends TestCase
         $sesparluUser = $this->makeUser('sespalu', $pegSesparlu1);
         $admin = $this->makeUser('admin');
 
-        // PIC Sesdilu hanya melihat pegawai UPT Sesdilu
+        $allIds = [$pegSesparlu1->id, $pegSesparlu2->id, $pegSesdilu1->id, $pegSesdilu2->id];
+
+        // PIC Sesdilu dapat melihat seluruh pegawai lintas UPT
         $this->actingAs($picSesdilu)
             ->get(route('surat-tugas.create'))
             ->assertOk()
             ->assertInertia(fn (Assert $page) => $page
                 ->component('SuratTugas/Create')
-                ->where('isUptRestricted', true)
-                ->where('lockedUpt', 'UPT Sesdilu')
-                ->has('pegawaiList', 2)
-                ->where('pegawaiList', fn ($list) => collect($list)->pluck('id')->sort()->values()->all() === [$pegSesdilu1->id, $pegSesdilu2->id])
+                ->where('isUptRestricted', false)
+                ->where('lockedUpt', null)
+                ->has('pegawaiList', 4)
+                ->where('pegawaiList', fn ($list) => collect($list)->pluck('id')->sort()->values()->all() === $allIds)
             );
 
-        // Sesparlu hanya melihat pegawai UPT Sesparlu
+        // Sesparlu dapat melihat seluruh pegawai lintas UPT
         $this->actingAs($sesparluUser)
             ->get(route('surat-tugas.create'))
             ->assertOk()
             ->assertInertia(fn (Assert $page) => $page
-                ->where('isUptRestricted', true)
-                ->where('lockedUpt', 'UPT Sesparlu')
-                ->has('pegawaiList', 2)
-                ->where('pegawaiList', fn ($list) => collect($list)->pluck('id')->sort()->values()->all() === [$pegSesparlu1->id, $pegSesparlu2->id])
+                ->where('isUptRestricted', false)
+                ->where('lockedUpt', null)
+                ->has('pegawaiList', 4)
+                ->where('pegawaiList', fn ($list) => collect($list)->pluck('id')->sort()->values()->all() === $allIds)
             );
 
         // Admin melihat seluruh pegawai lintas UPT
@@ -98,7 +100,7 @@ class UptPicScopingTest extends TestCase
             );
     }
 
-    public function test_pic_upt_cannot_submit_or_draft_pegawai_from_another_upt(): void
+    public function test_pic_upt_can_submit_and_draft_pegawai_from_another_upt(): void
     {
         $uptSesparlu = $this->makeUpt('SESPARLU', 'UPT Sesparlu');
         $uptSesdilu = $this->makeUpt('SESDILU', 'UPT Sesdilu');
@@ -112,15 +114,15 @@ class UptPicScopingTest extends TestCase
         TingkatBiaya::query()->create(['kode' => 'C', 'nama' => 'Tingkat C', 'is_active' => true]);
         JenisAngkutan::query()->create(['kode' => 'DARAT', 'nama' => 'Perjalanan Darat', 'is_active' => true]);
 
-        // Simpan draft dengan pegawai UPT lain ditolak
+        // Simpan draft dengan pegawai UPT lain diperbolehkan
         $this->actingAs($picSesdilu)
             ->post(route('surat-tugas.draft.store'), [
                 'draft_step' => 2,
                 'pegawai_ids' => [$pegSesparlu->id],
             ])
-            ->assertSessionHasErrors('pegawai_ids');
+            ->assertSessionDoesntHaveErrors('pegawai_ids');
 
-        // Kirim usulan penuh dengan pegawai UPT lain ditolak
+        // Kirim usulan penuh dengan pegawai UPT lain diperbolehkan
         $this->actingAs($picSesdilu)
             ->post(route('surat-tugas.store'), [
                 'draft_step' => 2,
@@ -140,7 +142,7 @@ class UptPicScopingTest extends TestCase
                 'durasi_hari' => 3,
                 'pegawai_ids' => [$pegSesparlu->id],
             ])
-            ->assertSessionHasErrors('pegawai_ids');
+            ->assertSessionDoesntHaveErrors('pegawai_ids');
     }
 
     public function test_pic_upt_rekapitulasi_and_daftar_jaldis_are_locked_to_own_upt(): void
