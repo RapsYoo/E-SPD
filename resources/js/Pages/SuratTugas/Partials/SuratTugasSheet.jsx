@@ -74,15 +74,9 @@ export default function SuratTugasSheet({
         <div className="text-center pb-2 flex flex-col items-center justify-center">
           <img
             src="/images/kemlu-logo-surat.png"
-            alt="Lambang Kementerian Luar Negeri"
-            className="h-20 w-auto object-contain"
+            alt="Lambang Kementerian Luar Negeri Republik Indonesia"
+            className="h-36 w-auto object-contain"
           />
-          <p className="mt-1.5 text-[12px] font-extrabold tracking-wide text-blue-900 leading-tight">
-            KEMENTERIAN LUAR NEGERI
-          </p>
-          <p className="mt-0.5 text-[9px] font-bold tracking-[0.22em] text-red-700 leading-tight">
-            REPUBLIK INDONESIA
-          </p>
         </div>
 
         {/* Judul Surat Tugas */}

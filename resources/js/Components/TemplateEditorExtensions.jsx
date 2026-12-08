@@ -258,7 +258,7 @@ export const ResizableImage = Image.extend({
       styleParts.push(`width: ${width}`);
       styleParts.push('max-height: none');
     } else {
-      styleParts.push('max-height: 5rem');
+      styleParts.push('max-height: 8.5rem');
     }
 
     if (align === 'float-left') {

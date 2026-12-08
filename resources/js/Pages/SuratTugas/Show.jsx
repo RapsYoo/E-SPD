@@ -706,9 +706,7 @@ export default function Show({
                   box-sizing: border-box;
                   padding: 15mm 20mm;
                 }
-                .spd-brand img { width: auto; height: 5rem; object-fit: contain; }
-                .spd-brand-name { margin-top: 0.5mm; font-size: 8pt; font-weight: 800; line-height: 1.1; }
-                .spd-brand-country { margin-top: 0.8mm; font-size: 6pt; letter-spacing: 1.5pt; line-height: 1; font-weight: 700; }
+                .spd-brand img { width: auto; height: 8.5rem; object-fit: contain; }
                 .spd-annex { margin-left: 5mm; font-size: 5.5pt; line-height: 1.2; }
                 .visum-entry-cell { position: relative; }
                 .visum-signature { position: absolute; right: 0; bottom: 2mm; left: 0; display: flex; flex-direction: column; align-items: center; white-space: nowrap; }

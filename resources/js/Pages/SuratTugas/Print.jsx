@@ -100,9 +100,7 @@ export default function Print({ suratTugas, kapus = {}, ppk = {}, bendahara = {}
             padding-left: 0.15rem !important;
           }
         }
-        .spd-brand img { width: auto; height: 5rem; object-fit: contain; }
-        .spd-brand-name { margin-top: 0.5mm; font-size: 8pt; font-weight: 800; line-height: 1.1; }
-        .spd-brand-country { margin-top: 0.8mm; font-size: 6pt; letter-spacing: 1.5pt; line-height: 1; font-weight: 700; }
+        .spd-brand img { width: auto; height: 8.5rem; object-fit: contain; }
         .spd-annex { margin-left: 5mm; font-size: 5.5pt; line-height: 1.2; }
         .visum-entry-cell { position: relative; }
         .visum-signature { position: absolute; right: 0; bottom: 2mm; left: 0; display: flex; flex-direction: column; align-items: center; white-space: nowrap; }
@@ -131,12 +129,21 @@ export default function Print({ suratTugas, kapus = {}, ppk = {}, bendahara = {}
           font-family: Arial, "Helvetica Neue", Helvetica, sans-serif;
         }
         @media print {
-          @page { size: ${isLandscapeDoc ? 'A4 landscape' : 'A4 portrait'}; margin: ${isLandscapeDoc ? '10mm' : '15mm 20mm 15mm 20mm'}; }
-          @page surat-tugas { size: A4 portrait; margin: 0; }
-          @page spd { size: A4 portrait; margin: 0; }
+          @page {
+            size: ${activeDocument === 'st' ? (isLandscapeDoc ? 'landscape' : 'portrait') : (isLandscapeDoc ? 'A4 landscape' : 'A4 portrait')};
+            margin: ${activeDocument === 'nominatif' ? '10mm' : activeDocument === 'rpd' ? '12mm 14mm' : '0'};
+          }
+          @page surat-tugas { size: ${isLandscapeDoc ? 'landscape' : 'portrait'}; margin: 0; }
+          @page spd { size: ${isLandscapeDoc ? 'A4 landscape' : 'A4 portrait'}; margin: 0; }
           @page lampiran { size: A4 landscape; margin: 0; }
           @page visum { size: A4 portrait; margin: 0; }
           @page rpd { size: A4 portrait; margin: 12mm 14mm; }
+          html, body {
+            width: 100% !important;
+            margin: 0 !important;
+            padding: 0 !important;
+            background: white !important;
+          }
           .no-print { display: none !important; }
           .hidden,
           .print-sheet-st.hidden,
@@ -149,7 +156,13 @@ export default function Print({ suratTugas, kapus = {}, ppk = {}, bendahara = {}
           section.hidden {
             display: none !important;
           }
-          .print-document-flow { display: block !important; background: white !important; }
+          .print-document-flow {
+            display: block !important;
+            width: 100% !important;
+            margin: 0 !important;
+            padding: 0 !important;
+            background: white !important;
+          }
           .print-sheet-st, .print-sheet-spd, .print-sheet-lampiran, .print-sheet-visum, .print-sheet-rpd {
             max-width: none !important;
             margin: 0 !important;
@@ -162,9 +175,26 @@ export default function Print({ suratTugas, kapus = {}, ppk = {}, bendahara = {}
             page-break-inside: avoid !important;
             break-inside: avoid !important;
           }
-          .print-sheet-st { page: surat-tugas; }
-          .surat-tugas-right-mark { right: -20mm !important; }
-          .print-sheet-spd { page: spd; }
+          .print-sheet-st {
+            page: surat-tugas;
+            box-sizing: border-box;
+            width: 100% !important;
+            max-width: none !important;
+            margin: 0 !important;
+            padding: 15mm 20mm !important;
+          }
+          .surat-tugas-right-mark {
+            right: 0 !important;
+            top: 0 !important;
+          }
+          .print-sheet-spd {
+            page: spd;
+            box-sizing: border-box;
+            width: 100% !important;
+            max-width: none !important;
+            margin: 0 !important;
+            padding: 15mm 20mm !important;
+          }
           .print-sheet-rpd {
             page: rpd;
             width: 100% !important;
@@ -186,23 +216,22 @@ export default function Print({ suratTugas, kapus = {}, ppk = {}, bendahara = {}
             min-height: 297mm;
             padding: 15mm 20mm !important;
           }
-          .print-sheet-st { width: 170mm !important; max-width: 170mm !important; margin: 0 auto !important; }
           .spd-document:not(.hidden) {
             box-sizing: border-box;
             display: flex;
             flex-direction: column;
             gap: 2mm;
-            width: 170mm !important;
-            max-width: 170mm !important;
-            margin: 0 auto !important;
-            height: 265mm;
-            max-height: 265mm;
+            width: 100% !important;
+            max-width: none !important;
+            margin: 0 !important;
+            height: 262mm;
+            max-height: 262mm;
             overflow: hidden;
             font-size: 7.8pt;
             line-height: 1.05;
           }
           .spd-document > :not([hidden]) ~ :not([hidden]) { margin-top: 0 !important; }
-          .spd-letterhead { height: 34mm; flex: 0 0 34mm; }
+          .spd-letterhead { height: 36mm; flex: 0 0 36mm; }
           .spd-brand { display: flex; flex-direction: column; align-items: center; justify-content: center; line-height: 1; }
           .spd-info { min-height: 11mm; flex: 0 0 11mm; }
           .spd-title { min-height: 8mm; flex: 0 0 8mm; padding: 0 !important; }

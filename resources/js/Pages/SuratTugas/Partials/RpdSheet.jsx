@@ -136,12 +136,10 @@ export default function RpdSheet({
             <header className="text-center mb-5">
               <img
                 src="/images/kemlu-logo-surat.png"
-                alt="Lambang Kementerian Luar Negeri"
-                className="mx-auto mb-1.5 h-14 w-auto object-contain"
+                alt="Lambang Kementerian Luar Negeri Republik Indonesia"
+                className="mx-auto mb-1 h-28 w-auto object-contain"
               />
-              <p className="text-[12px] font-bold tracking-wide text-[#0F2C59]">KEMENTERIAN LUAR NEGERI</p>
-              <p className="text-[10px] font-bold tracking-[0.2em] text-[#8B1E24]">REPUBLIK INDONESIA</p>
-              <h2 className="mt-4 text-[13px] font-bold tracking-wide uppercase">
+              <h2 className="mt-3 text-[13px] font-bold tracking-wide uppercase">
                 RINCIAN BIAYA PERJALANAN DINAS
               </h2>
             </header>

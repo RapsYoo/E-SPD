@@ -146,16 +146,10 @@ export default function Index({
       <div className="rekap-print-page mx-auto max-w-[1600px] space-y-5">
         <div className="rekap-print-letterhead hidden flex-col items-center text-center">
           <img
-            src="/images/kemlu-logo.webp"
-            alt="Lambang Kementerian Luar Negeri"
-            className="h-[18mm] w-auto object-contain"
+            src="/images/kemlu-logo-surat.png"
+            alt="Lambang Kementerian Luar Negeri Republik Indonesia"
+            className="h-[32mm] w-auto object-contain"
           />
-          <p className="mt-1 text-[12px] font-extrabold leading-tight tracking-wide text-blue-900">
-            KEMENTERIAN LUAR NEGERI
-          </p>
-          <p className="mt-0.5 text-[9px] font-bold leading-tight tracking-[0.22em] text-red-700">
-            REPUBLIK INDONESIA
-          </p>
         </div>
         <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
           <div className="flex items-start gap-3">
