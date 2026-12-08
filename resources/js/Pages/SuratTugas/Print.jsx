@@ -186,7 +186,7 @@ export default function Print({ suratTugas, kapus = {}, ppk = {}, bendahara = {}
             padding: 15mm 20mm !important;
           }
           .surat-tugas-right-mark {
-            right: 0 !important;
+            right: 6mm !important;
             top: 0 !important;
           }
           .print-sheet-spd {
