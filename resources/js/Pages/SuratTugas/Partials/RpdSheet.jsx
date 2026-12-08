@@ -11,6 +11,15 @@ function formatLongDate(value) {
     : date.toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: 'numeric' });
 }
 
+function formatMonthYear(value) {
+  if (!value) return '';
+  const raw = typeof value === 'string' && value.includes('T') ? value.slice(0, 10) : value;
+  const date = new Date(`${raw}T00:00:00`);
+  return Number.isNaN(date.getTime())
+    ? value
+    : date.toLocaleDateString('id-ID', { month: 'long', year: 'numeric' });
+}
+
 function formatPerincian(item) {
   const qty = Number(item.jumlah_satuan) || 0;
   const satuan = item.satuan || 'Hari';
@@ -123,22 +132,24 @@ export default function RpdSheet({
             key={peserta.id}
             className="print-sheet-rpd mx-auto w-full max-w-[210mm] border border-slate-300 bg-white px-8 py-7 shadow text-[11px] leading-snug text-black"
           >
-            <div className="flex justify-end mb-2">
-              <div className="w-[48%] text-[7.5px] leading-tight uppercase tracking-tight text-slate-900">
-                <p className="font-semibold">LAMPIRAN II</p>
-                <p>PERATURAN MENTERI KEUANGAN REPUBLIK INDONESIA</p>
-                <p>NOMOR 113/PMK.05/2012</p>
-                <p>TENTANG</p>
-                <p>PERJALANAN DINAS DALAM NEGERI BAGI PEJABAT NEGARA, PEGAWAI NEGERI, DAN PEGAWAI TIDAK TETAP</p>
+            <header className="mb-5">
+              <div className="grid grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-start">
+                <div aria-hidden="true" />
+                <img
+                  src="/images/kemlu-logo-surat.png"
+                  alt="Lambang Kementerian Luar Negeri Republik Indonesia"
+                  className="mx-auto h-[25mm] w-auto object-contain"
+                />
+                <div className="w-full max-w-[76mm] -mr-[8mm] justify-self-end text-left text-[6px] leading-tight uppercase tracking-tight text-black">
+                  <p className="whitespace-nowrap font-semibold">LAMPIRAN II</p>
+                  <p className="whitespace-nowrap">PERATURAN MENTERI KEUANGAN REPUBLIK INDONESIA</p>
+                  <p className="whitespace-nowrap">NOMOR 113/PMK.05/2012</p>
+                  <p className="whitespace-nowrap">TENTANG</p>
+                  <p className="whitespace-nowrap">PERJALANAN DINAS DALAM NEGERI BAGI PEJABAT NEGARA,</p>
+                  <p className="whitespace-nowrap">PEGAWAI NEGERI, DAN PEGAWAI TIDAK TETAP</p>
+                </div>
               </div>
-            </div>
 
-            <header className="text-center mb-5">
-              <img
-                src="/images/kemlu-logo-surat.png"
-                alt="Lambang Kementerian Luar Negeri Republik Indonesia"
-                className="mx-auto mb-1 h-28 w-auto object-contain"
-              />
               <h2 className="mt-3 text-[13px] font-bold tracking-wide uppercase">
                 RINCIAN BIAYA PERJALANAN DINAS
               </h2>
@@ -154,13 +165,19 @@ export default function RpdSheet({
               <span>{formatLongDate(tanggalDoc)}</span>
             </div>
 
-            <table className="w-full border-collapse border border-black text-[10.5px]">
+            <table className="w-full table-fixed border-collapse border border-black text-[10pt]">
+              <colgroup>
+                <col className="w-[5%]" />
+                <col className="w-[46%]" />
+                <col className="w-[33%]" />
+                <col className="w-[16%]" />
+              </colgroup>
               <thead>
                 <tr className="text-center font-bold">
-                  <th className="w-9 border border-black px-2 py-2">No.</th>
+                  <th className="border border-black px-2 py-2">No.</th>
                   <th className="border border-black px-2 py-2">Uraian/Keterangan</th>
-                  <th className="w-[42%] border border-black px-2 py-2">Perincian Biaya</th>
-                  <th className="w-[18%] border border-black px-2 py-2">Jumlah</th>
+                  <th className="border border-black px-2 py-2">Perincian Biaya</th>
+                  <th className="border border-black px-2 py-2">Jumlah</th>
                 </tr>
               </thead>
               <tbody>
@@ -177,13 +194,13 @@ export default function RpdSheet({
                       <tr key={idx} className="align-top">
                         <td className="border-x border-black px-2 py-1.5 text-center">{idx + 1}</td>
                         <td className="border-x border-black px-2 py-1.5">{item.uraian || item.jenis || '-'}</td>
-                        <td className="border-x border-black px-2 py-1.5 font-mono text-[10px]">
+                        <td className="border-x border-black px-2 py-1.5">
                           {formatPerincian(item)}
                         </td>
                         <td className="border-x border-black px-2 py-1.5">
-                          <div className="flex justify-between font-mono">
+                          <div className="grid grid-cols-[auto_1fr] gap-x-1">
                             <span>Rp</span>
-                            <span>{formatRupiah(rowJumlah)}</span>
+                            <span className="text-right">{formatRupiah(rowJumlah)}</span>
                           </div>
                         </td>
                       </tr>
@@ -199,9 +216,9 @@ export default function RpdSheet({
                 <tr className="font-bold border-t border-black">
                   <td colSpan={3} className="border border-black px-2 py-1.5 text-right">Jumlah</td>
                   <td className="border border-black px-2 py-1.5">
-                    <div className="flex justify-between font-mono">
+                    <div className="grid grid-cols-[auto_1fr] gap-x-1">
                       <span>Rp</span>
-                      <span>{formatRupiah(total)}</span>
+                      <span className="text-right">{formatRupiah(total)}</span>
                     </div>
                   </td>
                 </tr>
@@ -214,24 +231,31 @@ export default function RpdSheet({
               </tbody>
             </table>
 
-            <div className="mt-5 flex justify-between px-12 text-[11px]">
-              <div className="text-center">
+            <div className="mx-[5%] mt-5 grid grid-cols-2 gap-4 text-[11px]">
+              <div className="text-left">
                 <p className="mt-4">Telah dibayar sejumlah</p>
-                <p className="font-bold font-mono">Rp {formatRupiah(telahDibayar)}</p>
-                <p className="mt-4">Bendahara Pengeluaran</p>
-                <div className="h-14" />
-                <p className="font-bold underline">{bendaharaNama || '........................................'}</p>
-                <p>NIP. {bendaharaNip || '-'}</p>
+                <p className="font-bold font-mono">Rp{formatRupiah(telahDibayar)}</p>
+                <div className="mt-4 text-center">
+                  <p>Bendahara Pengeluaran</p>
+                  <div className="h-14" />
+                  <p className="font-bold underline">{bendaharaNama || '........................................'}</p>
+                  <p>NIP. {bendaharaNip || '-'}</p>
+                </div>
               </div>
 
-              <div className="text-center">
-                <p>Jakarta, {formatLongDate(tanggalDoc)}</p>
+              <div className="text-left">
+                <p className="flex justify-between gap-2">
+                  <span>Jakarta,</span>
+                  <span className="text-right">{formatMonthYear(tanggalDoc)}</span>
+                </p>
                 <p>Telah menerima jumlah uang sebesar</p>
-                <p className="font-bold font-mono">Rp {formatRupiah(total)}</p>
-                <p className="mt-4">Yang Menerima</p>
-                <div className="h-14" />
-                <p className="font-bold underline">{peserta.nama}</p>
-                <p>NIP. {peserta.nip || '-'}</p>
+                <p className="font-bold font-mono">Rp{formatRupiah(total)}</p>
+                <div className="mt-4 text-center">
+                  <p>Yang Menerima</p>
+                  <div className="h-14" />
+                  <p className="font-bold underline">{peserta.nama}</p>
+                  <p>NIP. {peserta.nip || '-'}</p>
+                </div>
               </div>
             </div>
 
