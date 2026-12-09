@@ -181,8 +181,11 @@ export default function Print({ suratTugas, kapus = {}, ppk = {}, bendahara = {}
         const signatureBlockCell = signatureBlockTable.insertRow().insertCell();
 
         signatureTable.setAttribute('role', 'presentation');
-        signatureTable.setAttribute('width', '100%');
-        signatureTable.style.width = '100%';
+        signatureTable.setAttribute('width', '85%');
+        signatureTable.setAttribute('align', 'center');
+        signatureTable.style.width = '85%';
+        signatureTable.style.marginLeft = 'auto';
+        signatureTable.style.marginRight = 'auto';
         signatureTable.style.borderCollapse = 'collapse';
         signatureTable.style.border = '0';
         signatureCell.setAttribute('align', 'right');
@@ -263,8 +266,70 @@ export default function Print({ suratTugas, kapus = {}, ppk = {}, bendahara = {}
       });
 
       clone.querySelectorAll('.surat-tugas-word-indented').forEach((paragraph) => {
-        paragraph.style.marginLeft = '15mm';
-        paragraph.style.marginRight = '15mm';
+        paragraph.style.marginLeft = '7.5%';
+        paragraph.style.marginRight = '7.5%';
+      });
+
+      clone.querySelectorAll('ol.surat-tugas-word-indented').forEach((list) => {
+        const wordListTable = document.createElement('table');
+        const listItems = Array.from(list.children).filter((item) => item.tagName === 'LI');
+        const listTextProperties = [
+          'color',
+          'font-family',
+          'font-size',
+          'font-style',
+          'font-weight',
+          'letter-spacing',
+          'line-height',
+          'text-align',
+          'text-decoration',
+          'text-transform',
+          'white-space',
+        ];
+
+        wordListTable.setAttribute('role', 'presentation');
+        wordListTable.setAttribute('width', '85%');
+        wordListTable.setAttribute('align', 'center');
+        wordListTable.setAttribute('cellpadding', '0');
+        wordListTable.setAttribute('cellspacing', '0');
+        wordListTable.setAttribute('border', '0');
+        wordListTable.style.width = '85%';
+        wordListTable.style.marginLeft = 'auto';
+        wordListTable.style.marginRight = 'auto';
+        wordListTable.style.borderCollapse = 'collapse';
+        listTextProperties.forEach((property) => {
+          const value = list.style.getPropertyValue(property);
+          if (value) {
+            wordListTable.style.setProperty(property, value);
+          }
+        });
+
+        listItems.forEach((item, index) => {
+          const row = wordListTable.insertRow();
+          const numberCell = row.insertCell();
+          const textCell = row.insertCell();
+          listTextProperties.forEach((property) => {
+            const value = item.style.getPropertyValue(property);
+            if (value) {
+              numberCell.style.setProperty(property, value);
+              textCell.style.setProperty(property, value);
+            }
+          });
+
+          numberCell.setAttribute('width', '30');
+          numberCell.style.width = '8mm';
+          numberCell.style.padding = '0 1mm 0 2mm';
+          numberCell.style.verticalAlign = 'top';
+          numberCell.style.whiteSpace = 'nowrap';
+          numberCell.textContent = `${index + 1}.`;
+          textCell.style.padding = '0';
+          textCell.style.verticalAlign = 'top';
+          while (item.firstChild) {
+            textCell.appendChild(item.firstChild);
+          }
+        });
+
+        list.replaceWith(wordListTable);
       });
 
       return clone.outerHTML;
