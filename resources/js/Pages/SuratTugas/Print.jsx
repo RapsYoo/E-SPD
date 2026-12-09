@@ -77,13 +77,6 @@ export default function Print({ suratTugas, kapus = {}, ppk = {}, bendahara = {}
     ? activeCustomTemplate.orientasi === 'landscape'
     : activeDocument === 'lampiran' || activeDocument === 'nominatif';
 
-  const isZeroMarginPage = activeDocument === 'st' || activeDocument === 'spd' || activeDocument === 'visum';
-  const pageMargin = isZeroMarginPage
-    ? '0'
-    : activeDocument === 'rpd'
-      ? '12mm 14mm'
-      : '10mm 12mm';
-
   return (
     <div className="print-document-flow min-h-screen bg-slate-200 font-sans text-black">
       <Head title={`Pratinjau ST & SPD - ${nomorST}`} />
@@ -92,25 +85,23 @@ export default function Print({ suratTugas, kapus = {}, ppk = {}, bendahara = {}
         @media screen {
           .print-preview-sheet table td,
           .print-preview-sheet table th {
-            padding: 0.5rem 0.6rem !important;
+            padding: 0.6rem !important;
           }
           .print-sheet-lampiran {
             box-sizing: border-box;
-            padding: 10mm 12mm;
+            padding: 10mm;
           }
           .print-sheet-visum {
             box-sizing: border-box;
-            padding: 12mm 16mm;
+            padding: 15mm 20mm;
           }
           .print-sheet-lampiran .lampiran-date {
             padding-right: 0.15rem !important;
             padding-left: 0.15rem !important;
           }
         }
-        .spd-brand img { width: auto; height: 4.75rem; object-fit: contain; }
-        .spd-brand-name { margin-top: 0.5mm; font-size: 8.5pt; font-weight: 800; line-height: 1.15; }
-        .spd-brand-country { margin-top: 0.6mm; font-size: 6.5pt; letter-spacing: 1.5pt; line-height: 1; font-weight: 700; }
-        .spd-annex { margin-left: 4mm; font-size: 6pt; line-height: 1.25; }
+        .spd-brand img { width: auto; height: 8.5rem; object-fit: contain; }
+        .spd-annex { margin-left: 5mm; font-size: 5.5pt; line-height: 1.2; }
         .visum-entry-cell { position: relative; }
         .visum-signature { position: absolute; right: 0; bottom: 2mm; left: 0; display: flex; flex-direction: column; align-items: center; white-space: nowrap; }
         .visum-signature-brackets { display: flex; width: 100%; height: 6mm; align-items: flex-end; justify-content: space-between; padding: 0 12mm; line-height: 1; }
@@ -139,18 +130,19 @@ export default function Print({ suratTugas, kapus = {}, ppk = {}, bendahara = {}
         }
         @media print {
           @page {
-            size: ${isLandscapeDoc ? 'A4 landscape' : 'A4 portrait'};
-            margin: ${pageMargin};
+            size: ${activeDocument === 'st' ? (isLandscapeDoc ? 'landscape' : 'portrait') : (isLandscapeDoc ? 'A4 landscape' : 'A4 portrait')};
+            margin: ${activeDocument === 'nominatif' ? '10mm' : activeDocument === 'rpd' ? '12mm 14mm' : '0'};
           }
+          @page surat-tugas { size: ${isLandscapeDoc ? 'landscape' : 'portrait'}; margin: 0; }
+          @page spd { size: ${isLandscapeDoc ? 'A4 landscape' : 'A4 portrait'}; margin: 0; }
+          @page lampiran { size: A4 landscape; margin: 0; }
+          @page visum { size: A4 portrait; margin: 0; }
+          @page rpd { size: A4 portrait; margin: 12mm 14mm; }
           html, body {
             width: 100% !important;
-            height: auto !important;
-            min-height: 0 !important;
             margin: 0 !important;
             padding: 0 !important;
-            background: #ffffff !important;
-            -webkit-print-color-adjust: exact !important;
-            print-color-adjust: exact !important;
+            background: white !important;
           }
           .no-print { display: none !important; }
           .hidden,
@@ -167,11 +159,19 @@ export default function Print({ suratTugas, kapus = {}, ppk = {}, bendahara = {}
           .print-document-flow {
             display: block !important;
             width: 100% !important;
-            min-height: 0 !important;
-            height: auto !important;
             margin: 0 !important;
             padding: 0 !important;
-            background: #ffffff !important;
+            background: white !important;
+          }
+          .print-sheet-st, .print-sheet-spd, .print-sheet-lampiran, .print-sheet-visum, .print-sheet-rpd {
+            max-width: none !important;
+            margin: 0 !important;
+            padding: 0 !important;
+            background: white !important;
+          }
+          .print-sheet-st, .print-sheet-spd, .print-sheet-visum {
+            page-break-inside: avoid !important;
+            break-inside: avoid !important;
           }
           .print-sheet-st, .print-sheet-spd, .print-sheet-lampiran, .print-sheet-visum, .print-sheet-rpd {
             box-sizing: border-box !important;
@@ -186,52 +186,83 @@ export default function Print({ suratTugas, kapus = {}, ppk = {}, bendahara = {}
             padding: 15mm 20mm !important;
           }
           .surat-tugas-right-mark {
-            right: 6mm !important;
+            right: 0 !important;
             top: 0 !important;
           }
           .print-sheet-spd {
-            padding: 12mm 16mm !important;
+            padding: 15mm 20mm !important;
             page-break-inside: avoid !important;
             break-inside: avoid !important;
           }
+          .print-sheet-st {
+            page: surat-tugas;
+            box-sizing: border-box;
+            width: 100% !important;
+            max-width: none !important;
+            margin: 0 !important;
+            padding: 15mm 20mm !important;
+          }
+          .surat-tugas-right-mark {
+            right: 0 !important;
+            top: 0 !important;
+          }
+          .print-sheet-spd {
+            page: spd;
+            box-sizing: border-box;
+            width: 100% !important;
+            max-width: none !important;
+            margin: 0 !important;
+            padding: 15mm 20mm !important;
+          }
           .print-sheet-rpd {
+            page: rpd;
+            width: 100% !important;
             padding: 0 !important;
             page-break-after: always;
           }
           .print-sheet-rpd:last-child { page-break-after: auto; }
           .print-sheet-lampiran {
-            padding: 0 !important;
+            page: lampiran;
+            box-sizing: border-box;
+            width: 297mm !important;
+            max-width: 297mm !important;
+            padding: 10mm 12mm !important;
           }
           .print-sheet-visum {
-            min-height: 295mm;
-            padding: 12mm 16mm !important;
-            page-break-inside: avoid !important;
-            break-inside: avoid !important;
+            page: visum;
+            box-sizing: border-box;
+            width: 210mm !important;
+            max-width: 210mm !important;
+            min-height: 297mm;
+            padding: 15mm 20mm !important;
           }
           .spd-document:not(.hidden) {
             box-sizing: border-box;
             display: flex;
             flex-direction: column;
-            gap: 2.5mm;
+            gap: 2mm;
             width: 100% !important;
             max-width: none !important;
             margin: 0 !important;
-            font-size: 9pt;
-            line-height: 1.25;
+            height: 262mm;
+            max-height: 262mm;
+            overflow: hidden;
+            font-size: 7.8pt;
+            line-height: 1.05;
           }
           .spd-document > :not([hidden]) ~ :not([hidden]) { margin-top: 0 !important; }
-          .spd-letterhead { flex: 0 0 auto; }
-          .spd-brand { display: flex; flex-direction: column; align-items: center; justify-content: center; line-height: 1.1; }
-          .spd-brand img { height: 17mm !important; width: auto; }
-          .spd-info { flex: 0 0 auto; font-size: 8.5pt; }
-          .spd-title { flex: 0 0 auto; padding: 1mm 0 !important; }
-          .spd-title h2 { font-size: 11.5pt; font-weight: 700; }
-          .spd-table { width: 100%; table-layout: fixed; font-size: 8.5pt; line-height: 1.25; }
-          .spd-table td { padding: 1.5mm 2mm !important; line-height: 1.25 !important; }
-          .spd-table .h-20 { height: auto !important; min-height: 11mm; }
-          .spd-footer { flex: 0 0 auto; padding-top: 2mm !important; }
-          .spd-footer .space-y-3 > :not([hidden]) ~ :not([hidden]) { margin-top: 1.5mm !important; }
-          .spd-stamp-space { height: 16mm !important; min-height: 16mm; }
+          .spd-letterhead { height: 36mm; flex: 0 0 36mm; }
+          .spd-brand { display: flex; flex-direction: column; align-items: center; justify-content: center; line-height: 1; }
+          .spd-info { min-height: 11mm; flex: 0 0 11mm; }
+          .spd-title { min-height: 8mm; flex: 0 0 8mm; padding: 0 !important; }
+          .spd-title h2 { font-size: 11pt; font-weight: 700; }
+          .spd-table { width: 100%; min-height: 0; flex: 1 1 0; table-layout: fixed; font-size: 7pt; line-height: 1.05; }
+          .spd-table td { padding: 0.5mm !important; line-height: 1 !important; }
+          .spd-table .h-20 { height: auto !important; min-height: 7mm; }
+          .spd-footer { height: 34mm; min-height: 34mm; flex: 0 0 34mm; padding-top: 0.5mm !important; }
+          .spd-footer .space-y-3 > :not([hidden]) ~ :not([hidden]) { margin-top: 1mm !important; }
+          .spd-stamp-space { height: 14mm !important; min-height: 14mm; flex: 0 0 14mm; }
+          .spd-stamp-space .border-dashed { width: 14mm; height: 14mm; font-size: 5pt; }
           .print-page-break { display: none !important; }
           .print-hide-border { border: 0 !important; }
         }
@@ -269,10 +300,11 @@ export default function Print({ suratTugas, kapus = {}, ppk = {}, bendahara = {}
             role="tab"
             aria-selected={activeDocument === document.id}
             onClick={() => setActiveDocument(document.id)}
-            className={`shrink-0 border-b-2 px-4 py-2 text-xs font-bold transition ${activeDocument === document.id
+            className={`shrink-0 border-b-2 px-4 py-2 text-xs font-bold transition ${
+              activeDocument === document.id
                 ? 'border-[#0F2C59] bg-[#0F2C59] text-white'
                 : 'border-transparent bg-slate-200 text-slate-700 hover:bg-slate-300'
-              }`}
+            }`}
           >
             {document.label}
           </button>

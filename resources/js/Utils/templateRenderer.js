@@ -958,7 +958,7 @@ export const TEMPLATE_DOCUMENT_STYLES = `
     object-fit: contain;
   }
   .tpl-rendered-document img:not([width]):not([style*="width"]) {
-    max-height: 5rem;
+    max-height: 8.5rem;
     width: auto;
   }
   .tpl-rendered-document .tpl-text-box {

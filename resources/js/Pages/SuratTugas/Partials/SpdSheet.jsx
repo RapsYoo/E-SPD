@@ -65,15 +65,9 @@ export default function SpdSheet({
           <div className="spd-brand text-center">
             <img
               src="/images/kemlu-logo-surat.png"
-              alt="Lambang Kementerian Luar Negeri"
-              className="mx-auto h-20 w-auto object-contain"
+              alt="Lambang Kementerian Luar Negeri Republik Indonesia"
+              className="mx-auto h-32 w-auto object-contain"
             />
-            <p className="spd-brand-name font-extrabold text-blue-900">
-              KEMENTERIAN LUAR NEGERI
-            </p>
-            <p className="spd-brand-country font-bold tracking-[0.2em] text-red-700">
-              REPUBLIK INDONESIA
-            </p>
           </div>
           <div className="spd-annex pt-1 text-[8px] leading-relaxed">
             LAMPIRAN I<br />
