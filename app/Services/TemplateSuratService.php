@@ -390,7 +390,7 @@ class TemplateSuratService
     private function defaultSuratTugasHtml(): string
     {
         return <<<'HTML'
-<p style="text-align: center; margin-bottom: 12px;"><img src="/images/kemlu-logo-surat.png" alt="Lambang Kementerian Luar Negeri Republik Indonesia" /></p>
+<p style="text-align: center; margin-bottom: 12px;"><img src="/images/kemlu-logo-surat.png?v=3" alt="Lambang Kementerian Luar Negeri Republik Indonesia" /></p>
 <p style="text-align: center; line-height: 1.25; margin-bottom: 2px;"><span style="font-size: 15px;"><strong><u>SURAT TUGAS</u></strong></span></p>
 <p style="text-align: center; margin-bottom: 12px;"><strong>Nomor: {{nomor_st}}</strong></p>
 <p style="text-align: justify;">Dalam rangka <strong>{{perihal}}</strong>, sesuai {{jenis_sumber}} dari <strong>{{pengirim_nota}}</strong> Nomor <strong>{{nomor_nota}}</strong> tanggal {{tanggal_nota}}, dengan ini kami menugaskan:</p>
@@ -428,7 +428,7 @@ HTML;
 <tr>
 <td style="width: 28%;"></td>
 <td style="width: 40%; text-align: center;">
-<p style="text-align: center; margin-bottom: 0px;"><img src="/images/kemlu-logo-surat.png" alt="Lambang Kementerian Luar Negeri Republik Indonesia" /></p>
+<p style="text-align: center; margin-bottom: 0px;"><img src="/images/kemlu-logo-surat.png?v=3" alt="Lambang Kementerian Luar Negeri Republik Indonesia" /></p>
 </td>
 <td style="width: 32%; vertical-align: top;">
 <p style="line-height: 1.25;"><span style="font-size: 9px;">LAMPIRAN I<br>PERATURAN MENTERI KEUANGAN REPUBLIK INDONESIA<br>NOMOR 113/PMK.05/2012<br>TENTANG<br>PERJALANAN DINAS DALAM NEGERI BAGI PEJABAT NEGARA, PEGAWAI NEGERI, DAN PEGAWAI TIDAK TETAP</span></p>
@@ -499,7 +499,7 @@ HTML;
     private function defaultVisumHtml(): string
     {
         return <<<'HTML'
-<p style="text-align: center; margin-bottom: 4px;"><img src="/images/kemlu-logo-surat.png" alt="Lambang Kementerian Luar Negeri Republik Indonesia" /></p>
+<p style="text-align: center; margin-bottom: 4px;"><img src="/images/kemlu-logo-surat.png?v=3" alt="Lambang Kementerian Luar Negeri Republik Indonesia" /></p>
 <p style="text-align: center; margin-bottom: 8px;"><strong>- 2 -</strong></p>
 <p>{{tabel_visum}}</p>
 HTML;
@@ -518,7 +518,7 @@ HTML;
 </tr>
 </tbody>
 </table>
-<p style="text-align: center; margin-bottom: 8px;"><img src="/images/kemlu-logo-surat.png" alt="Lambang Kementerian Luar Negeri Republik Indonesia" /></p>
+<p style="text-align: center; margin-bottom: 8px;"><img src="/images/kemlu-logo-surat.png?v=3" alt="Lambang Kementerian Luar Negeri Republik Indonesia" /></p>
 <p style="text-align: center; margin-bottom: 8px;"><span style="font-size: 14px;"><strong>RINCIAN BIAYA PERJALANAN DINAS</strong></span></p>
 <p style="line-height: 1.35;"><span style="font-size: 11px;">Lampiran SPD Nomor : <strong>{{nomor_spd}}</strong><br>Tanggal : {{tanggal_rpd}}</span></p>
 <p>{{tabel_rincian_biaya}}</p>
@@ -587,7 +587,7 @@ HTML;
     private function defaultPengeluaranRiilHtml(): string
     {
         return <<<'HTML'
-<p style="text-align: center; margin-bottom: 10px;"><img src="/images/kemlu-logo-surat.png" alt="Lambang Kementerian Luar Negeri Republik Indonesia" /></p>
+<p style="text-align: center; margin-bottom: 10px;"><img src="/images/kemlu-logo-surat.png?v=3" alt="Lambang Kementerian Luar Negeri Republik Indonesia" /></p>
 <p style="text-align: center; margin-bottom: 12px;"><span style="font-size: 14px;"><strong><u>DAFTAR PENGELUARAN RIIL</u></strong></span></p>
 <p style="line-height: 1.45;">Nama/NIP : {{pegawai_nama}} / {{pegawai_nip}}<br>Pangkat/Golongan : {{pegawai_pangkat}} / {{pegawai_golongan}}<br>Jabatan/Unit Kerja : {{pegawai_jabatan}} / {{pegawai_unit_kerja}}<br>Surat Tugas / SPD : {{nomor_st}} / {{nomor_spd}}<br>Maksud Perjalanan : {{perihal}}<br>Tujuan : {{tujuan}}<br>Tanggal Perjalanan : {{tanggal_berangkat}} s.d. {{tanggal_kembali}}</p>
 <p>Berdasarkan Surat Perjalanan Dinas tersebut di atas, bersama ini kami menyampaikan pengeluaran riil selama melaksanakan perjalanan dinas:</p>

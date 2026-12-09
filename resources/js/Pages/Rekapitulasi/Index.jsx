@@ -146,7 +146,7 @@ export default function Index({
       <div className="rekap-print-page mx-auto max-w-[1600px] space-y-5">
         <div className="rekap-print-letterhead hidden flex-col items-center text-center">
           <img
-            src="/images/kemlu-logo-surat.png"
+            src="/images/kemlu-logo-surat.png?v=3"
             alt="Lambang Kementerian Luar Negeri Republik Indonesia"
             className="h-[32mm] w-auto object-contain"
           />

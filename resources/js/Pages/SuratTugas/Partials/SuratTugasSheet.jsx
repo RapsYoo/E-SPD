@@ -73,7 +73,7 @@ export default function SuratTugasSheet({
         {/* Kop Surat Kementerian Luar Negeri */}
         <div className="text-center pb-2 flex flex-col items-center justify-center">
           <img
-            src="/images/kemlu-logo-surat.png"
+            src="/images/kemlu-logo-surat.png?v=3"
             alt="Lambang Kementerian Luar Negeri Republik Indonesia"
             className="h-36 w-auto object-contain"
           />

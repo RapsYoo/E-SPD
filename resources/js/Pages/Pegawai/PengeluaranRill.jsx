@@ -68,7 +68,7 @@ export default function PengeluaranRill({ suratTugas, pegawai, backUrl = null, a
       ) : (
       <main className="expense-sheet mx-auto my-6 w-full max-w-[210mm] border border-slate-300 bg-white p-8 shadow-xl sm:p-12">
         <header className="mb-6 text-center">
-          <img src="/images/kemlu-logo-surat.png" alt="Lambang Kementerian Luar Negeri Republik Indonesia" className="mx-auto mb-2 h-36 w-auto object-contain" />
+          <img src="/images/kemlu-logo-surat.png?v=3" alt="Lambang Kementerian Luar Negeri Republik Indonesia" className="mx-auto mb-2 h-36 w-auto object-contain" />
           <h1 className="mt-4 text-base font-bold underline underline-offset-4">DAFTAR PENGELUARAN RIIL</h1>
         </header>
 

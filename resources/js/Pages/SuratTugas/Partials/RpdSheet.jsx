@@ -136,7 +136,7 @@ export default function RpdSheet({
               <div className="grid grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-start">
                 <div aria-hidden="true" />
                 <img
-                  src="/images/kemlu-logo-surat.png"
+                  src="/images/kemlu-logo-surat.png?v=3"
                   alt="Lambang Kementerian Luar Negeri Republik Indonesia"
                   className="mx-auto h-[25mm] w-auto object-contain"
                 />
