@@ -97,13 +97,13 @@ function RpdSingleSheet({ suratTugas, peserta, bendahara, ppk, activeTemplate = 
           </div>
         </div>
 
-        <h1 className="mt-3 text-[13px] font-bold tracking-wide uppercase">
+        <h1 className="mt-3 text-center text-[13px] font-bold tracking-wide uppercase">
           RINCIAN BIAYA PERJALANAN DINAS
         </h1>
       </header>
 
       {/* Metadata Lampiran SPD */}
-      <div className="mb-3 grid grid-cols-[150px_12px_1fr] gap-y-0.5 text-[11px]">
+      <div className="mb-3 pl-[5%] grid grid-cols-[175px_14px_1fr] gap-y-0.5 text-[11px]">
         <span>Lampiran SPD Nomor</span>
         <span>:</span>
         <span className="font-medium">{suratTugas.nomor_spd || '[Belum diterbitkan TU]'}</span>
@@ -175,7 +175,7 @@ function RpdSingleSheet({ suratTugas, peserta, bendahara, ppk, activeTemplate = 
           </tr>
           {/* Terbilang */}
           <tr>
-            <td colSpan={4} className="border border-black px-2 py-1.5">
+            <td colSpan={4} className="border border-black px-2 py-1.5 text-center">
               <span className="font-semibold">Terbilang :</span>{' '}
               <span className="italic font-semibold">{terbilangRupiah(total)}</span>
             </td>

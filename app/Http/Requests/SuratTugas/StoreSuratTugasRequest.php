@@ -58,6 +58,7 @@ class StoreSuratTugasRequest extends ProposerRequest
             'pengirim_nota' => 'required|string|max:255',
             'tanggal_nota' => 'required|date',
             'perihal_nota' => 'required|string',
+            'perihal_bawah' => 'nullable|string',
             'file_undangan' => 'nullable|file|mimes:pdf,jpg,jpeg,png|max:10240',
             'file_izin_setneg' => $setnegFileRule,
         ];

@@ -44,13 +44,14 @@ export default function RpdSheet({
   bendaharaNip,
   customTemplate = null,
   isActive,
+  forceShowAll = false,
 }) {
   const [selectedId, setSelectedId] = useState(pegawaiList[0]?.id || null);
   const [showAll, setShowAll] = useState(false);
 
   if (!isActive) return null;
 
-  const activeList = showAll
+  const activeList = forceShowAll || showAll
     ? pegawaiList
     : pegawaiList.filter((p) => Number(p.id) === Number(selectedId || pegawaiList[0]?.id));
 
@@ -130,6 +131,7 @@ export default function RpdSheet({
         return (
           <div
             key={peserta.id}
+            data-pegawai-id={peserta.id}
             className="print-sheet-rpd mx-auto w-full max-w-[210mm] border border-slate-300 bg-white px-8 py-7 shadow text-[11px] leading-snug text-black"
           >
             <header className="mb-5">
@@ -150,12 +152,12 @@ export default function RpdSheet({
                 </div>
               </div>
 
-              <h2 className="mt-3 text-[13px] font-bold tracking-wide uppercase">
+              <h2 className="mt-3 text-center text-[13px] font-bold tracking-wide uppercase">
                 RINCIAN BIAYA PERJALANAN DINAS
               </h2>
             </header>
 
-            <div className="mb-3 grid grid-cols-[150px_12px_1fr] gap-y-0.5 text-[11px]">
+            <div className="mb-3 pl-[5%] grid grid-cols-[175px_14px_1fr] gap-y-0.5 text-[11px]">
               <span>Lampiran SPD Nomor</span>
               <span>:</span>
               <span className="font-medium">{nomorSPD || '[Belum diisi TU]'}</span>
@@ -223,7 +225,7 @@ export default function RpdSheet({
                   </td>
                 </tr>
                 <tr>
-                  <td colSpan={4} className="border border-black px-2 py-1.5">
+                  <td colSpan={4} className="border border-black px-2 py-1.5 text-center">
                     <span className="font-semibold">Terbilang :</span>{' '}
                     <span className="italic font-semibold">{terbilangRupiah(total)}</span>
                   </td>

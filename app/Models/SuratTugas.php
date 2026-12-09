@@ -31,6 +31,7 @@ class SuratTugas extends Model
         'pengirim_nota',
         'tanggal_nota',
         'perihal_nota',
+        'perihal_bawah',
         'file_undangan',
         'file_izin_setneg',
         'status',

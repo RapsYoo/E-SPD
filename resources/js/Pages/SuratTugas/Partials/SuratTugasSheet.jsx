@@ -146,7 +146,7 @@ export default function SuratTugasSheet({
           </table>
 
           <p className="surat-tugas-word-indented text-justify">
-            untuk menghadiri <strong>{suratTugas.perihal_nota || '-'}</strong> pada tanggal{' '}
+            untuk menghadiri <strong>{suratTugas.perihal_bawah || suratTugas.perihal_nota || '-'}</strong> pada tanggal{' '}
             <strong>
               {tanggalBerangkat}
               {tanggalKembali !== '-' && tanggalKembali !== tanggalBerangkat ? ` s.d. ${tanggalKembali}` : ''}

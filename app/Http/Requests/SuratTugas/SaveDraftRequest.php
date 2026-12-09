@@ -43,6 +43,7 @@ class SaveDraftRequest extends ProposerRequest
             'pengirim_nota' => 'nullable|string|max:255',
             'tanggal_nota' => 'nullable|date',
             'perihal_nota' => 'nullable|string',
+            'perihal_bawah' => 'nullable|string',
             'file_undangan' => 'nullable|file|mimes:pdf,jpg,jpeg,png|max:10240',
             'file_izin_setneg' => 'nullable|file|mimes:pdf,docx|max:10240',
             'ppk_id' => ['nullable', Rule::exists('users', 'id')->where('role', 'ppk')],

@@ -1,6 +1,6 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { Head, Link } from '@inertiajs/react';
-import { Printer, ArrowLeft, FileText } from 'lucide-react';
+import { Printer, ArrowLeft, FileText, FileSpreadsheet, Layers } from 'lucide-react';
 import { formatDate } from './Partials/printHelpers';
 import SuratTugasSheet from './Partials/SuratTugasSheet';
 import SpdSheet from './Partials/SpdSheet';
@@ -9,6 +9,8 @@ import VisumRampunganSheet from './Partials/VisumRampunganSheet';
 import RpdSheet from './Partials/RpdSheet';
 import DaftarNominatifSheet from './Partials/DaftarNominatifSheet';
 import { TEMPLATE_DOCUMENT_STYLES } from '@/Utils/templateRenderer';
+import { exportAllSuratTugasWord, exportSuratTugasWord } from '@/Utils/wordExporter';
+import { exportAllSuratTugasExcel, exportSuratTugasExcel } from '@/Utils/excelExporter';
 
 export default function Print({ suratTugas, kapus = {}, ppk = {}, bendahara = {}, activeTemplates = {} }) {
   const initialDoc = (() => {
@@ -77,290 +79,99 @@ export default function Print({ suratTugas, kapus = {}, ppk = {}, bendahara = {}
     ? activeCustomTemplate.orientasi === 'landscape'
     : activeDocument === 'lampiran' || activeDocument === 'nominatif';
 
-  const exportWordDocument = () => {
-    const sheetSelectors = {
-      st: '.print-sheet-st',
-      spd: '.print-sheet-spd',
-      lampiran: '.print-sheet-lampiran',
-      visum: '.print-sheet-visum',
-      rpd: '.print-sheet-rpd',
-      nominatif: '.print-sheet-lampiran',
+  const [exportingWord, setExportingWord] = useState(false);
+  const [exportingAllWord, setExportingAllWord] = useState(false);
+  const [exportingExcel, setExportingExcel] = useState(false);
+  const [exportingAllExcel, setExportingAllExcel] = useState(false);
+  const [printAllMode, setPrintAllMode] = useState(false);
+
+  useEffect(() => {
+    if (!printAllMode) return undefined;
+
+    const handleAfterPrint = () => setPrintAllMode(false);
+    window.addEventListener('afterprint', handleAfterPrint);
+
+    const timer = window.setTimeout(() => {
+      window.print();
+    }, 150);
+
+    return () => {
+      window.clearTimeout(timer);
+      window.removeEventListener('afterprint', handleAfterPrint);
     };
-    const sheets = Array.from(document.querySelectorAll(sheetSelectors[activeDocument]))
-      .filter((sheet) => !sheet.classList.contains('hidden') && sheet.getClientRects().length > 0);
+  }, [printAllMode]);
 
-    if (sheets.length === 0) {
-      window.alert('Dokumen yang dipilih belum tersedia untuk diunduh.');
-      return;
+  const getVisibleRpdPegawaiIds = () => (
+    activeDocument === 'rpd'
+      ? Array.from(document.querySelectorAll('.print-sheet-rpd[data-pegawai-id]'))
+          .map((el) => el.getAttribute('data-pegawai-id'))
+          .filter(Boolean)
+      : null
+  );
+
+  const exportWordDocument = async () => {
+    if (exportingWord) return;
+    setExportingWord(true);
+    try {
+      await exportSuratTugasWord({
+        activeDocument,
+        isLandscapeDoc,
+        activeCustomTemplate,
+        commonProps,
+        visibleRpdPegawaiIds: getVisibleRpdPegawaiIds(),
+      });
+    } catch {
+      window.alert('Gagal menyiapkan file Word. Silakan coba lagi.');
+    } finally {
+      setExportingWord(false);
     }
+  };
 
-    const textStyleProperties = [
-      'background-color',
-      'border-collapse',
-      'border-spacing',
-      'border-top',
-      'border-right',
-      'border-bottom',
-      'border-left',
-      'color',
-      'font-family',
-      'font-size',
-      'font-style',
-      'font-weight',
-      'letter-spacing',
-      'line-height',
-      'list-style-type',
-      'margin-bottom',
-      'margin-left',
-      'margin-right',
-      'margin-top',
-      'padding-bottom',
-      'padding-left',
-      'padding-right',
-      'padding-top',
-      'text-align',
-      'text-decoration',
-      'text-indent',
-      'text-transform',
-      'vertical-align',
-      'white-space',
-    ];
-    const toWordUnits = (value) => value.replace(/(-?\d*\.?\d+)px/g, (_, pixels) => `${Number(pixels) * 0.75}pt`);
-    const sheetsHtml = sheets.map((sheet) => {
-      const clone = sheet.cloneNode(true);
-      const originalElements = [sheet, ...sheet.querySelectorAll('*')];
-      const clonedElements = [clone, ...clone.querySelectorAll('*')];
-
-      originalElements.forEach((element, index) => {
-        const computedStyle = window.getComputedStyle(element);
-        const clonedElement = clonedElements[index];
-
-        textStyleProperties.forEach((property) => {
-          const value = computedStyle.getPropertyValue(property);
-          if (value) {
-            clonedElement.style.setProperty(property, toWordUnits(value));
-          }
-        });
-
-        if (element instanceof HTMLImageElement) {
-          const imageBounds = element.getBoundingClientRect();
-          clonedElement.style.width = `${(imageBounds.width / 96).toFixed(2)}in`;
-          clonedElement.style.height = `${(imageBounds.height / 96).toFixed(2)}in`;
-        }
+  const exportAllWordDocuments = async () => {
+    if (exportingAllWord) return;
+    setExportingAllWord(true);
+    try {
+      await exportAllSuratTugasWord({
+        activeTemplates,
+        commonProps,
       });
+    } catch {
+      window.alert('Gagal menyiapkan paket Word lengkap. Silakan coba lagi.');
+    } finally {
+      setExportingAllWord(false);
+    }
+  };
 
-      clone.querySelectorAll('.no-print, .surat-tugas-right-mark').forEach((element) => element.remove());
-      clone.style.margin = '0';
-      clone.style.padding = activeDocument === 'st' ? '15mm 20mm' : '0.58in';
-      clone.style.width = 'auto';
-      clone.style.maxWidth = 'none';
-      clone.style.boxSizing = 'border-box';
-      clone.style.boxShadow = 'none';
-      clone.style.border = '0';
-
-      const signature = clone.querySelector('.surat-tugas-signature');
-      const signatureDetails = signature?.firstElementChild;
-      if (signature && signatureDetails) {
-        const sourceSignatureSpacer = sheet.querySelector('.surat-tugas-signature [class~="h-24"]');
-        const signatureSpacer = signatureDetails.querySelector('[class~="h-24"]');
-        const spacerHeight = sourceSignatureSpacer?.getBoundingClientRect().height || 0;
-        if (signatureSpacer && spacerHeight > 0) {
-          const wordSpacerHeight = `${(spacerHeight / 96).toFixed(2)}in`;
-          signatureSpacer.innerHTML = '&nbsp;';
-          signatureSpacer.style.height = wordSpacerHeight;
-          signatureSpacer.style.minHeight = wordSpacerHeight;
-          signatureSpacer.style.lineHeight = wordSpacerHeight;
-          signatureSpacer.style.fontSize = '1pt';
-          signatureSpacer.style.setProperty('mso-line-height-rule', 'exactly');
-        }
-
-        const signatureTable = document.createElement('table');
-        const signatureRow = signatureTable.insertRow();
-        const signatureCell = signatureRow.insertCell();
-        const signatureBlockTable = document.createElement('table');
-        const signatureBlockCell = signatureBlockTable.insertRow().insertCell();
-
-        signatureTable.setAttribute('role', 'presentation');
-        signatureTable.setAttribute('width', '85%');
-        signatureTable.setAttribute('align', 'center');
-        signatureTable.style.width = '85%';
-        signatureTable.style.marginLeft = 'auto';
-        signatureTable.style.marginRight = 'auto';
-        signatureTable.style.borderCollapse = 'collapse';
-        signatureTable.style.border = '0';
-        signatureCell.setAttribute('align', 'right');
-        signatureCell.style.padding = '0';
-        signatureCell.style.border = '0';
-        signatureBlockTable.setAttribute('width', '288');
-        signatureBlockTable.setAttribute('align', 'right');
-        signatureBlockTable.setAttribute('cellpadding', '0');
-        signatureBlockTable.setAttribute('cellspacing', '0');
-        signatureBlockTable.setAttribute('border', '0');
-        signatureBlockTable.style.width = '76.2mm';
-        signatureBlockTable.style.borderCollapse = 'collapse';
-        signatureBlockCell.setAttribute('align', 'left');
-        signatureBlockCell.style.padding = '0';
-        signatureBlockCell.style.border = '0';
-        signatureDetails.style.width = '100%';
-        signatureDetails.style.margin = '0';
-        signatureDetails.style.textAlign = 'left';
-        signatureBlockCell.appendChild(signatureDetails);
-        signatureCell.appendChild(signatureBlockTable);
-        signature.replaceChildren(signatureTable);
-        signature.style.display = 'block';
-        signature.style.width = '100%';
-      }
-
-      clone.querySelectorAll('img').forEach((image) => {
-        image.src = new URL(image.getAttribute('src'), window.location.href).href;
+  const exportExcelDocument = async () => {
+    if (exportingExcel) return;
+    setExportingExcel(true);
+    try {
+      await exportSuratTugasExcel({
+        activeDocument,
+        commonProps,
+        visibleRpdPegawaiIds: getVisibleRpdPegawaiIds(),
       });
+    } catch {
+      window.alert('Gagal menyiapkan file Excel. Silakan coba lagi.');
+    } finally {
+      setExportingExcel(false);
+    }
+  };
 
-      const sourceTables = Array.from(sheet.querySelectorAll('table'));
-      const clonedTables = Array.from(clone.querySelectorAll('table'));
-      sourceTables.forEach((table, index) => {
-        const clonedTable = clonedTables[index];
-        const sourceFirstRow = table.rows[0];
-        const clonedFirstRow = clonedTable?.rows[0];
-        const tableWidth = table.getBoundingClientRect().width;
+  const exportAllExcelDocuments = async () => {
+    if (exportingAllExcel) return;
+    setExportingAllExcel(true);
+    try {
+      await exportAllSuratTugasExcel({ commonProps });
+    } catch {
+      window.alert('Gagal menyiapkan paket Excel lengkap. Silakan coba lagi.');
+    } finally {
+      setExportingAllExcel(false);
+    }
+  };
 
-        if (!clonedTable) {
-          return;
-        }
-
-        clonedTable.style.width = '100%';
-        clonedTable.setAttribute('width', '100%');
-        clonedTable.style.maxWidth = '100%';
-        clonedTable.style.tableLayout = 'fixed';
-        clonedTable.style.borderCollapse = 'collapse';
-        clonedTable.style.wordWrap = 'break-word';
-
-        if (table.classList.contains('surat-tugas-personnel-table')) {
-          clonedTable.style.width = '85%';
-          clonedTable.setAttribute('width', '85%');
-          clonedTable.setAttribute('align', 'center');
-          clonedTable.style.marginLeft = 'auto';
-          clonedTable.style.marginRight = 'auto';
-        }
-
-        if (sourceFirstRow && clonedFirstRow && tableWidth > 0) {
-          const sourceCells = Array.from(sourceFirstRow.cells);
-          if (sourceCells.every((cell) => cell.colSpan === 1)) {
-            const columnWidths = sourceCells.map((cell) => {
-              const cellWidth = cell.getBoundingClientRect().width;
-              return cellWidth > 0 ? (cellWidth / tableWidth) * 100 : 0;
-            });
-
-            if (columnWidths.every((width) => width > 0)) {
-              const columnGroup = clonedTable.querySelector('colgroup') || document.createElement('colgroup');
-              columnGroup.replaceChildren(...columnWidths.map((width) => {
-                const column = document.createElement('col');
-                const percentage = `${width.toFixed(2)}%`;
-                column.setAttribute('width', percentage);
-                column.style.width = percentage;
-                return column;
-              }));
-              clonedTable.insertBefore(columnGroup, clonedTable.firstChild);
-            }
-          }
-        }
-      });
-
-      clone.querySelectorAll('.surat-tugas-word-indented').forEach((paragraph) => {
-        paragraph.style.marginLeft = '7.5%';
-        paragraph.style.marginRight = '7.5%';
-      });
-
-      clone.querySelectorAll('ol.surat-tugas-word-indented').forEach((list) => {
-        const wordListTable = document.createElement('table');
-        const listItems = Array.from(list.children).filter((item) => item.tagName === 'LI');
-        const listTextProperties = [
-          'color',
-          'font-family',
-          'font-size',
-          'font-style',
-          'font-weight',
-          'letter-spacing',
-          'line-height',
-          'text-align',
-          'text-decoration',
-          'text-transform',
-          'white-space',
-        ];
-
-        wordListTable.setAttribute('role', 'presentation');
-        wordListTable.setAttribute('width', '85%');
-        wordListTable.setAttribute('align', 'center');
-        wordListTable.setAttribute('cellpadding', '0');
-        wordListTable.setAttribute('cellspacing', '0');
-        wordListTable.setAttribute('border', '0');
-        wordListTable.style.width = '85%';
-        wordListTable.style.marginLeft = 'auto';
-        wordListTable.style.marginRight = 'auto';
-        wordListTable.style.borderCollapse = 'collapse';
-        listTextProperties.forEach((property) => {
-          const value = list.style.getPropertyValue(property);
-          if (value) {
-            wordListTable.style.setProperty(property, value);
-          }
-        });
-
-        listItems.forEach((item, index) => {
-          const row = wordListTable.insertRow();
-          const numberCell = row.insertCell();
-          const textCell = row.insertCell();
-          listTextProperties.forEach((property) => {
-            const value = item.style.getPropertyValue(property);
-            if (value) {
-              numberCell.style.setProperty(property, value);
-              textCell.style.setProperty(property, value);
-            }
-          });
-
-          numberCell.setAttribute('width', '30');
-          numberCell.style.width = '8mm';
-          numberCell.style.padding = '0 1mm 0 2mm';
-          numberCell.style.verticalAlign = 'top';
-          numberCell.style.whiteSpace = 'nowrap';
-          numberCell.textContent = `${index + 1}.`;
-          textCell.style.padding = '0';
-          textCell.style.verticalAlign = 'top';
-          while (item.firstChild) {
-            textCell.appendChild(item.firstChild);
-          }
-        });
-
-        list.replaceWith(wordListTable);
-      });
-
-      return clone.outerHTML;
-    }).join('<br style="page-break-before: always; mso-break-type: page;" />');
-
-    const pageSize = isLandscapeDoc ? '11.69in 8.27in' : '8.27in 11.69in';
-    const wordHtml = `<!DOCTYPE html>
-      <html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:w="urn:schemas-microsoft-com:office:word" xmlns="http://www.w3.org/TR/REC-html40">
-        <head>
-          <meta charset="utf-8" />
-          <meta http-equiv="Content-Type" content="text/html; charset=utf-8" />
-          <style>
-            @page WordSection1 { size: ${pageSize}; margin: 0; mso-page-orientation: ${isLandscapeDoc ? 'landscape' : 'portrait'}; }
-            div.WordSection1 { page: WordSection1; }
-            body { margin: 0; padding: 0; font-family: Arial, sans-serif; color: #111827; }
-            table { border-collapse: collapse; }
-          </style>
-        </head>
-        <body><div class="WordSection1">${sheetsHtml}</div></body>
-      </html>`;
-    const file = new Blob(['\ufeff', wordHtml], { type: 'application/msword;charset=utf-8' });
-    const downloadUrl = URL.createObjectURL(file);
-    const downloadLink = document.createElement('a');
-    const safeNumber = String(nomorST || 'surat-tugas').replace(/[<>:"/\\|?*\u0000-\u001F]/g, '-');
-
-    downloadLink.href = downloadUrl;
-    downloadLink.download = `surat-tugas-${activeDocument}-${safeNumber}.doc`;
-    document.body.appendChild(downloadLink);
-    downloadLink.click();
-    downloadLink.remove();
-    window.setTimeout(() => URL.revokeObjectURL(downloadUrl), 1000);
+  const handlePrintAllPdf = () => {
+    setPrintAllMode(true);
   };
 
   return (
@@ -535,8 +346,8 @@ export default function Print({ suratTugas, kapus = {}, ppk = {}, bendahara = {}
       `}</style>
 
       {/* Top Floating Control Bar (Hidden on Print) */}
-      <div className="no-print bg-[#0F2C59] text-white p-4 shadow-lg border-b-4 border-amber-500 sticky top-0 z-50">
-        <div className="max-w-5xl mx-auto flex items-center justify-between">
+      <div className="no-print bg-[#0F2C59] text-white px-4 py-3 shadow-lg border-b-4 border-amber-500 sticky top-0 z-50">
+        <div className="max-w-6xl mx-auto flex flex-wrap items-center justify-between gap-3">
           <Link
             href={`/surat-tugas/${suratTugas.id}`}
             className="inline-flex items-center space-x-1.5 text-xs font-bold text-amber-400 hover:text-white transition"
@@ -545,24 +356,79 @@ export default function Print({ suratTugas, kapus = {}, ppk = {}, bendahara = {}
             <span>Kembali ke Ruang Kerja</span>
           </Link>
 
-          <div className="flex items-center space-x-3">
-            <button
-              type="button"
-              onClick={exportWordDocument}
-              className="flex items-center space-x-2 rounded-xl bg-emerald-500 px-5 py-2 text-xs font-bold text-white shadow-lg transition hover:bg-emerald-400"
-              title="Unduh dokumen aktif sebagai file Word"
-              aria-label="Unduh dokumen aktif sebagai Word"
-            >
-              <FileText className="h-4 w-4" />
-              <span>Unduh Word</span>
-            </button>
-            <button
-              onClick={() => window.print()}
-              className="bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-xs px-5 py-2 rounded-xl shadow-lg transition flex items-center space-x-2"
-            >
-              <Printer className="w-4 h-4" />
-              <span>Cetak Dokumen Ini / Simpan PDF</span>
-            </button>
+          <div className="flex flex-wrap items-center gap-2">
+            {/* Grup Aksi Dokumen Aktif */}
+            <div className="flex items-center gap-1.5 rounded-xl bg-white/10 px-2.5 py-1.5 border border-white/15">
+              <span className="text-[10px] font-bold uppercase tracking-wider text-slate-200 pr-1">
+                Dokumen Ini:
+              </span>
+              <button
+                type="button"
+                onClick={() => window.print()}
+                className="bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-xs px-3 py-1.5 rounded-lg shadow transition flex items-center gap-1.5"
+                title="Buka tampilan cetak (Print) untuk dokumen aktif"
+              >
+                <Printer className="w-3.5 h-3.5" />
+                <span>Print</span>
+              </button>
+              <button
+                type="button"
+                onClick={exportWordDocument}
+                disabled={exportingWord}
+                className="flex items-center gap-1.5 rounded-lg bg-sky-500 px-3 py-1.5 text-xs font-bold text-white shadow transition hover:bg-sky-400 disabled:opacity-60"
+                title="Unduh dokumen aktif sebagai file Word"
+              >
+                <FileText className="h-3.5 w-3.5" />
+                <span>{exportingWord ? 'Word...' : 'Word'}</span>
+              </button>
+              <button
+                type="button"
+                onClick={exportExcelDocument}
+                disabled={exportingExcel}
+                className="flex items-center gap-1.5 rounded-lg bg-emerald-500 px-3 py-1.5 text-xs font-bold text-white shadow transition hover:bg-emerald-400 disabled:opacity-60"
+                title="Unduh dokumen aktif sebagai file Excel"
+              >
+                <FileSpreadsheet className="h-3.5 w-3.5" />
+                <span>{exportingExcel ? 'Excel...' : 'Excel'}</span>
+              </button>
+            </div>
+
+            {/* Grup Aksi Keseluruhan Surat (6 Dokumen) */}
+            <div className="flex items-center gap-1.5 rounded-xl bg-amber-500/15 px-2.5 py-1.5 border border-amber-400/40">
+              <span className="inline-flex items-center gap-1 text-[10px] font-bold uppercase tracking-wider text-amber-300 pr-1">
+                <Layers className="w-3 h-3" />
+                Semua Surat:
+              </span>
+              <button
+                type="button"
+                onClick={handlePrintAllPdf}
+                className="bg-amber-400 hover:bg-amber-300 text-slate-950 font-bold text-xs px-3 py-1.5 rounded-lg shadow transition flex items-center gap-1.5"
+                title="Buka tampilan cetak (Print) untuk keseluruhan 6 dokumen sekaligus"
+              >
+                <Printer className="w-3.5 h-3.5" />
+                <span>Print</span>
+              </button>
+              <button
+                type="button"
+                onClick={exportAllWordDocuments}
+                disabled={exportingAllWord}
+                className="flex items-center gap-1.5 rounded-lg bg-sky-600 px-3 py-1.5 text-xs font-bold text-white shadow transition hover:bg-sky-500 disabled:opacity-60"
+                title="Unduh keseluruhan 6 dokumen dalam satu file Word"
+              >
+                <FileText className="h-3.5 w-3.5" />
+                <span>{exportingAllWord ? 'Word...' : 'Word'}</span>
+              </button>
+              <button
+                type="button"
+                onClick={exportAllExcelDocuments}
+                disabled={exportingAllExcel}
+                className="flex items-center gap-1.5 rounded-lg bg-emerald-600 px-3 py-1.5 text-xs font-bold text-white shadow transition hover:bg-emerald-500 disabled:opacity-60"
+                title="Unduh keseluruhan 6 dokumen sebagai workbook Excel (6 sheets)"
+              >
+                <FileSpreadsheet className="h-3.5 w-3.5" />
+                <span>{exportingAllExcel ? 'Excel...' : 'Excel'}</span>
+              </button>
+            </div>
           </div>
         </div>
       </div>
@@ -591,42 +457,43 @@ export default function Print({ suratTugas, kapus = {}, ppk = {}, bendahara = {}
       <SuratTugasSheet
         {...commonProps}
         customTemplate={activeTemplates?.surat_tugas || null}
-        isActive={activeDocument === 'st'}
+        isActive={printAllMode || activeDocument === 'st'}
       />
 
       {/* 2. SURAT PERJALANAN DINAS (SPD LEMBAR 1) */}
       <SpdSheet
         {...commonProps}
         customTemplate={activeTemplates?.spd || null}
-        isActive={activeDocument === 'spd'}
+        isActive={printAllMode || activeDocument === 'spd'}
       />
 
       {/* 3. LAMPIRAN MATRIKS SPD */}
       <LampiranMatriksSheet
         {...commonProps}
         customTemplate={activeTemplates?.lampiran_spd || null}
-        isActive={activeDocument === 'lampiran'}
+        isActive={printAllMode || activeDocument === 'lampiran'}
       />
 
       {/* 4. VISUM RAMPUNGAN */}
       <VisumRampunganSheet
         {...commonProps}
         customTemplate={activeTemplates?.visum || null}
-        isActive={activeDocument === 'visum'}
+        isActive={printAllMode || activeDocument === 'visum'}
       />
 
       {/* 5. RPD (RINCIAN BIAYA PERJALANAN DINAS) */}
       <RpdSheet
         {...commonProps}
         customTemplate={activeTemplates?.rpd || null}
-        isActive={activeDocument === 'rpd'}
+        isActive={printAllMode || activeDocument === 'rpd'}
+        forceShowAll={printAllMode}
       />
 
       {/* 6. DAFTAR NOMINATIF BIAYA PERJALANAN DINAS */}
       <DaftarNominatifSheet
         {...commonProps}
         customTemplate={activeTemplates?.nominatif || null}
-        isActive={activeDocument === 'nominatif'}
+        isActive={printAllMode || activeDocument === 'nominatif'}
       />
     </div>
   );

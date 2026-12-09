@@ -82,6 +82,11 @@ export default function Create({
   );
   const [provinsiTujuan, setProvinsiTujuan] = useState(initialParsedDestination.provinsi || '');
   const [kotaTujuan, setKotaTujuan] = useState(initialParsedDestination.kota || '');
+  const [samePerihal, setSamePerihal] = useState(() => {
+    const atas = (draftData.perihal_nota || '').trim();
+    const bawah = (draftData.perihal_bawah || '').trim();
+    return bawah === '' || bawah === atas;
+  });
 
   const { data, setData, post, transform, processing, errors } = useForm({
     kategori_perjalanan: draftData.kategori_perjalanan || '',
@@ -90,6 +95,7 @@ export default function Create({
     pengirim_nota: draftData.pengirim_nota || '',
     tanggal_nota: toDateInput(draftData.tanggal_nota),
     perihal_nota: draftData.perihal_nota || '',
+    perihal_bawah: draftData.perihal_bawah || '',
     
     // Tahap 2
     ppk_id: draftData.ppk_id || '',
@@ -666,16 +672,62 @@ export default function Create({
               </div>
             </div>
 
-            <div>
-              <label className="block text-xs font-semibold text-slate-700 mb-1">Perihal Undangan / Uraian Tugas *</label>
-              <textarea
-                rows="3"
-                required
-                value={data.perihal_nota}
-                onChange={(e) => setData('perihal_nota', e.target.value)}
-                placeholder="Masukkan perihal undangan / uraian tugas"
-                className="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm placeholder:text-slate-400 focus:ring-2 focus:ring-amber-500 focus:outline-none"
-              ></textarea>
+            <div className="space-y-3">
+              <div>
+                <label className="block text-xs font-semibold text-slate-700 mb-1">
+                  Perihal Undangan / Uraian Tugas — Di Atas Tabel Pegawai *
+                </label>
+                <p className="text-[11px] text-slate-500 mb-1.5">
+                  Ditampilkan pada kalimat pembuka Surat Tugas: &ldquo;Dalam rangka <strong>...</strong>, sesuai Nota Dinas/Undangan...&rdquo;
+                </p>
+                <textarea
+                  rows="3"
+                  required
+                  value={data.perihal_nota}
+                  onChange={(e) => setData('perihal_nota', e.target.value)}
+                  placeholder="Masukkan perihal undangan / uraian tugas di atas tabel pegawai"
+                  className="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm placeholder:text-slate-400 focus:ring-2 focus:ring-amber-500 focus:outline-none"
+                ></textarea>
+              </div>
+
+              <label className="flex items-center gap-2.5 rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2.5 cursor-pointer select-none">
+                <input
+                  type="checkbox"
+                  checked={samePerihal}
+                  onChange={(e) => {
+                    const checked = e.target.checked;
+                    setSamePerihal(checked);
+                    if (checked) {
+                      setData('perihal_bawah', '');
+                    } else if (!data.perihal_bawah) {
+                      setData('perihal_bawah', data.perihal_nota);
+                    }
+                  }}
+                  className="h-4 w-4 rounded border-slate-300 text-[#0F2C59] focus:ring-amber-500"
+                />
+                <span className="text-xs font-medium text-slate-700">
+                  Samakan perihal di bawah tabel pegawai dengan perihal di atas
+                </span>
+              </label>
+
+              {!samePerihal && (
+                <div>
+                  <label className="block text-xs font-semibold text-slate-700 mb-1">
+                    Perihal / Uraian Kegiatan — Di Bawah Tabel Pegawai *
+                  </label>
+                  <p className="text-[11px] text-slate-500 mb-1.5">
+                    Ditampilkan pada kalimat di bawah tabel nama pegawai: &ldquo;untuk menghadiri <strong>...</strong> pada tanggal ...&rdquo;
+                  </p>
+                  <textarea
+                    rows="3"
+                    required
+                    value={data.perihal_bawah}
+                    onChange={(e) => setData('perihal_bawah', e.target.value)}
+                    placeholder="Masukkan perihal / uraian kegiatan di bawah tabel pegawai"
+                    className="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm placeholder:text-slate-400 focus:ring-2 focus:ring-amber-500 focus:outline-none"
+                  ></textarea>
+                </div>
+              )}
             </div>
 
             <div className={`grid grid-cols-1 ${data.kategori_perjalanan === 'LUAR_NEGERI' ? 'sm:grid-cols-2' : ''} gap-4`}>
