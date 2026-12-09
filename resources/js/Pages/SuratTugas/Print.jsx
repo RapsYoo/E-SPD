@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { Head, Link } from '@inertiajs/react';
-import { Printer, ArrowLeft } from 'lucide-react';
+import { Printer, ArrowLeft, FileText } from 'lucide-react';
 import { formatDate } from './Partials/printHelpers';
 import SuratTugasSheet from './Partials/SuratTugasSheet';
 import SpdSheet from './Partials/SpdSheet';
@@ -76,6 +76,227 @@ export default function Print({ suratTugas, kapus = {}, ppk = {}, bendahara = {}
   const isLandscapeDoc = activeCustomTemplate?.orientasi
     ? activeCustomTemplate.orientasi === 'landscape'
     : activeDocument === 'lampiran' || activeDocument === 'nominatif';
+
+  const exportWordDocument = () => {
+    const sheetSelectors = {
+      st: '.print-sheet-st',
+      spd: '.print-sheet-spd',
+      lampiran: '.print-sheet-lampiran',
+      visum: '.print-sheet-visum',
+      rpd: '.print-sheet-rpd',
+      nominatif: '.print-sheet-lampiran',
+    };
+    const sheets = Array.from(document.querySelectorAll(sheetSelectors[activeDocument]))
+      .filter((sheet) => !sheet.classList.contains('hidden') && sheet.getClientRects().length > 0);
+
+    if (sheets.length === 0) {
+      window.alert('Dokumen yang dipilih belum tersedia untuk diunduh.');
+      return;
+    }
+
+    const textStyleProperties = [
+      'background-color',
+      'border-collapse',
+      'border-spacing',
+      'border-top',
+      'border-right',
+      'border-bottom',
+      'border-left',
+      'color',
+      'font-family',
+      'font-size',
+      'font-style',
+      'font-weight',
+      'letter-spacing',
+      'line-height',
+      'list-style-type',
+      'margin-bottom',
+      'margin-left',
+      'margin-right',
+      'margin-top',
+      'padding-bottom',
+      'padding-left',
+      'padding-right',
+      'padding-top',
+      'text-align',
+      'text-decoration',
+      'text-indent',
+      'text-transform',
+      'vertical-align',
+      'white-space',
+    ];
+    const toWordUnits = (value) => value.replace(/(-?\d*\.?\d+)px/g, (_, pixels) => `${Number(pixels) * 0.75}pt`);
+    const sheetsHtml = sheets.map((sheet) => {
+      const clone = sheet.cloneNode(true);
+      const originalElements = [sheet, ...sheet.querySelectorAll('*')];
+      const clonedElements = [clone, ...clone.querySelectorAll('*')];
+
+      originalElements.forEach((element, index) => {
+        const computedStyle = window.getComputedStyle(element);
+        const clonedElement = clonedElements[index];
+
+        textStyleProperties.forEach((property) => {
+          const value = computedStyle.getPropertyValue(property);
+          if (value) {
+            clonedElement.style.setProperty(property, toWordUnits(value));
+          }
+        });
+
+        if (element instanceof HTMLImageElement) {
+          const imageBounds = element.getBoundingClientRect();
+          clonedElement.style.width = `${(imageBounds.width / 96).toFixed(2)}in`;
+          clonedElement.style.height = `${(imageBounds.height / 96).toFixed(2)}in`;
+        }
+      });
+
+      clone.querySelectorAll('.no-print, .surat-tugas-right-mark').forEach((element) => element.remove());
+      clone.style.margin = '0';
+      clone.style.padding = activeDocument === 'st' ? '15mm 20mm' : '0.58in';
+      clone.style.width = 'auto';
+      clone.style.maxWidth = 'none';
+      clone.style.boxSizing = 'border-box';
+      clone.style.boxShadow = 'none';
+      clone.style.border = '0';
+
+      const signature = clone.querySelector('.surat-tugas-signature');
+      const signatureDetails = signature?.firstElementChild;
+      if (signature && signatureDetails) {
+        const sourceSignatureSpacer = sheet.querySelector('.surat-tugas-signature [class~="h-24"]');
+        const signatureSpacer = signatureDetails.querySelector('[class~="h-24"]');
+        const spacerHeight = sourceSignatureSpacer?.getBoundingClientRect().height || 0;
+        if (signatureSpacer && spacerHeight > 0) {
+          const wordSpacerHeight = `${(spacerHeight / 96).toFixed(2)}in`;
+          signatureSpacer.innerHTML = '&nbsp;';
+          signatureSpacer.style.height = wordSpacerHeight;
+          signatureSpacer.style.minHeight = wordSpacerHeight;
+          signatureSpacer.style.lineHeight = wordSpacerHeight;
+          signatureSpacer.style.fontSize = '1pt';
+          signatureSpacer.style.setProperty('mso-line-height-rule', 'exactly');
+        }
+
+        const signatureTable = document.createElement('table');
+        const signatureRow = signatureTable.insertRow();
+        const signatureCell = signatureRow.insertCell();
+        const signatureBlockTable = document.createElement('table');
+        const signatureBlockCell = signatureBlockTable.insertRow().insertCell();
+
+        signatureTable.setAttribute('role', 'presentation');
+        signatureTable.setAttribute('width', '100%');
+        signatureTable.style.width = '100%';
+        signatureTable.style.borderCollapse = 'collapse';
+        signatureTable.style.border = '0';
+        signatureCell.setAttribute('align', 'right');
+        signatureCell.style.padding = '0';
+        signatureCell.style.border = '0';
+        signatureBlockTable.setAttribute('width', '288');
+        signatureBlockTable.setAttribute('align', 'right');
+        signatureBlockTable.setAttribute('cellpadding', '0');
+        signatureBlockTable.setAttribute('cellspacing', '0');
+        signatureBlockTable.setAttribute('border', '0');
+        signatureBlockTable.style.width = '76.2mm';
+        signatureBlockTable.style.borderCollapse = 'collapse';
+        signatureBlockCell.setAttribute('align', 'left');
+        signatureBlockCell.style.padding = '0';
+        signatureBlockCell.style.border = '0';
+        signatureDetails.style.width = '100%';
+        signatureDetails.style.margin = '0';
+        signatureDetails.style.textAlign = 'left';
+        signatureBlockCell.appendChild(signatureDetails);
+        signatureCell.appendChild(signatureBlockTable);
+        signature.replaceChildren(signatureTable);
+        signature.style.display = 'block';
+        signature.style.width = '100%';
+      }
+
+      clone.querySelectorAll('img').forEach((image) => {
+        image.src = new URL(image.getAttribute('src'), window.location.href).href;
+      });
+
+      const sourceTables = Array.from(sheet.querySelectorAll('table'));
+      const clonedTables = Array.from(clone.querySelectorAll('table'));
+      sourceTables.forEach((table, index) => {
+        const clonedTable = clonedTables[index];
+        const sourceFirstRow = table.rows[0];
+        const clonedFirstRow = clonedTable?.rows[0];
+        const tableWidth = table.getBoundingClientRect().width;
+
+        if (!clonedTable) {
+          return;
+        }
+
+        clonedTable.style.width = '100%';
+        clonedTable.setAttribute('width', '100%');
+        clonedTable.style.maxWidth = '100%';
+        clonedTable.style.tableLayout = 'fixed';
+        clonedTable.style.borderCollapse = 'collapse';
+        clonedTable.style.wordWrap = 'break-word';
+
+        if (table.classList.contains('surat-tugas-personnel-table')) {
+          clonedTable.style.width = '85%';
+          clonedTable.setAttribute('width', '85%');
+          clonedTable.setAttribute('align', 'center');
+          clonedTable.style.marginLeft = 'auto';
+          clonedTable.style.marginRight = 'auto';
+        }
+
+        if (sourceFirstRow && clonedFirstRow && tableWidth > 0) {
+          const sourceCells = Array.from(sourceFirstRow.cells);
+          if (sourceCells.every((cell) => cell.colSpan === 1)) {
+            const columnWidths = sourceCells.map((cell) => {
+              const cellWidth = cell.getBoundingClientRect().width;
+              return cellWidth > 0 ? (cellWidth / tableWidth) * 100 : 0;
+            });
+
+            if (columnWidths.every((width) => width > 0)) {
+              const columnGroup = clonedTable.querySelector('colgroup') || document.createElement('colgroup');
+              columnGroup.replaceChildren(...columnWidths.map((width) => {
+                const column = document.createElement('col');
+                const percentage = `${width.toFixed(2)}%`;
+                column.setAttribute('width', percentage);
+                column.style.width = percentage;
+                return column;
+              }));
+              clonedTable.insertBefore(columnGroup, clonedTable.firstChild);
+            }
+          }
+        }
+      });
+
+      clone.querySelectorAll('.surat-tugas-word-indented').forEach((paragraph) => {
+        paragraph.style.marginLeft = '15mm';
+        paragraph.style.marginRight = '15mm';
+      });
+
+      return clone.outerHTML;
+    }).join('<br style="page-break-before: always; mso-break-type: page;" />');
+
+    const pageSize = isLandscapeDoc ? '11.69in 8.27in' : '8.27in 11.69in';
+    const wordHtml = `<!DOCTYPE html>
+      <html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:w="urn:schemas-microsoft-com:office:word" xmlns="http://www.w3.org/TR/REC-html40">
+        <head>
+          <meta charset="utf-8" />
+          <meta http-equiv="Content-Type" content="text/html; charset=utf-8" />
+          <style>
+            @page WordSection1 { size: ${pageSize}; margin: 0; mso-page-orientation: ${isLandscapeDoc ? 'landscape' : 'portrait'}; }
+            div.WordSection1 { page: WordSection1; }
+            body { margin: 0; padding: 0; font-family: Arial, sans-serif; color: #111827; }
+            table { border-collapse: collapse; }
+          </style>
+        </head>
+        <body><div class="WordSection1">${sheetsHtml}</div></body>
+      </html>`;
+    const file = new Blob(['\ufeff', wordHtml], { type: 'application/msword;charset=utf-8' });
+    const downloadUrl = URL.createObjectURL(file);
+    const downloadLink = document.createElement('a');
+    const safeNumber = String(nomorST || 'surat-tugas').replace(/[<>:"/\\|?*\u0000-\u001F]/g, '-');
+
+    downloadLink.href = downloadUrl;
+    downloadLink.download = `surat-tugas-${activeDocument}-${safeNumber}.doc`;
+    document.body.appendChild(downloadLink);
+    downloadLink.click();
+    downloadLink.remove();
+    window.setTimeout(() => URL.revokeObjectURL(downloadUrl), 1000);
+  };
 
   return (
     <div className="print-document-flow min-h-screen bg-slate-200 font-sans text-black">
@@ -260,6 +481,16 @@ export default function Print({ suratTugas, kapus = {}, ppk = {}, bendahara = {}
           </Link>
 
           <div className="flex items-center space-x-3">
+            <button
+              type="button"
+              onClick={exportWordDocument}
+              className="flex items-center space-x-2 rounded-xl bg-emerald-500 px-5 py-2 text-xs font-bold text-white shadow-lg transition hover:bg-emerald-400"
+              title="Unduh dokumen aktif sebagai file Word"
+              aria-label="Unduh dokumen aktif sebagai Word"
+            >
+              <FileText className="h-4 w-4" />
+              <span>Unduh Word</span>
+            </button>
             <button
               onClick={() => window.print()}
               className="bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-xs px-5 py-2 rounded-xl shadow-lg transition flex items-center space-x-2"

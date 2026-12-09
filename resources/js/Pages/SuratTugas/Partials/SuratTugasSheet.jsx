@@ -89,7 +89,7 @@ export default function SuratTugasSheet({
 
         {/* Isi Surat Tugas */}
         <div className="space-y-4 text-[13px] leading-relaxed">
-          <p className="text-justify">
+          <p className="surat-tugas-word-indented text-justify">
             Dalam rangka <strong>{suratTugas.perihal_nota || '-'}</strong>, sesuai{' '}
             {suratTugas.sumber_asal === 'INTERNAL' ? 'Nota Dinas' : 'Undangan'} dari{' '}
             <strong>{suratTugas.pengirim_nota || '-'}</strong> Nomor{' '}
@@ -97,7 +97,7 @@ export default function SuratTugasSheet({
             {formatDate(suratTugas.tanggal_nota)}, dengan ini kami menugaskan:
           </p>
 
-          <table className="w-full table-fixed border-collapse text-[12px]">
+          <table className="surat-tugas-personnel-table w-full table-fixed border-collapse text-[12px]">
             <colgroup>
               <col className="w-[8%]" />
               <col className="w-[36%]" />
@@ -145,7 +145,7 @@ export default function SuratTugasSheet({
             </tbody>
           </table>
 
-          <p className="text-justify">
+          <p className="surat-tugas-word-indented text-justify">
             untuk menghadiri <strong>{suratTugas.perihal_nota || '-'}</strong> pada tanggal{' '}
             <strong>
               {tanggalBerangkat}
@@ -153,22 +153,22 @@ export default function SuratTugasSheet({
             </strong>
             .
           </p>
-          <p className="text-justify">
+          <p className="surat-tugas-word-indented text-justify">
             Seluruh biaya yang berkaitan dengan pelaksanaan tugas ini dibebankan pada
             Daftar Isian Pelaksanaan Anggaran (DIPA) Pusat Pendidikan dan Pelatihan
             Tahun Anggaran {tahunAnggaran}.
           </p>
-          <p className="text-justify">
+          <p className="surat-tugas-word-indented text-justify">
             Surat tugas ini disusun untuk dilaksanakan dan setelah dilaksanakan pelaksana tugas
             segera menyampaikan laporan kepada Kepala Pusat Pendidikan dan Pelatihan.
           </p>
-          <p className="text-justify">
+          <p className="surat-tugas-word-indented text-justify">
             Demikian Surat Tugas ini dibuat untuk dilaksanakan dengan penuh tanggung jawab.
           </p>
         </div>
 
         {/* Tanda Tangan Kepala Pusat */}
-        <div className="pt-6 flex justify-end text-xs">
+        <div className="surat-tugas-signature pt-6 flex justify-end text-xs">
           <div className="text-left w-72 text-[13px]">
             <div className="leading-snug">
               <p>Dikeluarkan di Jakarta</p>
@@ -188,8 +188,8 @@ export default function SuratTugasSheet({
 
         {/* Tembusan */}
         <div className="pt-4 text-[12px]">
-          <p>Tembusan:</p>
-          <ol className="list-decimal pl-6">
+          <p className="surat-tugas-word-indented">Tembusan:</p>
+          <ol className="surat-tugas-word-indented list-decimal pl-6">
             <li>Administrator AMS/PMS</li>
             <li>Yang bersangkutan</li>
             <li>Arsip</li>
