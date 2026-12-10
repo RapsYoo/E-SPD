@@ -86,8 +86,9 @@ class SuratTugasPerihalBawahTest extends TestCase
 
         $draft->refresh();
         $this->assertSame('Rapat Persiapan Uji Kompetensi di Ruang Rapat Pusdatin', $draft->perihal_bawah);
+        $this->assertFalse($draft->tampilkan_pengikut_spd);
 
-        // 3. Submit dengan perihal_bawah kosong (opsi samakan aktif) menyimpan null
+        // 3. Submit dengan perihal_bawah kosong (opsi samakan aktif) dan tampilkan_pengikut_spd = true
         $this->actingAs($pemohon)
             ->post(route('surat-tugas.store'), [
                 'draft_step' => 2,
@@ -98,6 +99,7 @@ class SuratTugasPerihalBawahTest extends TestCase
                 'tanggal_nota' => '2026-04-02',
                 'perihal_nota' => 'Rapat Koordinasi Tahunan',
                 'perihal_bawah' => '',
+                'tampilkan_pengikut_spd' => true,
                 'ppk_id' => $ppk->id,
                 'tingkat_biaya_kode' => 'C',
                 'jenis_angkutan_nama' => 'Perjalanan Darat',
@@ -112,5 +114,6 @@ class SuratTugasPerihalBawahTest extends TestCase
 
         $sameSurat = SuratTugas::query()->where('nomor_nota', 'ND-202/2026')->firstOrFail();
         $this->assertNull($sameSurat->perihal_bawah);
+        $this->assertTrue($sameSurat->tampilkan_pengikut_spd);
     }
 }

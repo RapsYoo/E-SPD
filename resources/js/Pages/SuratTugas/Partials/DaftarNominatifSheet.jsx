@@ -1,4 +1,5 @@
 import React from 'react';
+import { formatPangkatGolongan } from './printHelpers';
 import { calcRpdItemTotal, formatRupiah } from '@/Utils/terbilang';
 import { buildNominatifContext, renderTemplateHtml } from '@/Utils/templateRenderer';
 
@@ -153,7 +154,7 @@ export default function DaftarNominatifSheet({
                       <p className="font-semibold">{peg.nama}</p>
                       <p>NIP. {peg.nip || '-'}</p>
                       <p>{peg.jabatan || '-'}</p>
-                      <p>{[peg.pangkat, peg.golongan].filter(Boolean).join('/ ') || '-'}</p>
+                      <p>{formatPangkatGolongan(peg.pangkat, peg.golongan)}</p>
                     </td>
                   </>
                 )}

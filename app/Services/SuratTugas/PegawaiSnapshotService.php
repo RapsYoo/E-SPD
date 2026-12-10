@@ -17,8 +17,9 @@ class PegawaiSnapshotService
      *
      * @param  array<int, int|string>  $pegawaiIds
      * @param  array<int|string, array<string, mixed>>  $rpdByPegawai
+     * @param  array<int|string, string|null>  $tingkatBiayaByPegawai
      */
-    public function sync(SuratTugas $suratTugas, array $pegawaiIds, array $rpdByPegawai = []): void
+    public function sync(SuratTugas $suratTugas, array $pegawaiIds, array $rpdByPegawai = [], array $tingkatBiayaByPegawai = []): void
     {
         $suratTugas->pegawaiList()->delete();
 
@@ -27,6 +28,9 @@ class PegawaiSnapshotService
             if (! $pegawai) {
                 continue;
             }
+
+            $tingkatBiayaRaw = $tingkatBiayaByPegawai[(string) $pegawai->id] ?? $tingkatBiayaByPegawai[(int) $pegawai->id] ?? null;
+            $tingkatBiayaPegawai = filled($tingkatBiayaRaw) ? trim((string) $tingkatBiayaRaw) : null;
 
             $rpdEntry = $rpdByPegawai[(string) $pegawai->id] ?? $rpdByPegawai[(int) $pegawai->id] ?? null;
             $normalizedItems = [];
@@ -89,6 +93,7 @@ class PegawaiSnapshotService
                 'golongan' => $pegawai->golongan ?? '',
                 'jabatan' => $pegawai->jabatan ?? '',
                 'unit_kerja' => $pegawai->unit_kerja ?: 'Pusdiklat Kemlu',
+                'tingkat_biaya_kode' => $tingkatBiayaPegawai,
                 'urutan' => $index + 1,
                 'biaya' => $rpdTotal > 0 ? $rpdTotal : null,
                 'rpd_items' => $normalizedItems ?: null,

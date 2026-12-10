@@ -144,7 +144,40 @@ function RpdSingleSheet({ suratTugas, peserta, bendahara, ppk, activeTemplate = 
                   <td className="border-x border-black px-2 py-1.5 text-center">{idx + 1}</td>
                   <td className="border-x border-black px-2 py-1.5">{item.uraian || item.jenis || '-'}</td>
                   <td className="border-x border-black px-2 py-1.5">
-                    {formatPerincian(item)}
+                    {(() => {
+                      const qty = Number(item.jumlah_satuan) || 0;
+                      const satuan = item.satuan || 'Hari';
+                      const pct = Number(item.persentase ?? 100);
+                      const besaran = Number(item.besaran) || 0;
+                      if (item.mata_uang === 'USD') {
+                        const kurs = Number(item.kurs) || 0;
+                        return (
+                          <div className="space-y-0.5 tabular-nums">
+                            <div className="grid grid-cols-[18px_42px_14px_36px_14px_18px_1fr] items-baseline gap-x-0.5">
+                              <span className="text-right">{qty}</span>
+                              <span>{satuan}</span>
+                              <span className="text-center">x</span>
+                              <span className="text-right">{pct}%</span>
+                              <span className="text-center">x</span>
+                              <span>$</span>
+                              <span className="text-right">{formatRupiah(besaran)}</span>
+                            </div>
+                            <div className="text-right text-[9pt] text-slate-700">x Kurs {formatRupiah(kurs)}</div>
+                          </div>
+                        );
+                      }
+                      return (
+                        <div className="grid grid-cols-[18px_42px_14px_36px_14px_18px_1fr] items-baseline gap-x-0.5 tabular-nums">
+                          <span className="text-right">{qty}</span>
+                          <span>{satuan}</span>
+                          <span className="text-center">x</span>
+                          <span className="text-right">{pct}%</span>
+                          <span className="text-center">x</span>
+                          <span>Rp</span>
+                          <span className="text-right">{formatRupiah(besaran)}</span>
+                        </div>
+                      );
+                    })()}
                   </td>
                   <td className="border-x border-black px-2 py-1.5">
                     <div className="grid grid-cols-[auto_1fr] gap-x-1">
@@ -177,7 +210,7 @@ function RpdSingleSheet({ suratTugas, peserta, bendahara, ppk, activeTemplate = 
           <tr>
             <td colSpan={4} className="border border-black px-2 py-1.5 text-center">
               <span className="font-semibold">Terbilang :</span>{' '}
-              <span className="italic font-semibold">{terbilangRupiah(total)}</span>
+              <span className="italic font-normal">{terbilangRupiah(total)}</span>
             </td>
           </tr>
         </tbody>
@@ -311,8 +344,8 @@ export default function CetakRpd({ suratTugas, selectedPesertaId, bendahara, ppk
                       setActiveId(p.id);
                     }}
                     className={`rounded-lg px-2.5 py-1 text-[11px] font-bold transition ${!printAll && Number(activeId) === Number(p.id)
-                        ? 'bg-amber-500 text-slate-950'
-                        : 'text-slate-200 hover:bg-white/10'
+                      ? 'bg-amber-500 text-slate-950'
+                      : 'text-slate-200 hover:bg-white/10'
                       }`}
                   >
                     {p.nama}

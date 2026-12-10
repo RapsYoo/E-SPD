@@ -124,6 +124,10 @@ class SubmissionService
 
         $rpdData = is_array($validated['rpd_data'] ?? null) ? $validated['rpd_data'] : [];
         $hasRpdData = collect($rpdData)->contains(fn ($entry) => is_array($entry) && ! empty($entry['items']));
+        $tingkatBiayaPerPegawai = is_array($validated['tingkat_biaya_per_pegawai'] ?? null) ? $validated['tingkat_biaya_per_pegawai'] : [];
+        $resolvedTingkatBiaya = filled($validated['tingkat_biaya_kode'] ?? null)
+            ? $validated['tingkat_biaya_kode']
+            : (collect($tingkatBiayaPerPegawai)->filter()->first() ?? 'C');
 
         $files = $this->attachments->store($undangan, $setneg, $draft);
 
@@ -155,11 +159,12 @@ class SubmissionService
             'bendahara_nip_snapshot' => $bendaharaNip,
             'kapus_nama_snapshot' => $draft?->kapus_nama_snapshot ?: $kapusSnapshot['nama'],
             'kapus_nip_snapshot' => $draft?->kapus_nip_snapshot ?: $kapusSnapshot['nip'],
-            'tingkat_biaya_kode' => $validated['tingkat_biaya_kode'],
+            'tingkat_biaya_kode' => $resolvedTingkatBiaya,
             'jenis_angkutan_nama' => $validated['jenis_angkutan_nama'],
             'tempat_berangkat' => $validated['tempat_berangkat'],
             'tempat_tujuan' => $validated['tempat_tujuan'],
             'is_multi_trip' => (bool) ($validated['is_multi_trip'] ?? false),
+            'tampilkan_pengikut_spd' => (bool) ($validated['tampilkan_pengikut_spd'] ?? false),
             'rute_perjalanan' => ! empty($validated['is_multi_trip']) ? ($validated['rute_perjalanan'] ?? []) : null,
             'negara_tujuan' => $validated['negara_tujuan'] ?? null,
             'no_setneg' => $validated['no_setneg'] ?? null,
@@ -176,7 +181,7 @@ class SubmissionService
         $suratTugas = null;
         $alreadyCreated = false;
         try {
-            DB::transaction(function () use ($draft, $values, $validated, $rpdData, &$suratTugas, &$alreadyCreated) {
+            DB::transaction(function () use ($draft, $values, $validated, $rpdData, $tingkatBiayaPerPegawai, &$suratTugas, &$alreadyCreated) {
                 if ($draft === null) {
                     $recentDuplicate = SuratTugas::where('user_id', $values['user_id'])
                         ->where('nomor_nota', $values['nomor_nota'])
@@ -199,7 +204,7 @@ class SubmissionService
                 $suratTugas->fill($values);
                 $suratTugas->save();
 
-                $this->snapshots->sync($suratTugas, $validated['pegawai_ids'], $rpdData);
+                $this->snapshots->sync($suratTugas, $validated['pegawai_ids'], $rpdData, $tingkatBiayaPerPegawai);
             });
         } catch (\Throwable $e) {
             $files->rollback();

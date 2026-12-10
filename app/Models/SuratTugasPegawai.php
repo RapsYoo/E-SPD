@@ -28,6 +28,7 @@ class SuratTugasPegawai extends Model
         'golongan',
         'jabatan',
         'unit_kerja',
+        'tingkat_biaya_kode',
         'urutan',
         'biaya',
         'rpd_items',

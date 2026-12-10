@@ -1,4 +1,4 @@
-import { formatDate, formatShortDate, spellNumber } from '@/Pages/SuratTugas/Partials/printHelpers';
+import { formatDate, formatKegiatanLampiran, formatPangkatGolongan, formatPangkatGolonganSpd, formatPerihalTujuan, formatShortDate, spellNumber } from '@/Pages/SuratTugas/Partials/printHelpers';
 import { calcRpdItemTotal, formatRupiah, terbilangRupiah } from '@/Utils/terbilang';
 import { buildZip } from '@/Utils/zipBuilder';
 
@@ -313,7 +313,7 @@ function buildSuratTugasDocx(props, logoAsset) {
       ? `${tanggalBerangkat} s.d. ${tanggalKembali}`
       : tanggalBerangkat;
   const perihalAtas = suratTugas.perihal_nota || '-';
-  const perihalBawah = suratTugas.perihal_bawah || suratTugas.perihal_nota || '-';
+  const perihalBawah = formatPerihalTujuan(suratTugas);
 
   // Printable width: 210 - 36 = 174mm = 9864 twips
   const cols = [790, 3550, 2762, 2762];
@@ -333,7 +333,7 @@ function buildSuratTugasDocx(props, logoAsset) {
           tr([
             tc(p(run(String(idx + 1), { sz: 18 }), { align: 'center' }), { w: cols[0] }),
             tc(p(run(`${peg.nama || '-'}\nNIP. ${peg.nip || '-'}`, { sz: 18 })), { w: cols[1] }),
-            tc(p(run(`${peg.pangkat || '-'} / ${peg.golongan || '-'}`, { sz: 18 })), { w: cols[2] }),
+            tc(p(run(formatPangkatGolongan(peg.pangkat, peg.golongan), { sz: 18 })), { w: cols[2] }),
             tc(p(run(peg.jabatan || '-', { sz: 18 })), { w: cols[3] }),
           ])
         )
@@ -369,12 +369,12 @@ function buildSuratTugasDocx(props, logoAsset) {
 
   const parts = [
     p([redMarkAnchorRun(), inlineLogoRun(logoAsset, 32)], { align: 'center', after: 100 }),
-    p(run('SURAT TUGAS', { b: true, u: true, sz: 24 }), { align: 'center', after: 30 }),
-    p(run(`Nomor: ${nomorST}`, { b: true, sz: 19 }), { align: 'center', after: 180 }),
+    p(run('SURAT TUGAS', { b: true, u: true, sz: 24 }), { align: 'center', after: 0, line: 240 }),
+    p(run(`Nomor: ${nomorST}`, { b: true, sz: 24 }), { align: 'center', before: 0, after: 180, line: 240 }),
     p(
       [
         run('Dalam rangka ', { sz: 19 }),
-        run(perihalAtas, { b: true, sz: 19 }),
+        run(perihalAtas, { sz: 19 }),
         run(`, sesuai ${jenisSumber} dari `, { sz: 19 }),
         run(suratTugas.pengirim_nota || '-', { b: true, sz: 19 }),
         run(' Nomor ', { sz: 19 }),
@@ -387,7 +387,7 @@ function buildSuratTugasDocx(props, logoAsset) {
     p(
       [
         run('untuk menghadiri ', { sz: 19 }),
-        run(perihalBawah, { b: true, sz: 19 }),
+        run(perihalBawah, { sz: 19 }),
         run(' pada tanggal ', { sz: 19 }),
         run(rentangTanggal, { b: true, sz: 19 }),
         run('.', { sz: 19 }),
@@ -443,7 +443,7 @@ function buildSpdDocx(props, logoAsset) {
 
   const pegawaiMain = pegawaiList[0] || { nama: '-', nip: '-', pangkat: '-', golongan: '-', jabatan: '-' };
   const multiPegawai = pegawaiList.length > 1;
-  const pengikutList = pegawaiList.slice(1);
+  const pengikutList = suratTugas.tampilkan_pengikut_spd ? pegawaiList.slice(1) : [];
   const pengikutText =
     pengikutList.length > 0 ? pengikutList.map((x, i) => `${i + 1}. ${x.nama}`).join('\n') : '1.\n2.\n3.\n4.\n5.';
   const tujuanLengkap = `${tujuanPerjalanan}${suratTugas.no_setneg ? ` (Izin Setneg No: ${suratTugas.no_setneg})` : ''}`;
@@ -497,10 +497,10 @@ function buildSpdDocx(props, logoAsset) {
     tr([spdCell('1', { w: cols[0], b: true, align: 'center' }), spdCell('Pejabat Pembuat Komitmen', { w: cols[1] }), spdCell(String(ppkNama).toUpperCase(), { w: span2, span: 2, b: true })]),
     tr([spdCell('2', { w: cols[0], b: true, align: 'center', vMerge: 'restart' }), spdCell('Nama/NIP Pegawai yang melaksanakan perjalanan dinas', { w: cols[1], vMerge: 'restart' }), spdCell(multiPegawai ? `${pegawaiMain.nama}, dkk` : pegawaiMain.nama, { w: span2, span: 2 })]),
     tr([spdCell('', { w: cols[0], vMerge: 'continue' }), spdCell('', { w: cols[1], vMerge: 'continue' }), spdCell(multiPegawai ? 'Terlampir' : `NIP. ${pegawaiMain.nip}`, { w: span2, span: 2 })]),
-    tr([spdCell('3', { w: cols[0], b: true, align: 'center', vMerge: 'restart' }), spdCell('a. Pangkat dan Golongan', { w: cols[1] }), spdCell(multiPegawai ? 'Terlampir' : `${pegawaiMain.pangkat} (Gol. ${pegawaiMain.golongan})`, { w: span2, span: 2 })]),
+    tr([spdCell('3', { w: cols[0], b: true, align: 'center', vMerge: 'restart' }), spdCell('a. Pangkat dan Golongan', { w: cols[1] }), spdCell(multiPegawai ? 'Terlampir' : formatPangkatGolonganSpd(pegawaiMain.pangkat, pegawaiMain.golongan), { w: span2, span: 2 })]),
     tr([spdCell('', { w: cols[0], vMerge: 'continue' }), spdCell('b. Jabatan/Instansi', { w: cols[1] }), spdCell(multiPegawai ? 'Terlampir' : `${pegawaiMain.jabatan} / Pusat Pendidikan dan Pelatihan`, { w: span2, span: 2 })]),
     tr([spdCell('', { w: cols[0], vMerge: 'continue' }), spdCell('c. Tingkat Biaya Perjalanan Dinas', { w: cols[1] }), spdCell(multiPegawai ? 'Terlampir' : `Tingkat ${suratTugas.tingkat_biaya_kode || '-'}`, { w: span2, span: 2 })]),
-    tr([spdCell('4', { w: cols[0], b: true, align: 'center' }), spdCell('Maksud Perjalanan Dinas', { w: cols[1] }), spdCell(suratTugas.perihal_nota || '-', { w: span2, span: 2 })]),
+    tr([spdCell('4', { w: cols[0], b: true, align: 'center' }), spdCell('Maksud Perjalanan Dinas', { w: cols[1] }), spdCell(formatPerihalTujuan(suratTugas), { w: span2, span: 2 })]),
     tr([spdCell('5', { w: cols[0], b: true, align: 'center' }), spdCell('Alat angkutan yang dipergunakan', { w: cols[1] }), spdCell(suratTugas.jenis_angkutan_nama || '-', { w: span2, span: 2 })]),
     tr([spdCell('6', { w: cols[0], b: true, align: 'center', vMerge: 'restart' }), spdCell('a. Tempat berangkat', { w: cols[1] }), spdCell(suratTugas.tempat_berangkat || '-', { w: span2, span: 2 })]),
     tr([spdCell('', { w: cols[0], vMerge: 'continue' }), spdCell('b. Tempat tujuan', { w: cols[1] }), spdCell(tujuanLengkap, { w: span2, span: 2 })]),
@@ -510,7 +510,7 @@ function buildSpdDocx(props, logoAsset) {
     tr([spdCell('8', { w: cols[0], b: true, align: 'center', vMerge: 'restart' }), spdCell('Pengikut: Nama', { w: cols[1] }), spdCell('Tanggal Lahir', { w: cols[2], align: 'center' }), spdCell('Keterangan', { w: cols[3], align: 'center' })]),
     tr([spdCell('', { w: cols[0], vMerge: 'continue' }), spdCell(pengikutText, { w: cols[1] }), spdCell('', { w: cols[2] }), spdCell('', { w: cols[3] })], { minHeight: 720 }),
     tr([spdCell('9', { w: cols[0], b: true, align: 'center', vMerge: 'restart' }), spdCell('Pembebanan Anggaran', { w: cols[1] }), spdCell('', { w: span2, span: 2 })]),
-    tr([spdCell('', { w: cols[0], vMerge: 'continue' }), spdCell('a. Instansi\nb. Akun', { w: cols[1] }), spdCell(`a. Pusat Pendidikan dan Pelatihan\nb. DIPA Pusdiklat Kemlu Tahun Anggaran ${tahunAnggaran}`, { w: span2, span: 2 })]),
+    tr([spdCell('', { w: cols[0], vMerge: 'continue' }), spdCell('a. Instansi\nb. Akun', { w: cols[1] }), spdCell('a. Pusat Pendidikan dan Pelatihan\nb.', { w: span2, span: 2 })]),
     tr([spdCell('10', { w: cols[0], b: true, align: 'center' }), spdCell('Keterangan lain-lain', { w: cols[1] }), spdCell(`Surat Tugas No. ${nomorST} tanggal ${tanggalSurat}`, { w: span2, span: 2 })]),
   ];
 
@@ -569,7 +569,7 @@ function buildLampiranSpdDocx(props) {
       : tanggalBerangkat;
 
   // Landscape printable width: 297 - 22 = 275mm = 15590 twips
-  const hdrCols = [10100, 5490];
+  const hdrCols = [9790, 5800];
   const hdrTable = tbl(
     hdrCols,
     [
@@ -578,7 +578,7 @@ function buildLampiranSpdDocx(props) {
         tc(
           p(
             run(
-              'LAMPIRAN IV\nPERATURAN DIRJEN PERBENDAHARAAN NOMOR PER-22/PB/2011 TENTANG KETENTUAN LEBIH LANJUT PELAKSANAAN PERJALANAN DINAS DALAM NEGERI BAGI PEJABAT NEGARA, PEGAWAI NEGERI DAN PEGAWAI TIDAK TETAP',
+              'LAMPIRAN IV\nPERATURAN DIRJEN PERBENDAHARAAN NOMOR PER-22/PB/2013 TENTANG KETENTUAN\nLEBIH LANJUT PELAKSANAAN PERJALANAN DINAS DALAM NEGERI BAGI PEJABAT NEGARA,\nPEGAWAI NEGERI DAN PEGAWAI TIDAK TETAP',
               { sz: 11 }
             ),
             { line: 210 }
@@ -594,7 +594,7 @@ function buildLampiranSpdDocx(props) {
   const metaPairs = [
     ['Nomor', nomorSPD],
     ['Tanggal', tanggalSurat],
-    ['DAFTAR PESERTA KEGIATAN', suratTugas.perihal_nota || '-'],
+    ['DAFTAR PESERTA KEGIATAN', formatKegiatanLampiran(suratTugas, tujuanPerjalanan, tanggalBerangkat, tanggalKembali)],
     ['TANGGAL PENYELENGGARAAN', rentangTanggal],
     ['KOTA TEMPAT PENYELENGGARAAN', tujuanPerjalanan],
     ['SATUAN KERJA', 'Pusat Pendidikan dan Pelatihan'],
@@ -647,20 +647,22 @@ function buildLampiranSpdDocx(props) {
     { tblHeader: true }
   );
 
+  const hasPerPegawaiTingkatBiaya = pegawaiList.some((p) => Boolean(p.tingkat_biaya_kode));
   const dataRows = pegawaiList.map((pegawai, index) => {
     const isFirst = index === 0;
     const formattedSt = nomorST.toLowerCase().startsWith('surat tugas')
       ? `${nomorST} tanggal ${tanggalSurat}`
       : `Surat Tugas No. ${nomorST} tanggal ${tanggalSurat}`;
     const pangkatGol =
-      pegawai.pangkat && pegawai.golongan
-        ? `${pegawai.pangkat} / ${pegawai.golongan}`
-        : pegawai.pangkat || pegawai.golongan || '-';
+      formatPangkatGolongan(pegawai.pangkat, pegawai.golongan);
+    const tingkatBiayaDisplay = hasPerPegawaiTingkatBiaya
+      ? (pegawai.tingkat_biaya_kode || suratTugas.tingkat_biaya_kode || '-')
+      : (isFirst ? suratTugas.tingkat_biaya_kode || '-' : 'idem');
     return tr([
       tdCell(String(index + 1), { w: cols[0] }),
       tdCell(`${pegawai.nama || '-'}\nNIP. ${pegawai.nip || '-'}\n${pegawai.jabatan || '-'}\n${pangkatGol}`, { w: cols[1], align: 'left' }),
       tdCell(isFirst ? suratTugas.tempat_berangkat || '-' : 'idem', { w: cols[2] }),
-      tdCell(isFirst ? suratTugas.tingkat_biaya_kode || '-' : 'idem', { w: cols[3] }),
+      tdCell(tingkatBiayaDisplay, { w: cols[3] }),
       tdCell(isFirst ? suratTugas.jenis_angkutan_nama || '-' : 'idem', { w: cols[4] }),
       tdCell(isFirst ? formattedSt : 'idem', { w: cols[5] }),
       tdCell(isFirst ? formatShortDate(tanggalSuratRaw) : 'idem', { w: cols[6] }),
@@ -999,7 +1001,7 @@ function buildRpdDocx(props, logoAsset, visiblePegawaiIds = null) {
 
     const terbilangRow = tr([
       tc(
-        p([run('Terbilang : ', { b: true, sz: 16 }), run(terbilangRupiah(total), { b: true, i: true, sz: 16 })], { align: 'center' }),
+        p([run('Terbilang : ', { b: true, sz: 16 }), run(terbilangRupiah(total), { i: true, sz: 16 })], { align: 'center' }),
         { w: cols.reduce((a, b) => a + b, 0), span: 5 }
       ),
     ]);
@@ -1211,7 +1213,7 @@ function buildNominatifDocx(props) {
               ? p(
                   [
                     run(`${peg.nama}\n`, { b: true, sz: 15 }),
-                    run(`NIP. ${peg.nip || '-'}\n${peg.jabatan || '-'}\n${[peg.pangkat, peg.golongan].filter(Boolean).join('/ ') || '-'}`, { sz: 15 }),
+                    run(`NIP. ${peg.nip || '-'}\n${peg.jabatan || '-'}\n${formatPangkatGolongan(peg.pangkat, peg.golongan)}`, { sz: 15 }),
                   ],
                   { line: 215 }
                 )

@@ -1,4 +1,4 @@
-import { formatDate, formatShortDate, spellNumber } from '@/Pages/SuratTugas/Partials/printHelpers';
+import { formatDate, formatKegiatanLampiran, formatPangkatGolongan, formatPangkatGolonganSpd, formatPerihalTujuan, formatShortDate, spellNumber } from '@/Pages/SuratTugas/Partials/printHelpers';
 import { calcRpdItemTotal, formatRupiah, terbilangRupiah } from '@/Utils/terbilang';
 import { buildZip } from '@/Utils/zipBuilder';
 
@@ -468,14 +468,14 @@ function buildSuratTugasSheet(props) {
       ? `${tanggalBerangkat} s.d. ${tanggalKembali}`
       : tanggalBerangkat;
   const perihalAtas = suratTugas.perihal_nota || '-';
-  const perihalBawah = suratTugas.perihal_bawah || suratTugas.perihal_nota || '-';
+  const perihalBawah = formatPerihalTujuan(suratTugas);
 
   const s = createSheetBuilder('1. Surat Tugas', [7, 33, 25, 26, 2.2], { landscape: false });
   s.addLogo({ col: 1, colOffPx: 195, row: 0, rowOffPx: 6, heightPx: 108 });
 
   s.addRow(92, [{ c: 1, c2: 4, v: '', s: ST.CENTER }, { c: 5, r2: 2, v: '', s: ST.RED_MARK }]);
-  s.addRow(20, [{ c: 1, c2: 4, v: 'SURAT TUGAS', s: ST.TITLE_UNDERLINE }]);
-  s.addRow(18, [{ c: 1, c2: 4, v: `Nomor: ${nomorST}`, s: ST.SUBTITLE }]);
+  s.addRow(17, [{ c: 1, c2: 4, v: 'SURAT TUGAS', s: ST.TITLE_UNDERLINE }]);
+  s.addRow(17, [{ c: 1, c2: 4, v: `Nomor: ${nomorST}`, s: ST.TITLE }]);
   s.addRow(10, []);
 
   s.addRow(48, [
@@ -485,7 +485,7 @@ function buildSuratTugasSheet(props) {
       s: ST.PARA_JUSTIFY,
       rich: [
         { t: 'Dalam rangka ' },
-        { t: perihalAtas, b: true },
+        { t: perihalAtas },
         { t: `, sesuai ${jenisSumber} dari ` },
         { t: suratTugas.pengirim_nota || '-', b: true },
         { t: ' Nomor ' },
@@ -508,7 +508,7 @@ function buildSuratTugasSheet(props) {
       s.addRow(32, [
         { c: 1, v: idx + 1, num: true, s: ST.TD_CENTER },
         { c: 2, v: `${peg.nama || '-'}\nNIP. ${peg.nip || '-'}`, s: ST.TD },
-        { c: 3, v: `${peg.pangkat || '-'} / ${peg.golongan || '-'}`, s: ST.TD },
+        { c: 3, v: formatPangkatGolongan(peg.pangkat, peg.golongan), s: ST.TD },
         { c: 4, v: peg.jabatan || '-', s: ST.TD },
       ]);
     });
@@ -524,7 +524,7 @@ function buildSuratTugasSheet(props) {
       s: ST.PARA_JUSTIFY,
       rich: [
         { t: 'untuk menghadiri ' },
-        { t: perihalBawah, b: true },
+        { t: perihalBawah },
         { t: ' pada tanggal ' },
         { t: rentangTanggal, b: true },
         { t: '.' },
@@ -584,7 +584,7 @@ function buildSpdSheet(props) {
 
   const pegawaiMain = pegawaiList[0] || { nama: '-', nip: '-', pangkat: '-', golongan: '-', jabatan: '-' };
   const multiPegawai = pegawaiList.length > 1;
-  const pengikutList = pegawaiList.slice(1);
+  const pengikutList = suratTugas.tampilkan_pengikut_spd ? pegawaiList.slice(1) : [];
   const pengikutText =
     pengikutList.length > 0 ? pengikutList.map((p, i) => `${i + 1}. ${p.nama}`).join('\n') : '1.\n2.\n3.\n4.\n5.';
   const tujuanLengkap = `${tujuanPerjalanan}${suratTugas.no_setneg ? ` (Izin Setneg No: ${suratTugas.no_setneg})` : ''}`;
@@ -609,10 +609,10 @@ function buildSpdSheet(props) {
   s.addRow(20, [{ c: 1, v: 1, num: true, s: ST.TD_CENTER_BOLD }, { c: 2, v: 'Pejabat Pembuat Komitmen', s: ST.TD }, { c: 3, c2: 4, v: String(ppkNama).toUpperCase(), s: ST.TD_BOLD }]);
   s.addRow(20, [{ c: 1, r2: 1, v: 2, num: true, s: ST.TD_CENTER_BOLD }, { c: 2, r2: 1, v: 'Nama/NIP Pegawai yang melaksanakan perjalanan dinas', s: ST.TD }, { c: 3, c2: 4, v: multiPegawai ? `${pegawaiMain.nama}, dkk` : pegawaiMain.nama, s: ST.TD }]);
   s.addRow(20, [{ c: 3, c2: 4, v: multiPegawai ? 'Terlampir' : `NIP. ${pegawaiMain.nip}`, s: ST.TD }]);
-  s.addRow(20, [{ c: 1, r2: 2, v: 3, num: true, s: ST.TD_CENTER_BOLD }, { c: 2, v: 'a. Pangkat dan Golongan', s: ST.TD }, { c: 3, c2: 4, v: multiPegawai ? 'Terlampir' : `${pegawaiMain.pangkat} (Gol. ${pegawaiMain.golongan})`, s: ST.TD }]);
+  s.addRow(20, [{ c: 1, r2: 2, v: 3, num: true, s: ST.TD_CENTER_BOLD }, { c: 2, v: 'a. Pangkat dan Golongan', s: ST.TD }, { c: 3, c2: 4, v: multiPegawai ? 'Terlampir' : formatPangkatGolonganSpd(pegawaiMain.pangkat, pegawaiMain.golongan), s: ST.TD }]);
   s.addRow(20, [{ c: 2, v: 'b. Jabatan/Instansi', s: ST.TD }, { c: 3, c2: 4, v: multiPegawai ? 'Terlampir' : `${pegawaiMain.jabatan} / Pusat Pendidikan dan Pelatihan`, s: ST.TD }]);
   s.addRow(20, [{ c: 2, v: 'c. Tingkat Biaya Perjalanan Dinas', s: ST.TD }, { c: 3, c2: 4, v: multiPegawai ? 'Terlampir' : `Tingkat ${suratTugas.tingkat_biaya_kode || '-'}`, s: ST.TD }]);
-  s.addRow(34, [{ c: 1, v: 4, num: true, s: ST.TD_CENTER_BOLD }, { c: 2, v: 'Maksud Perjalanan Dinas', s: ST.TD }, { c: 3, c2: 4, v: suratTugas.perihal_nota || '-', s: ST.TD }]);
+  s.addRow(34, [{ c: 1, v: 4, num: true, s: ST.TD_CENTER_BOLD }, { c: 2, v: 'Maksud Perjalanan Dinas', s: ST.TD }, { c: 3, c2: 4, v: formatPerihalTujuan(suratTugas), s: ST.TD }]);
   s.addRow(20, [{ c: 1, v: 5, num: true, s: ST.TD_CENTER_BOLD }, { c: 2, v: 'Alat angkutan yang dipergunakan', s: ST.TD }, { c: 3, c2: 4, v: suratTugas.jenis_angkutan_nama || '-', s: ST.TD }]);
   s.addRow(20, [{ c: 1, r2: 1, v: 6, num: true, s: ST.TD_CENTER_BOLD }, { c: 2, v: 'a. Tempat berangkat', s: ST.TD }, { c: 3, c2: 4, v: suratTugas.tempat_berangkat || '-', s: ST.TD }]);
   s.addRow(20, [{ c: 2, v: 'b. Tempat tujuan', s: ST.TD }, { c: 3, c2: 4, v: tujuanLengkap, s: ST.TD }]);
@@ -622,7 +622,7 @@ function buildSpdSheet(props) {
   s.addRow(20, [{ c: 1, r2: 1, v: 8, num: true, s: ST.TD_CENTER_BOLD }, { c: 2, v: 'Pengikut: Nama', s: ST.TD }, { c: 3, v: 'Tanggal Lahir', s: ST.TD_CENTER }, { c: 4, v: 'Keterangan', s: ST.TD_CENTER }]);
   s.addRow(54, [{ c: 2, v: pengikutText, s: ST.TD }, { c: 3, v: '', s: ST.TD }, { c: 4, v: '', s: ST.TD }]);
   s.addRow(20, [{ c: 1, r2: 1, v: 9, num: true, s: ST.TD_CENTER_BOLD }, { c: 2, v: 'Pembebanan Anggaran', s: ST.TD }, { c: 3, c2: 4, v: '', s: ST.TD }]);
-  s.addRow(28, [{ c: 2, v: 'a. Instansi\nb. Akun', s: ST.TD }, { c: 3, c2: 4, v: `a. Pusat Pendidikan dan Pelatihan\nb. DIPA Pusdiklat Kemlu Tahun Anggaran ${tahunAnggaran}`, s: ST.TD }]);
+  s.addRow(28, [{ c: 2, v: 'a. Instansi\nb. Akun', s: ST.TD }, { c: 3, c2: 4, v: 'a. Pusat Pendidikan dan Pelatihan\nb.', s: ST.TD }]);
   s.addRow(22, [{ c: 1, v: 10, num: true, s: ST.TD_CENTER_BOLD }, { c: 2, v: 'Keterangan lain-lain', s: ST.TD }, { c: 3, c2: 4, v: `Surat Tugas No. ${nomorST} tanggal ${tanggalSurat}`, s: ST.TD }]);
   s.addRow(16, [{ c: 1, c2: 4, v: '*)coret yang tidak perlu', s: ST.BODY_ITALIC_SM }]);
   s.addRow(10, []);
@@ -658,18 +658,18 @@ function buildLampiranSpdSheet(props) {
 
   const s = createSheetBuilder('3. Lampiran SPD', [5, 28, 12, 9, 11, 20, 10, 11, 11, 9, 7], { landscape: true });
 
-  s.addRow(40, [
-    { c: 1, c2: 7, v: 'Lampiran SPD', s: ST.BODY_BOLD },
+  s.addRow(44, [
+    { c: 1, c2: 6, v: 'Lampiran SPD', s: ST.BODY_BOLD },
     {
-      c: 8,
+      c: 7,
       c2: 11,
-      v: 'LAMPIRAN IV\nPERATURAN DIRJEN PERBENDAHARAAN NOMOR PER-22/PB/2011 TENTANG KETENTUAN LEBIH LANJUT PELAKSANAAN PERJALANAN DINAS DALAM NEGERI BAGI PEJABAT NEGARA, PEGAWAI NEGERI DAN PEGAWAI TIDAK TETAP',
+      v: 'LAMPIRAN IV\nPERATURAN DIRJEN PERBENDAHARAAN NOMOR PER-22/PB/2013 TENTANG KETENTUAN\nLEBIH LANJUT PELAKSANAAN PERJALANAN DINAS DALAM NEGERI BAGI PEJABAT NEGARA,\nPEGAWAI NEGERI DAN PEGAWAI TIDAK TETAP',
       s: ST.BODY_TINY,
     },
   ]);
   s.addRow(15, [{ c: 1, c2: 2, v: 'Nomor', s: ST.BODY_SM }, { c: 3, c2: 11, v: `: ${nomorSPD}`, s: ST.BODY_SM }]);
   s.addRow(18, [{ c: 1, c2: 2, v: 'Tanggal', s: ST.BODY_SM }, { c: 3, c2: 11, v: `: ${tanggalSurat}`, s: ST.BODY_SM }]);
-  s.addRow(16, [{ c: 1, c2: 2, v: 'DAFTAR PESERTA KEGIATAN', s: ST.BODY_SM }, { c: 3, c2: 11, v: `: ${suratTugas.perihal_nota || '-'}`, s: ST.BODY_SM }]);
+  s.addRow(18, [{ c: 1, c2: 2, v: 'DAFTAR PESERTA KEGIATAN', s: ST.BODY_SM }, { c: 3, c2: 11, v: `: ${formatKegiatanLampiran(suratTugas, tujuanPerjalanan, tanggalBerangkat, tanggalKembali)}`, s: ST.BODY_SM }]);
   s.addRow(16, [{ c: 1, c2: 2, v: 'TANGGAL PENYELENGGARAAN', s: ST.BODY_SM }, { c: 3, c2: 11, v: `: ${rentangTanggal}`, s: ST.BODY_SM }]);
   s.addRow(16, [{ c: 1, c2: 2, v: 'KOTA TEMPAT PENYELENGGARAAN', s: ST.BODY_SM }, { c: 3, c2: 11, v: `: ${tujuanPerjalanan}`, s: ST.BODY_SM }]);
   s.addRow(16, [{ c: 1, c2: 2, v: 'SATUAN KERJA', s: ST.BODY_SM }, { c: 3, c2: 11, v: ': Pusat Pendidikan dan Pelatihan', s: ST.BODY_SM }]);
@@ -694,21 +694,23 @@ function buildLampiranSpdSheet(props) {
     { c: 9, v: 'Kembali', s: ST.TH_WHITE },
   ]);
 
+  const hasPerPegawaiTingkatBiaya = pegawaiList.some((p) => Boolean(p.tingkat_biaya_kode));
   pegawaiList.forEach((pegawai, index) => {
     const isFirst = index === 0;
     const formattedSt = nomorST.toLowerCase().startsWith('surat tugas')
       ? `${nomorST} tanggal ${tanggalSurat}`
       : `Surat Tugas No. ${nomorST} tanggal ${tanggalSurat}`;
     const pangkatGol =
-      pegawai.pangkat && pegawai.golongan
-        ? `${pegawai.pangkat} / ${pegawai.golongan}`
-        : pegawai.pangkat || pegawai.golongan || '-';
+      formatPangkatGolongan(pegawai.pangkat, pegawai.golongan);
+    const tingkatBiayaDisplay = hasPerPegawaiTingkatBiaya
+      ? (pegawai.tingkat_biaya_kode || suratTugas.tingkat_biaya_kode || '-')
+      : (isFirst ? suratTugas.tingkat_biaya_kode || '-' : 'idem');
 
     s.addRow(48, [
       { c: 1, v: index + 1, num: true, s: ST.TD_CENTER },
       { c: 2, v: `${pegawai.nama || '-'}\nNIP. ${pegawai.nip || '-'}\n${pegawai.jabatan || '-'}\n${pangkatGol}`, s: ST.TD },
       { c: 3, v: isFirst ? suratTugas.tempat_berangkat || '-' : 'idem', s: ST.TD_CENTER },
-      { c: 4, v: isFirst ? suratTugas.tingkat_biaya_kode || '-' : 'idem', s: ST.TD_CENTER },
+      { c: 4, v: tingkatBiayaDisplay, s: ST.TD_CENTER },
       { c: 5, v: isFirst ? suratTugas.jenis_angkutan_nama || '-' : 'idem', s: ST.TD_CENTER },
       { c: 6, v: isFirst ? formattedSt : 'idem', s: ST.TD_CENTER },
       { c: 7, v: isFirst ? formatShortDate(tanggalSuratRaw) : 'idem', s: ST.TD_CENTER },
@@ -921,7 +923,7 @@ function buildRpdSheet(props, visiblePegawaiIds = null) {
       { c: 4, v: 'Rp', s: ST.TD_SUM_RP },
       { c: 5, v: total, num: true, s: ST.TD_SUM_NUM },
     ]);
-    s.addRow(22, [{ c: 1, c2: 5, v: `Terbilang : ${terbilangRupiah(total)}`, s: ST.TD_TERBILANG }]);
+    s.addRow(22, [{ c: 1, c2: 5, rich: [{ t: 'Terbilang : ', b: true }, { t: terbilangRupiah(total), i: true }], s: ST.TD_CENTER }]);
     s.addRow(12, []);
 
     s.addRow(15, [{ c: 3, c2: 5, v: `Jakarta,                     ${formatMonthYear(tanggalDoc)}`, s: ST.BODY_SM }]);
@@ -1063,7 +1065,7 @@ function buildNominatifSheet(props) {
           {
             c: 2,
             r2: items.length - 1,
-            v: `${peg.nama}\nNIP. ${peg.nip || '-'}\n${peg.jabatan || '-'}\n${[peg.pangkat, peg.golongan].filter(Boolean).join('/ ') || '-'}`,
+            v: `${peg.nama}\nNIP. ${peg.nip || '-'}\n${peg.jabatan || '-'}\n${formatPangkatGolongan(peg.pangkat, peg.golongan)}`,
             s: ST.TD,
           }
         );

@@ -1,5 +1,5 @@
 import DOMPurify from 'dompurify';
-import { formatDate, formatShortDate, spellNumber } from '@/Pages/SuratTugas/Partials/printHelpers';
+import { formatDate, formatKegiatanLampiran, formatPangkatGolongan, formatPangkatGolonganSpd, formatPerihalTujuan, formatShortDate, spellNumber } from '@/Pages/SuratTugas/Partials/printHelpers';
 import { calcRpdItemTotal, formatRupiah, terbilangRupiah } from '@/Utils/terbilang';
 
 export function escapeHtml(value) {
@@ -132,7 +132,7 @@ export function buildSuratTugasContext({
       <tr>
         <td style="border:1px solid #0f172a;padding:6px;text-align:center;">${index + 1}</td>
         <td style="border:1px solid #0f172a;padding:6px;">${escapeHtml(pegawai.nama || '-')}<br/>NIP. ${escapeHtml(pegawai.nip || '-')}</td>
-        <td style="border:1px solid #0f172a;padding:6px;">${escapeHtml(pegawai.pangkat || '-')} / ${escapeHtml(pegawai.golongan || '-')}</td>
+        <td style="border:1px solid #0f172a;padding:6px;">${escapeHtml(formatPangkatGolongan(pegawai.pangkat, pegawai.golongan))}</td>
         <td style="border:1px solid #0f172a;padding:6px;">${escapeHtml(pegawai.jabatan || '-')}</td>
       </tr>
     `).join('')
@@ -164,7 +164,7 @@ export function buildSuratTugasContext({
       tanggal_surat: tanggalSurat || '-',
       tahun_anggaran: tahunAnggaran || '-',
       perihal: suratTugas.perihal_nota || '-',
-      perihal_bawah: suratTugas.perihal_bawah || suratTugas.perihal_nota || '-',
+      perihal_bawah: formatPerihalTujuan(suratTugas),
       jenis_sumber: suratTugas.sumber_asal === 'INTERNAL' ? 'Nota Dinas' : 'Undangan',
       pengirim_nota: suratTugas.pengirim_nota || '-',
       nomor_nota: suratTugas.nomor_nota || '-',
@@ -198,11 +198,11 @@ export function buildSpdContext({
 }) {
   const pegawaiMain = pegawaiList[0] || { nama: '-', nip: '-', pangkat: '-', golongan: '-', jabatan: '-' };
   const multiPegawai = pegawaiList.length > 1;
-  const pengikutList = pegawaiList.slice(1);
+  const pengikutList = suratTugas.tampilkan_pengikut_spd ? pegawaiList.slice(1) : [];
 
   const pegawaiNama = multiPegawai ? `${pegawaiMain.nama}, dkk` : (pegawaiMain.nama || '-');
   const pegawaiNip = multiPegawai ? 'Terlampir' : `NIP. ${pegawaiMain.nip || '-'}`;
-  const pegawaiPangkat = multiPegawai ? 'Terlampir' : `${pegawaiMain.pangkat || '-'} (Gol. ${pegawaiMain.golongan || '-'})`;
+  const pegawaiPangkat = multiPegawai ? 'Terlampir' : formatPangkatGolonganSpd(pegawaiMain.pangkat, pegawaiMain.golongan);
   const pegawaiJabatan = multiPegawai ? 'Terlampir' : `${pegawaiMain.jabatan || '-'} / Pusat Pendidikan dan Pelatihan`;
   const tingkatBiaya = multiPegawai ? 'Terlampir' : `Tingkat ${suratTugas.tingkat_biaya_kode || '-'}`;
   const tujuanLengkap = `${tujuanPerjalanan || '-'}${suratTugas.no_setneg ? ` (Izin Setneg No: ${suratTugas.no_setneg})` : ''}`;
@@ -250,7 +250,7 @@ export function buildSpdContext({
         <tr>
           <td style="border:1px solid #0f172a;padding:6px;text-align:center;font-weight:bold;">4</td>
           <td style="border:1px solid #0f172a;padding:6px;">Maksud Perjalanan Dinas</td>
-          <td colspan="2" style="border:1px solid #0f172a;padding:6px;">${escapeHtml(suratTugas.perihal_nota || '-')}</td>
+          <td colspan="2" style="border:1px solid #0f172a;padding:6px;">${escapeHtml(formatPerihalTujuan(suratTugas))}</td>
         </tr>
         <tr>
           <td style="border:1px solid #0f172a;padding:6px;text-align:center;font-weight:bold;">5</td>
@@ -297,7 +297,7 @@ export function buildSpdContext({
         </tr>
         <tr>
           <td style="border:1px solid #0f172a;padding:6px;">a. Instansi<br/>b. Akun</td>
-          <td colspan="2" style="border:1px solid #0f172a;padding:6px;">a. Pusat Pendidikan dan Pelatihan<br/>b. DIPA Pusdiklat Kemlu Tahun Anggaran ${escapeHtml(tahunAnggaran)}</td>
+          <td colspan="2" style="border:1px solid #0f172a;padding:6px;">a. Pusat Pendidikan dan Pelatihan<br/>b.</td>
         </tr>
         <tr>
           <td style="border:1px solid #0f172a;padding:6px;text-align:center;font-weight:bold;">10</td>
@@ -321,8 +321,8 @@ export function buildSpdContext({
       pegawai_utama_pangkat_golongan: pegawaiPangkat,
       pegawai_utama_jabatan: pegawaiJabatan,
       tingkat_biaya: tingkatBiaya,
-      perihal: suratTugas.perihal_nota || '-',
-      perihal_bawah: suratTugas.perihal_bawah || suratTugas.perihal_nota || '-',
+      perihal: formatPerihalTujuan(suratTugas),
+      perihal_bawah: formatPerihalTujuan(suratTugas),
       jenis_angkutan: suratTugas.jenis_angkutan_nama || '-',
       tempat_berangkat: suratTugas.tempat_berangkat || '-',
       tujuan_lengkap: tujuanLengkap,
@@ -358,12 +358,14 @@ export function buildLampiranSpdContext({
     ? `${nomorST} tanggal ${tanggalSurat}`
     : `Surat Tugas No. ${nomorST} tanggal ${tanggalSurat}`;
 
+  const hasPerPegawaiTingkatBiaya = pegawaiList.some((p) => Boolean(p.tingkat_biaya_kode));
   const bodyRows = pegawaiList.length > 0
     ? pegawaiList.map((pegawai, index) => {
       const isFirst = index === 0;
-      const pangkatGol = pegawai.pangkat && pegawai.golongan
-        ? `${pegawai.pangkat} / ${pegawai.golongan}`
-        : (pegawai.pangkat || pegawai.golongan || '-');
+      const pangkatGol = formatPangkatGolongan(pegawai.pangkat, pegawai.golongan);
+      const tingkatBiayaDisplay = hasPerPegawaiTingkatBiaya
+        ? (pegawai.tingkat_biaya_kode || suratTugas.tingkat_biaya_kode || '-')
+        : (isFirst ? (suratTugas.tingkat_biaya_kode || '-') : 'idem');
 
       return `
         <tr>
@@ -375,7 +377,7 @@ export function buildLampiranSpdContext({
             <div>${escapeHtml(pangkatGol)}</div>
           </td>
           <td style="border:1px solid #000;padding:4px;text-align:center;">${escapeHtml(isFirst ? (suratTugas.tempat_berangkat || '-') : 'idem')}</td>
-          <td style="border:1px solid #000;padding:4px;text-align:center;">${escapeHtml(isFirst ? (suratTugas.tingkat_biaya_kode || '-') : 'idem')}</td>
+          <td style="border:1px solid #000;padding:4px;text-align:center;">${escapeHtml(tingkatBiayaDisplay)}</td>
           <td style="border:1px solid #000;padding:4px;text-align:center;">${escapeHtml(isFirst ? (suratTugas.jenis_angkutan_nama || '-') : 'idem')}</td>
           <td style="border:1px solid #000;padding:4px;text-align:center;">${escapeHtml(isFirst ? formattedSuratTugasNo : 'idem')}</td>
           <td style="border:1px solid #000;padding:4px;text-align:center;white-space:nowrap;">${escapeHtml(isFirst ? formatShortDate(tanggalSuratRaw) : 'idem')}</td>
@@ -423,8 +425,8 @@ export function buildLampiranSpdContext({
       nomor_spd: nomorSPD || '-',
       nomor_st: nomorST || '-',
       tanggal_surat: tanggalSurat || '-',
-      perihal: suratTugas.perihal_nota || '-',
-      perihal_bawah: suratTugas.perihal_bawah || suratTugas.perihal_nota || '-',
+      perihal: formatKegiatanLampiran(suratTugas, tujuanPerjalanan, tanggalBerangkat, tanggalKembali),
+      perihal_bawah: formatPerihalTujuan(suratTugas),
       rentang_tanggal: rentangTanggal || '-',
       tujuan: tujuanPerjalanan || '-',
       ppk_nama: ppkNama || '-',
@@ -623,8 +625,8 @@ export function buildRpdContext({
           </td>
         </tr>
         <tr>
-          <td colspan="4" style="border:1px solid #000;padding:6px;">
-            <strong>Terbilang :</strong> <em><strong>${escapeHtml(terbilangRupiah(total))}</strong></em>
+          <td colspan="4" style="border:1px solid #000;padding:6px;text-align:center;">
+            <strong>Terbilang :</strong> <em>${escapeHtml(terbilangRupiah(total))}</em>
           </td>
         </tr>
       </tbody>
@@ -694,7 +696,7 @@ export function buildNominatifContext({
             <div style="font-weight:600;">${escapeHtml(peg.nama || '-')}</div>
             <div>NIP. ${escapeHtml(peg.nip || '-')}</div>
             <div>${escapeHtml(peg.jabatan || '-')}</div>
-            <div>${escapeHtml([peg.pangkat, peg.golongan].filter(Boolean).join('/ ') || '-')}</div>
+            <div>${escapeHtml(formatPangkatGolongan(peg.pangkat, peg.golongan))}</div>
           </td>
         ` : ''}
         <td style="${midBorder}padding:4px;">${escapeHtml(item.jenis || item.uraian || '-')}</td>
@@ -755,7 +757,7 @@ export function buildNominatifContext({
   return {
     scalars: {
       perihal: suratTugas.perihal_nota || '-',
-      perihal_bawah: suratTugas.perihal_bawah || suratTugas.perihal_nota || '-',
+      perihal_bawah: formatPerihalTujuan(suratTugas),
       tujuan: tujuanPerjalanan || '-',
       rentang_tanggal_ringkas: formatRangeTanggal(suratTugas.tanggal_berangkat, suratTugas.tanggal_kembali),
       bulan_tahun_dokumen: formatMonthYear(tanggalDoc),
@@ -825,7 +827,7 @@ export function buildPengeluaranRiilContext({ suratTugas = {}, pegawai = {} }) {
       nomor_st: suratTugas.nomor_st || '-',
       nomor_spd: suratTugas.nomor_spd || '-',
       perihal: suratTugas.perihal_nota || '-',
-      perihal_bawah: suratTugas.perihal_bawah || suratTugas.perihal_nota || '-',
+      perihal_bawah: formatPerihalTujuan(suratTugas),
       tujuan,
       tanggal_berangkat: formatLongDate(suratTugas.tanggal_berangkat),
       tanggal_kembali: formatLongDate(suratTugas.tanggal_kembali),

@@ -323,7 +323,7 @@ export default function Print({ suratTugas, kapus = {}, ppk = {}, bendahara = {}
             margin: 0 !important;
             height: 262mm;
             max-height: 262mm;
-            overflow: hidden;
+            overflow: visible;
             font-size: 7.8pt;
             line-height: 1.05;
           }
@@ -336,7 +336,7 @@ export default function Print({ suratTugas, kapus = {}, ppk = {}, bendahara = {}
           .spd-table { width: 100%; min-height: 0; flex: 1 1 0; table-layout: fixed; font-size: 7pt; line-height: 1.05; }
           .spd-table td { padding: 0.5mm !important; line-height: 1 !important; }
           .spd-table .h-20 { height: auto !important; min-height: 7mm; }
-          .spd-footer { height: 34mm; min-height: 34mm; flex: 0 0 34mm; padding-top: 0.5mm !important; }
+          .spd-footer { height: 40mm; min-height: 40mm; flex: 0 0 40mm; padding-top: 0.5mm !important; }
           .spd-footer .space-y-3 > :not([hidden]) ~ :not([hidden]) { margin-top: 1mm !important; }
           .spd-stamp-space { height: 14mm !important; min-height: 14mm; flex: 0 0 14mm; }
           .spd-stamp-space .border-dashed { width: 14mm; height: 14mm; font-size: 5pt; }

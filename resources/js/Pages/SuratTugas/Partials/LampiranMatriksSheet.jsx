@@ -1,5 +1,5 @@
 import React from 'react';
-import { formatShortDate } from './printHelpers';
+import { formatKegiatanLampiran, formatPangkatGolongan, formatShortDate } from './printHelpers';
 import { buildLampiranSpdContext, renderTemplateHtml } from '@/Utils/templateRenderer';
 
 export default function LampiranMatriksSheet({
@@ -54,10 +54,11 @@ export default function LampiranMatriksSheet({
     >
       <header className="flex items-start justify-between gap-6">
         <h2 className="pt-5 text-xs font-bold">Lampiran SPD</h2>
-        <p className="max-w-[35%] text-[6px] leading-tight">
+        <p className="ml-auto text-left text-[6.5px] leading-[1.35] whitespace-nowrap">
           LAMPIRAN IV<br />
-          PERATURAN DIRJEN PERBENDAHARAAN NOMOR PER-22/PB/2011 TENTANG KETENTUAN LEBIH LANJUT
-          PELAKSANAAN PERJALANAN DINAS DALAM NEGERI BAGI PEJABAT NEGARA, PEGAWAI NEGERI DAN PEGAWAI TIDAK TETAP
+          PERATURAN DIRJEN PERBENDAHARAAN NOMOR PER-22/PB/2013 TENTANG KETENTUAN<br />
+          LEBIH LANJUT PELAKSANAAN PERJALANAN DINAS DALAM NEGERI BAGI PEJABAT NEGARA,<br />
+          PEGAWAI NEGERI DAN PEGAWAI TIDAK TETAP
         </p>
       </header>
 
@@ -72,7 +73,9 @@ export default function LampiranMatriksSheet({
 
         <span className="pt-2">DAFTAR PESERTA KEGIATAN</span>
         <span className="pt-2">:</span>
-        <span className="pt-2">{suratTugas.perihal_nota || '-'}</span>
+        <span className="pt-2">
+          {formatKegiatanLampiran(suratTugas, tujuanPerjalanan, tanggalBerangkat, tanggalKembali)}
+        </span>
 
         <span className="pt-2">TANGGAL PENYELENGGARAAN</span>
         <span className="pt-2">:</span>
@@ -147,31 +150,34 @@ export default function LampiranMatriksSheet({
         </thead>
         <tbody>
           {pegawaiList.length > 0 ? (
-            pegawaiList.map((pegawai, index) => {
-              const isFirst = index === 0;
-              const formattedSuratTugasNo = nomorST.toLowerCase().startsWith('surat tugas')
-                ? `${nomorST} tanggal ${tanggalSurat}`
-                : `Surat Tugas No. ${nomorST} tanggal ${tanggalSurat}`;
+            (() => {
+              const hasPerPegawaiTingkatBiaya = pegawaiList.some((p) => Boolean(p.tingkat_biaya_kode));
+              return pegawaiList.map((pegawai, index) => {
+                const isFirst = index === 0;
+                const formattedSuratTugasNo = nomorST.toLowerCase().startsWith('surat tugas')
+                  ? `${nomorST} tanggal ${tanggalSurat}`
+                  : `Surat Tugas No. ${nomorST} tanggal ${tanggalSurat}`;
+                const tingkatBiayaDisplay = hasPerPegawaiTingkatBiaya
+                  ? (pegawai.tingkat_biaya_kode || suratTugas.tingkat_biaya_kode || '-')
+                  : (isFirst ? suratTugas.tingkat_biaya_kode || '-' : 'idem');
 
-              return (
-                <tr key={pegawai.id || pegawai.nip || index}>
-                  <td className="border border-black p-1 text-center align-middle">{index + 1}</td>
-                  <td className="border border-black p-2 text-left align-middle">
-                    <div>{pegawai.nama || '-'}</div>
-                    <div>NIP. {pegawai.nip || '-'}</div>
-                    <div>{pegawai.jabatan || '-'}</div>
-                    <div>
-                      {pegawai.pangkat && pegawai.golongan
-                        ? `${pegawai.pangkat} / ${pegawai.golongan}`
-                        : pegawai.pangkat || pegawai.golongan || '-'}
-                    </div>
-                  </td>
-                  <td className="border border-black p-1 text-center align-middle">
-                    {isFirst ? suratTugas.tempat_berangkat || '-' : 'idem'}
-                  </td>
-                  <td className="border border-black p-1 text-center align-middle">
-                    {isFirst ? suratTugas.tingkat_biaya_kode || '-' : 'idem'}
-                  </td>
+                return (
+                  <tr key={pegawai.id || pegawai.nip || index}>
+                    <td className="border border-black p-1 text-center align-middle">{index + 1}</td>
+                    <td className="border border-black p-2 text-left align-middle">
+                      <div>{pegawai.nama || '-'}</div>
+                      <div>NIP. {pegawai.nip || '-'}</div>
+                      <div>{pegawai.jabatan || '-'}</div>
+                      <div>
+                        {formatPangkatGolongan(pegawai.pangkat, pegawai.golongan)}
+                      </div>
+                    </td>
+                    <td className="border border-black p-1 text-center align-middle">
+                      {isFirst ? suratTugas.tempat_berangkat || '-' : 'idem'}
+                    </td>
+                    <td className="border border-black p-1 text-center align-middle">
+                      {tingkatBiayaDisplay}
+                    </td>
                   <td className="border border-black p-1 text-center align-middle">
                     {isFirst ? suratTugas.jenis_angkutan_nama || '-' : 'idem'}
                   </td>
@@ -194,8 +200,9 @@ export default function LampiranMatriksSheet({
                     {/* Ket */}
                   </td>
                 </tr>
-              );
-            })
+                );
+              });
+            })()
           ) : (
             <tr>
               <td colSpan="11" className="border border-black p-3 text-center">

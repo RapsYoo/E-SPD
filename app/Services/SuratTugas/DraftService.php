@@ -77,6 +77,7 @@ class DraftService
         };
 
         $existingRpdData = [];
+        $existingTingkatBiaya = [];
         foreach ($suratTugas->pegawaiList as $peserta) {
             if ($peserta->pegawai_id) {
                 $existingRpdData[(string) $peserta->pegawai_id] = [
@@ -86,6 +87,9 @@ class DraftService
                     'no_rekening' => $peserta->no_rekening,
                     'kode_bank' => $peserta->kode_bank,
                 ];
+                if (filled($peserta->tingkat_biaya_kode)) {
+                    $existingTingkatBiaya[(string) $peserta->pegawai_id] = $peserta->tingkat_biaya_kode;
+                }
             }
         }
 
@@ -100,10 +104,12 @@ class DraftService
             'ppk_id' => $suratTugas->ppk_id ?? '',
             'bendahara_id' => $suratTugas->bendahara_id ?? '',
             'tingkat_biaya_kode' => $suratTugas->tingkat_biaya_kode,
+            'tingkat_biaya_per_pegawai' => $existingTingkatBiaya,
             'jenis_angkutan_nama' => $suratTugas->jenis_angkutan_nama,
             'tempat_berangkat' => $suratTugas->tempat_berangkat,
             'tempat_tujuan' => $suratTugas->tempat_tujuan,
             'is_multi_trip' => (bool) ($suratTugas->is_multi_trip ?? false),
+            'tampilkan_pengikut_spd' => (bool) ($suratTugas->tampilkan_pengikut_spd ?? false),
             'rute_perjalanan' => $suratTugas->rute_perjalanan ?? [],
             'negara_tujuan' => $suratTugas->negara_tujuan,
             'no_setneg' => $suratTugas->no_setneg,
@@ -193,6 +199,7 @@ class DraftService
             'tempat_berangkat' => $validated['tempat_berangkat'] ?? 'Jakarta',
             'tempat_tujuan' => $validated['tempat_tujuan'] ?? null,
             'is_multi_trip' => (bool) ($validated['is_multi_trip'] ?? false),
+            'tampilkan_pengikut_spd' => (bool) ($validated['tampilkan_pengikut_spd'] ?? false),
             'rute_perjalanan' => ! empty($validated['is_multi_trip']) ? ($validated['rute_perjalanan'] ?? []) : null,
             'negara_tujuan' => $validated['negara_tujuan'] ?? null,
             'no_setneg' => $validated['no_setneg'] ?? null,
@@ -209,10 +216,13 @@ class DraftService
         $rpdData = is_array($validated['rpd_data'] ?? null)
             ? $validated['rpd_data']
             : (is_array($draftData['rpd_data'] ?? null) ? $draftData['rpd_data'] : []);
+        $tingkatBiayaPerPegawai = is_array($validated['tingkat_biaya_per_pegawai'] ?? null)
+            ? $validated['tingkat_biaya_per_pegawai']
+            : (is_array($draftData['tingkat_biaya_per_pegawai'] ?? null) ? $draftData['tingkat_biaya_per_pegawai'] : []);
 
         $alreadyCreated = false;
         try {
-            DB::transaction(function () use ($values, $pegawaiIds, $rpdData, &$suratTugas, &$alreadyCreated) {
+            DB::transaction(function () use ($values, $pegawaiIds, $rpdData, $tingkatBiayaPerPegawai, &$suratTugas, &$alreadyCreated) {
                 if ($suratTugas) {
                     $suratTugas->update($values);
                 } else {
@@ -235,7 +245,7 @@ class DraftService
                     $suratTugas = SuratTugas::create($values);
                 }
 
-                $this->snapshots->sync($suratTugas, $pegawaiIds, $rpdData);
+                $this->snapshots->sync($suratTugas, $pegawaiIds, $rpdData, $tingkatBiayaPerPegawai);
             });
         } catch (\Throwable $e) {
             // Rollback file baru agar tidak yatim saat DB gagal.

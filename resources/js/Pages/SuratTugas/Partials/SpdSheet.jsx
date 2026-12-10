@@ -1,5 +1,5 @@
 import React from 'react';
-import { spellNumber } from './printHelpers';
+import { formatPangkatGolonganSpd, formatPerihalTujuan, spellNumber } from './printHelpers';
 import { buildSpdContext, renderTemplateHtml } from '@/Utils/templateRenderer';
 
 export default function SpdSheet({
@@ -50,7 +50,7 @@ export default function SpdSheet({
 
   const pegawaiMain = pegawaiList[0] || { nama: '-', nip: '-', pangkat: '-', golongan: '-', jabatan: '-' };
   const multiPegawai = pegawaiList.length > 1;
-  const pengikutList = pegawaiList.slice(1);
+  const pengikutList = suratTugas.tampilkan_pengikut_spd ? pegawaiList.slice(1) : [];
 
   return (
     <div
@@ -135,7 +135,7 @@ export default function SpdSheet({
               <td rowSpan="3" className="border border-slate-900 p-2 text-center font-bold">3</td>
               <td className="border border-slate-900 p-2">a. Pangkat dan Golongan</td>
               <td colSpan="2" className="border border-slate-900 p-2">
-                {multiPegawai ? 'Terlampir' : `${pegawaiMain.pangkat} (Gol. ${pegawaiMain.golongan})`}
+                {multiPegawai ? 'Terlampir' : formatPangkatGolonganSpd(pegawaiMain.pangkat, pegawaiMain.golongan)}
               </td>
             </tr>
             <tr>
@@ -147,14 +147,14 @@ export default function SpdSheet({
             <tr>
               <td className="border border-slate-900 p-2">c. Tingkat Biaya Perjalanan Dinas</td>
               <td colSpan="2" className="border border-slate-900 p-2">
-                {multiPegawai ? 'Terlampir' : `Tingkat ${suratTugas.tingkat_biaya_kode || '-'}`}
+                {multiPegawai ? 'Terlampir' : `Tingkat ${pegawaiMain.tingkat_biaya_kode || suratTugas.tingkat_biaya_kode || '-'}`}
               </td>
             </tr>
             <tr className="h-20">
               <td className="border border-slate-900 p-2 text-center font-bold">4</td>
               <td className="border border-slate-900 p-2">Maksud Perjalanan Dinas</td>
               <td colSpan="2" className="border border-slate-900 p-2">
-                {suratTugas.perihal_nota || '-'}
+                {formatPerihalTujuan(suratTugas)}
               </td>
             </tr>
             <tr>
@@ -236,7 +236,7 @@ export default function SpdSheet({
               </td>
               <td colSpan="2" className="border border-slate-900 p-2">
                 a. Pusat Pendidikan dan Pelatihan<br />
-                b. DIPA Pusdiklat Kemlu Tahun Anggaran {tahunAnggaran}
+                b.
               </td>
             </tr>
             <tr>

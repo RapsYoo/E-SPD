@@ -1,5 +1,5 @@
 import React from 'react';
-import { formatDate } from './printHelpers';
+import { formatDate, formatPangkatGolongan, formatPerihalTujuan } from './printHelpers';
 import { buildSuratTugasContext, renderTemplateHtml } from '@/Utils/templateRenderer';
 
 export default function SuratTugasSheet({
@@ -80,17 +80,17 @@ export default function SuratTugasSheet({
         </div>
 
         {/* Judul Surat Tugas */}
-        <div className="text-center space-y-1">
-          <h1 className="font-bold text-base uppercase tracking-wider text-black underline underline-offset-2">
+        <div className="text-center leading-[1.1]">
+          <h1 className="font-bold text-base leading-[1.1] tracking-[-0.01em] uppercase text-black underline underline-offset-1">
             SURAT TUGAS
           </h1>
-          <p className="font-bold text-xs text-black">Nomor: {nomorST}</p>
+          <p className="font-bold text-base leading-[1.1] tracking-[-0.01em] text-black">Nomor: {nomorST}</p>
         </div>
 
         {/* Isi Surat Tugas */}
         <div className="space-y-4 text-[13px] leading-relaxed">
           <p className="surat-tugas-word-indented text-justify">
-            Dalam rangka <strong>{suratTugas.perihal_nota || '-'}</strong>, sesuai{' '}
+            Dalam rangka {suratTugas.perihal_nota || '-'}, sesuai{' '}
             {suratTugas.sumber_asal === 'INTERNAL' ? 'Nota Dinas' : 'Undangan'} dari{' '}
             <strong>{suratTugas.pengirim_nota || '-'}</strong> Nomor{' '}
             <strong>{suratTugas.nomor_nota || '-'}</strong> tanggal{' '}
@@ -130,7 +130,7 @@ export default function SuratTugasSheet({
                       NIP. {pegawai.nip || '-'}
                     </td>
                     <td className="border border-slate-900 p-2">
-                      {pegawai.pangkat || '-'} / {pegawai.golongan || '-'}
+                      {formatPangkatGolongan(pegawai.pangkat, pegawai.golongan)}
                     </td>
                     <td className="border border-slate-900 p-2">{pegawai.jabatan || '-'}</td>
                   </tr>
@@ -146,7 +146,7 @@ export default function SuratTugasSheet({
           </table>
 
           <p className="surat-tugas-word-indented text-justify">
-            untuk menghadiri <strong>{suratTugas.perihal_bawah || suratTugas.perihal_nota || '-'}</strong> pada tanggal{' '}
+            untuk menghadiri {formatPerihalTujuan(suratTugas)} pada tanggal{' '}
             <strong>
               {tanggalBerangkat}
               {tanggalKembali !== '-' && tanggalKembali !== tanggalBerangkat ? ` s.d. ${tanggalKembali}` : ''}

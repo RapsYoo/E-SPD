@@ -50,8 +50,8 @@ class TemplateSuratService
                 ['token' => '{{nomor_st}}', 'label' => 'Nomor Surat Tugas', 'group' => 'Dokumen'],
                 ['token' => '{{tanggal_surat}}', 'label' => 'Tanggal Surat', 'group' => 'Dokumen'],
                 ['token' => '{{tahun_anggaran}}', 'label' => 'Tahun Anggaran', 'group' => 'Dokumen'],
-                ['token' => '{{perihal}}', 'label' => 'Perihal Atas / Maksud Tugas', 'group' => 'Nota / Undangan'],
-                ['token' => '{{perihal_bawah}}', 'label' => 'Perihal Bawah (Setelah Tabel Pegawai)', 'group' => 'Nota / Undangan'],
+                ['token' => '{{perihal}}', 'label' => 'Perihal Acara', 'group' => 'Nota / Undangan'],
+                ['token' => '{{perihal_bawah}}', 'label' => 'Perihal Tujuan', 'group' => 'Nota / Undangan'],
                 ['token' => '{{jenis_sumber}}', 'label' => 'Jenis Sumber (Nota Dinas / Undangan)', 'group' => 'Nota / Undangan'],
                 ['token' => '{{pengirim_nota}}', 'label' => 'Pengirim Nota / Undangan', 'group' => 'Nota / Undangan'],
                 ['token' => '{{nomor_nota}}', 'label' => 'Nomor Nota / Undangan', 'group' => 'Nota / Undangan'],
@@ -100,7 +100,7 @@ class TemplateSuratService
             'label' => '3. Lampiran Matriks SPD',
             'short_label' => 'Lampiran SPD',
             'orientasi' => 'landscape',
-            'description' => 'Lampiran IV PER-22/PB/2011 berformat A4 Landscape berisi matriks daftar peserta SPD.',
+            'description' => 'Lampiran IV PER-22/PB/2013 berformat A4 Landscape berisi matriks daftar peserta SPD.',
             'placeholders' => [
                 ['token' => '{{nomor_spd}}', 'label' => 'Nomor SPD', 'group' => 'Dokumen'],
                 ['token' => '{{nomor_st}}', 'label' => 'Nomor Surat Tugas', 'group' => 'Dokumen'],
@@ -392,11 +392,11 @@ class TemplateSuratService
     {
         return <<<'HTML'
 <p style="text-align: center; margin-bottom: 12px;"><img src="/images/kemlu-logo-surat.png?v=3" alt="Lambang Kementerian Luar Negeri Republik Indonesia" /></p>
-<p style="text-align: center; line-height: 1.25; margin-bottom: 2px;"><span style="font-size: 15px;"><strong><u>SURAT TUGAS</u></strong></span></p>
-<p style="text-align: center; margin-bottom: 12px;"><strong>Nomor: {{nomor_st}}</strong></p>
-<p style="text-align: justify;">Dalam rangka <strong>{{perihal}}</strong>, sesuai {{jenis_sumber}} dari <strong>{{pengirim_nota}}</strong> Nomor <strong>{{nomor_nota}}</strong> tanggal {{tanggal_nota}}, dengan ini kami menugaskan:</p>
+<p style="text-align: center; line-height: 1.05; letter-spacing: -0.01em; margin-bottom: 0;"><span style="font-size: 15px;"><strong><u>SURAT TUGAS</u></strong></span></p>
+<p style="text-align: center; line-height: 1.05; letter-spacing: -0.01em; margin-top: 0; margin-bottom: 12px;"><span style="font-size: 15px;"><strong>Nomor: {{nomor_st}}</strong></span></p>
+<p style="text-align: justify;">Dalam rangka {{perihal}}, sesuai {{jenis_sumber}} dari <strong>{{pengirim_nota}}</strong> Nomor <strong>{{nomor_nota}}</strong> tanggal {{tanggal_nota}}, dengan ini kami menugaskan:</p>
 <p>{{tabel_pegawai}}</p>
-<p style="text-align: justify;">untuk menghadiri <strong>{{perihal_bawah}}</strong> pada tanggal <strong>{{rentang_tanggal}}</strong>.</p>
+<p style="text-align: justify;">untuk menghadiri {{perihal_bawah}} pada tanggal <strong>{{rentang_tanggal}}</strong>.</p>
 <p style="text-align: justify;">Seluruh biaya yang berkaitan dengan pelaksanaan tugas ini dibebankan pada Daftar Isian Pelaksanaan Anggaran (DIPA) Pusat Pendidikan dan Pelatihan Tahun Anggaran {{tahun_anggaran}}.</p>
 <p style="text-align: justify;">Surat tugas ini disusun untuk dilaksanakan dan setelah dilaksanakan pelaksana tugas segera menyampaikan laporan kepada Kepala Pusat Pendidikan dan Pelatihan.</p>
 <p style="text-align: justify;">Demikian Surat Tugas ini dibuat untuk dilaksanakan dengan penuh tanggung jawab.</p>
@@ -475,7 +475,7 @@ HTML;
 <tr>
 <td style="width: 58%; vertical-align: top;"><p><span style="font-size: 13px;"><strong>Lampiran SPD</strong></span></p></td>
 <td style="width: 42%; vertical-align: top;">
-<p style="line-height: 1.25;"><span style="font-size: 9px;">LAMPIRAN IV<br>PERATURAN DIRJEN PERBENDAHARAAN NOMOR PER-22/PB/2011 TENTANG KETENTUAN LEBIH LANJUT PELAKSANAAN PERJALANAN DINAS DALAM NEGERI BAGI PEJABAT NEGARA, PEGAWAI NEGERI DAN PEGAWAI TIDAK TETAP</span></p>
+<p style="line-height: 1.25;"><span style="font-size: 9px;">LAMPIRAN IV<br>PERATURAN DIRJEN PERBENDAHARAAN NOMOR PER-22/PB/2013 TENTANG KETENTUAN<br>LEBIH LANJUT PELAKSANAAN PERJALANAN DINAS DALAM NEGERI BAGI PEJABAT NEGARA,<br>PEGAWAI NEGERI DAN PEGAWAI TIDAK TETAP</span></p>
 </td>
 </tr>
 </tbody>

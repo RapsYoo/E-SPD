@@ -82,11 +82,13 @@ export default function Create({
   );
   const [provinsiTujuan, setProvinsiTujuan] = useState(initialParsedDestination.provinsi || '');
   const [kotaTujuan, setKotaTujuan] = useState(initialParsedDestination.kota || '');
-  const [samePerihal, setSamePerihal] = useState(() => {
-    const atas = (draftData.perihal_nota || '').trim();
-    const bawah = (draftData.perihal_bawah || '').trim();
-    return bawah === '' || bawah === atas;
-  });
+  const initialTingkatBiayaMap = draftData.tingkat_biaya_per_pegawai && typeof draftData.tingkat_biaya_per_pegawai === 'object'
+    ? draftData.tingkat_biaya_per_pegawai
+    : {};
+  const [tingkatBiayaMode, setTingkatBiayaMode] = useState(
+    Object.values(initialTingkatBiayaMap).some(Boolean) ? 'per_pegawai' : 'sama'
+  );
+  const [tingkatBiayaPerPegawai, setTingkatBiayaPerPegawai] = useState(initialTingkatBiayaMap);
 
   const { data, setData, post, transform, processing, errors } = useForm({
     kategori_perjalanan: draftData.kategori_perjalanan || '',
@@ -105,6 +107,7 @@ export default function Create({
     tempat_berangkat: draftData.tempat_berangkat || 'Jakarta',
     tempat_tujuan: draftData.tempat_tujuan || '',
     is_multi_trip: Boolean(draftData.is_multi_trip),
+    tampilkan_pengikut_spd: Boolean(draftData.tampilkan_pengikut_spd ?? false),
     rute_perjalanan: Array.isArray(draftData.rute_perjalanan) ? draftData.rute_perjalanan : [],
     negara_tujuan: draftData.negara_tujuan || '',
     no_setneg: draftData.no_setneg || '',
@@ -148,6 +151,10 @@ export default function Create({
         ...prev,
         [id]: { tanggal_berangkat: data.tanggal_berangkat || '', tanggal_kembali: data.tanggal_kembali || '' },
       }));
+      setTingkatBiayaPerPegawai((prev) => ({
+        ...prev,
+        [id]: prev[id] ?? (data.tingkat_biaya_kode || ''),
+      }));
     }
   };
 
@@ -156,6 +163,29 @@ export default function Create({
     setSelectedPegawaiIds(updated);
     setData('pegawai_ids', updated);
     setJadwalPerPegawai((prev) => { const next = { ...prev }; delete next[id]; return next; });
+    setTingkatBiayaPerPegawai((prev) => { const next = { ...prev }; delete next[id]; return next; });
+  };
+
+  const handleTingkatBiayaPerPegawaiChange = (pegId, value) => {
+    setTingkatBiayaPerPegawai((prev) => ({
+      ...prev,
+      [pegId]: value,
+    }));
+  };
+
+  const handleSwitchTingkatBiayaMode = (mode) => {
+    setTingkatBiayaMode(mode);
+    if (mode === 'per_pegawai') {
+      setTingkatBiayaPerPegawai((prev) => {
+        const next = { ...prev };
+        selectedPegawaiIds.forEach((id) => {
+          if (!next[id]) {
+            next[id] = data.tingkat_biaya_kode || '';
+          }
+        });
+        return next;
+      });
+    }
   };
 
   const handleJadwalPerPegawaiChange = (pegId, field, value) => {
@@ -408,8 +438,21 @@ export default function Create({
         }
       }
 
+      const tingkatBiayaPayload = tingkatBiayaMode === 'per_pegawai'
+        ? Object.fromEntries(
+            selectedPegawaiIds
+              .map((id) => [String(id), tingkatBiayaPerPegawai[id] || ''])
+              .filter(([, kode]) => Boolean(kode))
+          )
+        : {};
+      const resolvedTingkatBiayaKode = tingkatBiayaMode === 'per_pegawai'
+        ? (tingkatBiayaPayload[String(selectedPegawaiIds[0])] || Object.values(tingkatBiayaPayload)[0] || formData.tingkat_biaya_kode || '')
+        : formData.tingkat_biaya_kode;
+
       return {
         ...formData,
+        tingkat_biaya_kode: resolvedTingkatBiayaKode,
+        tingkat_biaya_per_pegawai: tingkatBiayaPayload,
         tanggal_berangkat: tanggalBerangkat,
         tanggal_kembali: tanggalKembali,
         durasi_hari: durasiHari,
@@ -441,9 +484,21 @@ export default function Create({
     if (savingDraft || processing) {
       return;
     }
+    const tingkatBiayaPayload = tingkatBiayaMode === 'per_pegawai'
+      ? Object.fromEntries(
+          selectedPegawaiIds
+            .map((id) => [String(id), tingkatBiayaPerPegawai[id] || ''])
+            .filter(([, kode]) => Boolean(kode))
+        )
+      : {};
     router.post(
       draft ? `/surat-tugas/${draft.id}/draft` : '/surat-tugas/draft',
-      { ...data, pegawai_ids: selectedPegawaiIds, draft_step: activeStep },
+      {
+        ...data,
+        tingkat_biaya_per_pegawai: tingkatBiayaPayload,
+        pegawai_ids: selectedPegawaiIds,
+        draft_step: activeStep,
+      },
       {
         onStart: () => setSavingDraft(true),
         onFinish: () => setSavingDraft(false),
@@ -561,18 +616,15 @@ export default function Create({
         {activeStep === 1 && (
           <div className="bg-white rounded-2xl p-6 sm:p-8 shadow-sm border border-slate-200/80 space-y-6">
             <div className="flex items-center justify-between pb-4 border-b border-slate-100">
-              <div>
-                <h2 className="text-lg font-bold text-slate-900">
-                  <span>Tahap 1: Registrasi Nota / Undangan Masuk</span>
-                </h2>
-                <p className="text-xs text-slate-500">Pemicu awal usulan penugasan dinas (Input oleh PIC UPT / Pemohon)</p>
-              </div>
+              <h2 className="text-lg font-bold text-slate-900">
+                <span>Tahap 1: Nota / Undangan Masuk</span>
+              </h2>
               <span className="bg-indigo-100 text-indigo-800 text-xs font-bold px-3 py-1 rounded-full">
                 {userRole === 'admin'
-                  ? 'Aktor: Admin Master (Semua UPT)'
+                  ? 'Admin Master'
                   : lockedUpt
-                    ? `Aktor: PIC ${lockedUpt}`
-                    : 'Aktor: PIC UPT / Pemohon'}
+                    ? `PIC ${lockedUpt}`
+                    : 'PIC UPT'}
               </span>
             </div>
 
@@ -594,10 +646,7 @@ export default function Create({
                     onChange={(e) => handleTravelCategoryChange(e.target.value)}
                     className="text-amber-500 focus:ring-amber-500"
                   />
-                  <div>
-                    <span className="block text-xs font-bold text-slate-900">Perjalanan Dalam Negeri</span>
-                    <span className="text-[10px] text-slate-500">Wilayah Indonesia (Provinsi / Kabupaten / Kota)</span>
-                  </div>
+                  <span className="text-xs font-bold text-slate-900">Perjalanan Dalam Negeri</span>
                 </label>
 
                 <label className={`border-2 p-3 rounded-xl flex items-center space-x-3 cursor-pointer transition ${
@@ -611,10 +660,7 @@ export default function Create({
                     onChange={(e) => handleTravelCategoryChange(e.target.value)}
                     className="text-amber-500 focus:ring-amber-500"
                   />
-                  <div>
-                    <span className="block text-xs font-bold text-slate-900">Perjalanan Luar Negeri (LN)</span>
-                    <span className="text-[10px] text-slate-500">Memerlukan Izin Setneg & Paspor Dinas</span>
-                  </div>
+                  <span className="text-xs font-bold text-slate-900">Perjalanan Luar Negeri</span>
                 </label>
               </div>
             </div>
@@ -675,64 +721,36 @@ export default function Create({
             <div className="space-y-3">
               <div>
                 <label className="block text-xs font-semibold text-slate-700 mb-1">
-                  Perihal Undangan / Uraian Tugas — Di Atas Tabel Pegawai *
+                  Perihal Acara *
                 </label>
-                <p className="text-[11px] text-slate-500 mb-1.5">
-                  Ditampilkan pada kalimat pembuka Surat Tugas: &ldquo;Dalam rangka <strong>...</strong>, sesuai Nota Dinas/Undangan...&rdquo;
-                </p>
                 <textarea
                   rows="3"
                   required
                   value={data.perihal_nota}
                   onChange={(e) => setData('perihal_nota', e.target.value)}
-                  placeholder="Masukkan perihal undangan / uraian tugas di atas tabel pegawai"
+                  placeholder="Masukkan perihal acara"
                   className="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm placeholder:text-slate-400 focus:ring-2 focus:ring-amber-500 focus:outline-none"
                 ></textarea>
               </div>
 
-              <label className="flex items-center gap-2.5 rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2.5 cursor-pointer select-none">
-                <input
-                  type="checkbox"
-                  checked={samePerihal}
-                  onChange={(e) => {
-                    const checked = e.target.checked;
-                    setSamePerihal(checked);
-                    if (checked) {
-                      setData('perihal_bawah', '');
-                    } else if (!data.perihal_bawah) {
-                      setData('perihal_bawah', data.perihal_nota);
-                    }
-                  }}
-                  className="h-4 w-4 rounded border-slate-300 text-[#0F2C59] focus:ring-amber-500"
-                />
-                <span className="text-xs font-medium text-slate-700">
-                  Samakan perihal di bawah tabel pegawai dengan perihal di atas
-                </span>
-              </label>
-
-              {!samePerihal && (
-                <div>
-                  <label className="block text-xs font-semibold text-slate-700 mb-1">
-                    Perihal / Uraian Kegiatan — Di Bawah Tabel Pegawai *
-                  </label>
-                  <p className="text-[11px] text-slate-500 mb-1.5">
-                    Ditampilkan pada kalimat di bawah tabel nama pegawai: &ldquo;untuk menghadiri <strong>...</strong> pada tanggal ...&rdquo;
-                  </p>
-                  <textarea
-                    rows="3"
-                    required
-                    value={data.perihal_bawah}
-                    onChange={(e) => setData('perihal_bawah', e.target.value)}
-                    placeholder="Masukkan perihal / uraian kegiatan di bawah tabel pegawai"
-                    className="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm placeholder:text-slate-400 focus:ring-2 focus:ring-amber-500 focus:outline-none"
-                  ></textarea>
-                </div>
-              )}
+              <div>
+                <label className="block text-xs font-semibold text-slate-700 mb-1">
+                  Perihal Tujuan *
+                </label>
+                <textarea
+                  rows="3"
+                  required
+                  value={data.perihal_bawah}
+                  onChange={(e) => setData('perihal_bawah', e.target.value)}
+                  placeholder="Masukkan perihal tujuan"
+                  className="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm placeholder:text-slate-400 focus:ring-2 focus:ring-amber-500 focus:outline-none"
+                ></textarea>
+              </div>
             </div>
 
             <div className={`grid grid-cols-1 ${data.kategori_perjalanan === 'LUAR_NEGERI' ? 'sm:grid-cols-2' : ''} gap-4`}>
               <div>
-                <label className="block text-xs font-semibold text-slate-700 mb-1">Upload File PDF Scan Undangan (Maks. 10 MB)</label>
+                <label className="block text-xs font-semibold text-slate-700 mb-1">Scan Undangan</label>
                 <label className="relative flex min-h-24 cursor-pointer flex-col items-center justify-center gap-2 rounded-xl border-2 border-dashed border-slate-300 bg-slate-50 px-4 py-4 text-center text-xs text-slate-600 transition hover:border-blue-400 hover:bg-blue-50">
                   <input
                     type="file"
@@ -742,14 +760,14 @@ export default function Create({
                   />
                   <Upload className="h-5 w-5 text-slate-400" />
                   <span>{data.file_undangan?.name || draftAttachments.invitation?.name || 'Klik untuk mengunggah scan undangan'}</span>
-                  <span className="text-[10px] text-slate-400">PDF, JPG, atau PNG</span>
+                  <span className="text-[10px] text-slate-400">PDF, JPG, PNG • Maks. 10 MB</span>
                 </label>
                 {errors.file_undangan && <p className="mt-1 text-xs text-red-600">{errors.file_undangan}</p>}
               </div>
 
               {data.kategori_perjalanan === 'LUAR_NEGERI' && (
                 <div>
-                  <label className="block text-xs font-semibold text-amber-800 mb-1">Upload Izin Setneg / Keppres (Wajib untuk Dinas LN) *</label>
+                  <label className="block text-xs font-semibold text-amber-800 mb-1">Izin Setneg / Keppres *</label>
                   <label className="relative flex min-h-24 cursor-pointer flex-col items-center justify-center gap-2 rounded-xl border-2 border-dashed border-amber-400 bg-amber-50 px-4 py-4 text-center text-xs text-amber-900 transition hover:bg-amber-100">
                     <input
                       type="file"
@@ -759,8 +777,8 @@ export default function Create({
                       className="absolute inset-0 h-full w-full cursor-pointer opacity-0"
                     />
                     <Upload className="h-5 w-5 text-amber-600" />
-                    <span>{data.file_izin_setneg?.name || draftAttachments.setneg?.name || 'Klik untuk mengunggah Surat Persetujuan Setneg'}</span>
-                    <span className="text-[10px] text-amber-700">PDF atau DOCX, maks. 10 MB</span>
+                    <span>{data.file_izin_setneg?.name || draftAttachments.setneg?.name || 'Klik untuk mengunggah izin Setneg'}</span>
+                    <span className="text-[10px] text-amber-700">PDF, DOCX • Maks. 10 MB</span>
                   </label>
                   {errors.file_izin_setneg && <p className="mt-1 text-xs text-red-600">{errors.file_izin_setneg}</p>}
                 </div>
@@ -773,7 +791,7 @@ export default function Create({
                 disabled={processing || savingDraft}
                 className="inline-flex items-center space-x-2 bg-[#0F2C59] hover:bg-slate-800 text-white font-bold text-sm px-6 py-2.5 rounded-xl shadow-lg transition disabled:opacity-60 disabled:cursor-not-allowed"
               >
-                <span>{processing ? 'Menyimpan Nota...' : 'Simpan Nota & Lanjutkan ke Draft Personel & SPD'}</span>
+                <span>{processing ? 'Menyimpan...' : 'Simpan & Lanjutkan'}</span>
                 <ChevronRight className="w-4 h-4" />
               </button>
             </div>
@@ -784,25 +802,22 @@ export default function Create({
         {activeStep === 2 && (
           <div className="bg-white rounded-2xl p-6 sm:p-8 shadow-sm border border-slate-200/80 space-y-6">
             <div className="flex items-center justify-between pb-4 border-b border-slate-100">
-              <div>
-                <h2 className="text-lg font-bold text-slate-900">
-                  <span>Tahap 2: Draft Personel Ditugaskan & Rincian SPD</span>
-                </h2>
-                <p className="text-xs text-slate-500">Pilih Pejabat Komitmen (PPK) & Personel Pegawai yang ditugaskan</p>
-              </div>
+              <h2 className="text-lg font-bold text-slate-900">
+                <span>Tahap 2: Personel &amp; Rincian SPD</span>
+              </h2>
               <span className="bg-indigo-100 text-indigo-800 text-xs font-bold px-3 py-1 rounded-full">
                 {userRole === 'admin'
-                  ? 'Aktor: Admin Master (Semua UPT)'
+                  ? 'Admin Master'
                   : lockedUpt
-                    ? `Aktor: PIC ${lockedUpt}`
-                    : 'Aktor: PIC UPT / Konseptor'}
+                    ? `PIC ${lockedUpt}`
+                    : 'PIC UPT'}
               </span>
             </div>
 
             {/* Select PPK */}
             <div className="bg-slate-50 border border-slate-200 rounded-xl p-4 space-y-3">
               <h3 className="font-bold text-xs uppercase tracking-wider text-slate-700">
-                <span>Penetapan Pejabat Pembuat Komitmen (PPK)</span>
+                <span>Pejabat Pembuat Komitmen</span>
               </h3>
               <select
                 value={data.ppk_id}
@@ -824,15 +839,15 @@ export default function Create({
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <div>
                   <h3 className="font-bold text-xs uppercase tracking-wider text-slate-700">
-                    <span>Pegawai Ditugaskan (Snapshot Data Protection)</span>
+                    <span>Pegawai Ditugaskan</span>
                   </h3>
-                  <p className="text-[11px] text-slate-500">
-                    {isUptRestricted
-                      ? lockedUpt
-                        ? `Hanya menampilkan pegawai dari ${lockedUpt} sesuai UPT akun Anda.`
-                        : 'Akun Anda belum terhubung ke UPT/Bidang. Hubungi Admin untuk melengkapi data UPT pegawai.'
-                      : 'Profil pangkat & golongan pegawai dikunci saat dokumen dibuat (dapat memilih pegawai dari semua UPT).'}
-                  </p>
+                  {isUptRestricted && (
+                    <p className="text-[11px] text-slate-500">
+                      {lockedUpt
+                        ? `Menampilkan pegawai ${lockedUpt}.`
+                        : 'Akun belum terhubung ke UPT/Bidang.'}
+                    </p>
+                  )}
                 </div>
                 <div className="flex items-center gap-2">
                   {isUptRestricted && lockedUpt && (
@@ -926,6 +941,9 @@ export default function Create({
                       <th className="py-2.5 px-3">Nama / NIP</th>
                       <th className="py-2.5 px-3">Pangkat / Gol.</th>
                       <th className="py-2.5 px-3">Jabatan</th>
+                      {tingkatBiayaMode === 'per_pegawai' && (
+                        <th className="py-2.5 px-3 min-w-[155px]">Tingkat Biaya *</th>
+                      )}
                       {jadwalMode === 'per_pegawai' && (
                         <>
                           <th className="py-2.5 px-3 min-w-[130px]">Tgl. Berangkat</th>
@@ -955,6 +973,23 @@ export default function Create({
                               <div className="text-[11px] text-slate-500">Gol. {peg.golongan}</div>
                             </td>
                             <td className="py-2.5 px-3 font-medium text-slate-700">{peg.jabatan}</td>
+                            {tingkatBiayaMode === 'per_pegawai' && (
+                              <td className="py-2 px-3">
+                                <select
+                                  value={tingkatBiayaPerPegawai[peg.id] || ''}
+                                  onChange={(e) => handleTingkatBiayaPerPegawaiChange(peg.id, e.target.value)}
+                                  required
+                                  className="w-full px-2 py-1.5 rounded-lg border border-slate-300 bg-white text-xs focus:ring-2 focus:ring-amber-400 focus:outline-none"
+                                >
+                                  <option value="" disabled>Pilih tingkat</option>
+                                  {tingkatBiayaList?.map((tb) => (
+                                    <option key={tb.id} value={tb.kode}>
+                                      {tb.nama} ({tb.kode})
+                                    </option>
+                                  ))}
+                                </select>
+                              </td>
+                            )}
                             {jadwalMode === 'per_pegawai' && (
                               <>
                                 <td className="py-2 px-3">
@@ -995,8 +1030,8 @@ export default function Create({
                       })
                     ) : (
                       <tr>
-                        <td colSpan={jadwalMode === 'per_pegawai' ? 8 : 5} className="py-6 text-center text-slate-400">
-                          Belum ada pegawai ditambahkan. Silakan pilih dari dropdown di atas.
+                        <td colSpan={(jadwalMode === 'per_pegawai' ? 8 : 5) + (tingkatBiayaMode === 'per_pegawai' ? 1 : 0)} className="py-6 text-center text-slate-400">
+                          Belum ada pegawai dipilih.
                         </td>
                       </tr>
                     )}
@@ -1004,22 +1039,66 @@ export default function Create({
                 </table>
               </div>
 
+              <label className="mt-3 flex items-center gap-2.5 rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 cursor-pointer select-none">
+                <input
+                  type="checkbox"
+                  checked={Boolean(data.tampilkan_pengikut_spd)}
+                  onChange={(e) => setData('tampilkan_pengikut_spd', e.target.checked)}
+                  className="h-4 w-4 rounded border-slate-300 text-[#0F2C59] focus:ring-amber-500"
+                />
+                <span className="text-xs font-semibold text-slate-800">
+                  Cantumkan nama pengikut di SPD Lembar 1
+                </span>
+              </label>
+
               <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
                 <div>
-                  <label className="mb-1 block text-xs font-semibold text-slate-700">Tingkat Biaya SPD *</label>
-                  <select
-                    value={data.tingkat_biaya_kode}
-                    onChange={(e) => setData('tingkat_biaya_kode', e.target.value)}
-                    required
-                    className="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs focus:ring-2 focus:ring-amber-500"
-                  >
-                    <option value="" disabled>Pilih tingkat biaya</option>
-                    {tingkatBiayaList?.map((tingkatBiaya) => (
-                      <option key={tingkatBiaya.id} value={tingkatBiaya.kode}>
-                        {tingkatBiaya.nama} ({tingkatBiaya.kode})
-                      </option>
-                    ))}
-                  </select>
+                  <div className="mb-1 flex items-center justify-between gap-2">
+                    <label className="block text-xs font-semibold text-slate-700">Tingkat Biaya SPD *</label>
+                    <div className="inline-flex items-center gap-0.5 rounded-lg bg-slate-200 p-0.5">
+                      <button
+                        type="button"
+                        onClick={() => handleSwitchTingkatBiayaMode('sama')}
+                        className={`px-2 py-0.5 rounded-md text-[11px] font-semibold transition ${
+                          tingkatBiayaMode === 'sama'
+                            ? 'bg-white text-slate-800 shadow-sm'
+                            : 'text-slate-500 hover:text-slate-700'
+                        }`}
+                      >
+                        Sekaligus
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => handleSwitchTingkatBiayaMode('per_pegawai')}
+                        className={`px-2 py-0.5 rounded-md text-[11px] font-semibold transition ${
+                          tingkatBiayaMode === 'per_pegawai'
+                            ? 'bg-amber-500 text-white shadow-sm'
+                            : 'text-slate-500 hover:text-slate-700'
+                        }`}
+                      >
+                        Per Pegawai
+                      </button>
+                    </div>
+                  </div>
+                  {tingkatBiayaMode === 'sama' ? (
+                    <select
+                      value={data.tingkat_biaya_kode}
+                      onChange={(e) => setData('tingkat_biaya_kode', e.target.value)}
+                      required
+                      className="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs focus:ring-2 focus:ring-amber-500"
+                    >
+                      <option value="" disabled>Pilih tingkat biaya</option>
+                      {tingkatBiayaList?.map((tingkatBiaya) => (
+                        <option key={tingkatBiaya.id} value={tingkatBiaya.kode}>
+                          {tingkatBiaya.nama} ({tingkatBiaya.kode})
+                        </option>
+                      ))}
+                    </select>
+                  ) : (
+                    <div className="rounded-xl border border-amber-200 bg-amber-50 px-3 py-2 text-xs text-amber-800">
+                      Isi tingkat biaya masing-masing pegawai di tabel atas.
+                    </div>
+                  )}
                 </div>
 
                 <div>
@@ -1060,7 +1139,7 @@ export default function Create({
                           : 'text-slate-500 hover:text-slate-700'
                       }`}
                     >
-                      Single Trip (1 Tujuan)
+                      Single Trip
                     </button>
                     <button
                       type="button"
@@ -1071,7 +1150,7 @@ export default function Create({
                           : 'text-slate-500 hover:text-slate-700'
                       }`}
                     >
-                      Multi-Trip (Beberapa Kota)
+                      Multi-Trip
                     </button>
                   </div>
 
@@ -1105,7 +1184,7 @@ export default function Create({
               {jadwalMode === 'per_pegawai' && (
                 <div className="flex items-start gap-2 bg-amber-50 border border-amber-200 rounded-xl px-3 py-2 text-xs text-amber-800">
                   <Calendar className="w-3.5 h-3.5 mt-0.5 shrink-0 text-amber-500" />
-                  <span>Mode <strong>Jadwal per Pegawai</strong> aktif — isi tanggal berangkat &amp; kembali langsung di tabel pegawai di atas. Tempat berangkat &amp; tujuan tetap berlaku untuk semua.</span>
+                  <span>Isi tanggal berangkat &amp; kembali pada masing-masing pegawai di tabel atas.</span>
                 </div>
               )}
 
@@ -1114,7 +1193,7 @@ export default function Create({
                   {/* Kota Asal & Izin Setneg (jika LN) */}
                   <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                     <div>
-                      <label className="block text-xs font-semibold text-slate-700 mb-1">Tempat Berangkat (Asal &amp; Kembali) *</label>
+                      <label className="block text-xs font-semibold text-slate-700 mb-1">Tempat Berangkat *</label>
                       <SearchableSelect
                         name="tempat_berangkat"
                         required
@@ -1173,7 +1252,7 @@ export default function Create({
                         >
                           <div className={data.kategori_perjalanan === 'LUAR_NEGERI' ? 'sm:col-span-3' : 'sm:col-span-5'}>
                             <label className="block text-[11px] font-bold text-slate-700 mb-1">
-                              Tujuan {idx + 1} (Kota / Lokasi) *
+                              Tujuan {idx + 1} *
                             </label>
                             <input
                               type="text"
@@ -1404,7 +1483,7 @@ export default function Create({
 
               {data.tempat_tujuan && (
                 <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs text-slate-600">
-                  <span>Tujuan tercatat pada dokumen ST &amp; SPD:</span>
+                  <span>Tujuan pada dokumen:</span>
                   <strong className="font-bold text-slate-900">
                     {data.tempat_tujuan}
                     {data.kategori_perjalanan === 'LUAR_NEGERI' && data.negara_tujuan
@@ -1417,8 +1496,8 @@ export default function Create({
               {/* Kalkulasi durasi */}
               {jadwalMode === 'sama' ? (
                 <div className="flex items-center justify-between text-xs text-blue-900 bg-blue-50 p-3 rounded-xl border border-blue-200">
-                  <span>Kalkulasi Otomatis Durasi Dinas:</span>
-                  <strong className="text-sm font-extrabold text-blue-950">{data.durasi_hari} Hari Perjalanan</strong>
+                  <span>Durasi Perjalanan:</span>
+                  <strong className="text-sm font-extrabold text-blue-950">{data.durasi_hari} Hari</strong>
                 </div>
               ) : selectedPegawaiIds.length > 0 ? (
                 <div className="bg-blue-50 border border-blue-200 rounded-xl p-3">
@@ -1451,7 +1530,7 @@ export default function Create({
                 className="inline-flex items-center space-x-1 text-slate-600 hover:text-slate-800 font-semibold text-xs"
               >
                 <ChevronLeft className="w-4 h-4" />
-                <span>Kembali ke Nota / Undangan</span>
+                <span>Kembali</span>
               </button>
 
               <button
@@ -1462,7 +1541,13 @@ export default function Create({
                     setSubmitNotice('Pilih setidaknya 1 pegawai pelaksana terlebih dahulu.');
                     return;
                   }
-                  if (!data.ppk_id || !data.tingkat_biaya_kode || !data.jenis_angkutan_nama || !data.tempat_tujuan) {
+                  const missingPerPegawaiTingkat = tingkatBiayaMode === 'per_pegawai'
+                    && selectedPegawaiIds.some((id) => !tingkatBiayaPerPegawai[id]);
+                  if (missingPerPegawaiTingkat) {
+                    setSubmitNotice('Lengkapi Tingkat Biaya untuk seluruh pegawai terlebih dahulu.');
+                    return;
+                  }
+                  if (!data.ppk_id || (tingkatBiayaMode === 'sama' && !data.tingkat_biaya_kode) || !data.jenis_angkutan_nama || !data.tempat_tujuan) {
                     setSubmitNotice('Lengkapi PPK, Tingkat Biaya, Jenis Angkutan, dan Tujuan Perjalanan terlebih dahulu.');
                     return;
                   }
@@ -1476,7 +1561,7 @@ export default function Create({
                 disabled={processing || savingDraft || selectedPegawaiIds.length === 0}
                 className="inline-flex items-center space-x-2 bg-[#0F2C59] hover:bg-[#1a3e7a] text-white font-bold text-sm px-6 py-2.5 rounded-xl shadow-lg transition transform hover:-translate-y-0.5 disabled:opacity-60 disabled:cursor-not-allowed"
               >
-                <span>Lanjut ke RPD &amp; Daftar Nominatif</span>
+                <span>Lanjut ke RPD</span>
                 <ChevronRight className="w-4 h-4" />
               </button>
             </div>
