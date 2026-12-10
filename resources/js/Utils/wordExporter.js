@@ -6,12 +6,12 @@ const LOGO_URL = '/images/kemlu-logo-surat.png?v=3';
 const MM_TO_TWIPS = 56.6929;
 const MM_TO_EMU = 36000;
 
-// 1x1 solid #B40000 PNG (68 bytes) for top-right red vertical kop mark
+// 1x1 solid #B40000 PNG for top-right red vertical kop mark
 const RED_BAR_PNG = new Uint8Array([
   137, 80, 78, 71, 13, 10, 26, 10, 0, 0, 0, 13, 73, 72, 68, 82,
   0, 0, 0, 1, 0, 0, 0, 1, 8, 2, 0, 0, 0, 144, 119, 83,
-  222, 0, 0, 0, 12, 73, 68, 65, 84, 8, 215, 99, 172, 102, 96, 0,
-  0, 0, 184, 0, 181, 179, 59, 63, 210, 0, 0, 0, 0, 73, 69, 78,
+  222, 0, 0, 0, 12, 73, 68, 65, 84, 120, 156, 99, 216, 194, 192, 0,
+  0, 2, 32, 0, 181, 243, 41, 56, 109, 0, 0, 0, 0, 73, 69, 78,
   68, 174, 66, 96, 130,
 ]);
 
@@ -187,15 +187,17 @@ function inlineLogoRun(logoAsset, heightMm) {
   </w:drawing></w:r>`;
 }
 
-function redMarkAnchorRun() {
+function redMarkAnchorRun({ landscape = false } = {}) {
   const cx = Math.round(3.7 * MM_TO_EMU);
   const cy = Math.round(61 * MM_TO_EMU);
+  const pageWidthMm = landscape ? 297 : 210;
+  const positionX = Math.round((pageWidthMm - 3.7) * MM_TO_EMU);
   const id = nextDocPrId();
   return `<w:r><w:drawing>
     <wp:anchor distT="0" distB="0" distL="0" distR="0" simplePos="0" relativeHeight="251658240" behindDoc="1" locked="0" layoutInCell="1" allowOverlap="1">
       <wp:simplePos x="0" y="0"/>
-      <wp:positionH relativeFrom="page"><wp:align>right</wp:align></wp:positionH>
-      <wp:positionV relativeFrom="page"><wp:align>top</wp:align></wp:positionV>
+      <wp:positionH relativeFrom="page"><wp:posOffset>${positionX}</wp:posOffset></wp:positionH>
+      <wp:positionV relativeFrom="page"><wp:posOffset>0</wp:posOffset></wp:positionV>
       <wp:extent cx="${cx}" cy="${cy}"/>
       <wp:effectExtent l="0" t="0" r="0" b="0"/>
       <wp:wrapNone/>
@@ -294,7 +296,7 @@ function sectPrXml({ landscape = false, topMm = 14, rightMm = 18, bottomMm = 14,
 }
 
 // ── 6 Native WordprocessingML Document Builders ─────────────────────────────
-function buildSuratTugasDocx(props, logoAsset) {
+function buildSuratTugasDocx(props, logoAsset, options = {}) {
   const {
     suratTugas,
     pegawaiList = [],
@@ -368,7 +370,7 @@ function buildSuratTugasDocx(props, logoAsset) {
   );
 
   const parts = [
-    p([redMarkAnchorRun(), inlineLogoRun(logoAsset, 32)], { align: 'center', after: 100 }),
+    p([redMarkAnchorRun({ landscape: options.landscape === true }), inlineLogoRun(logoAsset, 32)], { align: 'center', after: 100 }),
     p(run('SURAT TUGAS', { b: true, u: true, sz: 24 }), { align: 'center', after: 0, line: 240 }),
     p(run(`Nomor: ${nomorST}`, { b: true, sz: 24 }), { align: 'center', before: 0, after: 180, line: 240 }),
     p(
@@ -1418,6 +1420,7 @@ function triggerDocxDownload(bytes, filename) {
 export async function exportSuratTugasWord({
   activeDocument,
   commonProps,
+  isLandscapeDoc = false,
   visibleRpdPegawaiIds = null,
 }) {
   drawingDocPrId = 1;
@@ -1425,7 +1428,7 @@ export async function exportSuratTugasWord({
   const logoAsset = needsLogo ? await fetchLogoBytes() : null;
 
   const builders = {
-    st: () => buildSuratTugasDocx(commonProps, logoAsset),
+    st: () => buildSuratTugasDocx(commonProps, logoAsset, { landscape: isLandscapeDoc }),
     spd: () => buildSpdDocx(commonProps, logoAsset),
     lampiran: () => buildLampiranSpdDocx(commonProps),
     visum: () => buildVisumDocx(commonProps, logoAsset),
