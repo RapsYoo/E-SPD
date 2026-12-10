@@ -73,6 +73,17 @@ export function renderTemplateHtml(rawHtml, { scalars = {}, blocks = {} } = {}) 
   if (!rawHtml) return '';
 
   let html = String(rawHtml);
+  html = html.replace(
+    /<strong[^>]*>\s*Kepala Pusat Pendidikan dan Pelatihan\s*<\/strong>/gi,
+    'Kepala Pusat Pendidikan dan Pelatihan',
+  );
+  ['pengirim_nota', 'nomor_nota', 'rentang_tanggal'].forEach((key) => {
+    const token = `\\{\\{\\s*${key}\\s*\\}\\}`;
+    html = html.replace(
+      new RegExp(`<strong[^>]*>\\s*${token}\\s*<\\/strong>`, 'gi'),
+      `{{${key}}}`,
+    );
+  });
 
   // Replace block tokens (optionally wrapped in a single <p>...</p>)
   Object.entries(blocks).forEach(([key, blockHtml]) => {

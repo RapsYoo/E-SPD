@@ -487,9 +487,9 @@ function buildSuratTugasSheet(props) {
         { t: 'Dalam rangka ' },
         { t: perihalAtas },
         { t: `, sesuai ${jenisSumber} dari ` },
-        { t: suratTugas.pengirim_nota || '-', b: true },
+        { t: suratTugas.pengirim_nota || '-' },
         { t: ' Nomor ' },
-        { t: suratTugas.nomor_nota || '-', b: true },
+        { t: suratTugas.nomor_nota || '-' },
         { t: ` tanggal ${formatDate(suratTugas.tanggal_nota)}, dengan ini kami menugaskan:` },
       ],
     },
@@ -526,7 +526,7 @@ function buildSuratTugasSheet(props) {
         { t: 'untuk menghadiri ' },
         { t: perihalBawah },
         { t: ' pada tanggal ' },
-        { t: rentangTanggal, b: true },
+        { t: rentangTanggal },
         { t: '.' },
       ],
     },
@@ -554,7 +554,7 @@ function buildSuratTugasSheet(props) {
 
   s.addRow(16, [{ c: 3, c2: 4, v: 'Dikeluarkan di Jakarta', s: ST.BODY_INDENT }]);
   s.addRow(16, [{ c: 3, c2: 4, v: `Pada tanggal ${tanggalSurat}`, s: ST.BODY_INDENT }]);
-  s.addRow(18, [{ c: 3, c2: 4, v: 'Kepala Pusat Pendidikan dan Pelatihan', s: ST.BODY_BOLD_INDENT }]);
+  s.addRow(18, [{ c: 3, c2: 4, v: 'Kepala Pusat Pendidikan dan Pelatihan', s: ST.BODY_INDENT }]);
   s.addRow(48, []);
   s.addRow(16, [{ c: 3, c2: 4, v: kapusNama || '..............................', s: ST.BODY_UL_BOLD_INDENT }]);
   s.addRow(16, [{ c: 3, c2: 4, v: `NIP. ${kapusNip || '..............................'}`, s: ST.BODY_INDENT }]);

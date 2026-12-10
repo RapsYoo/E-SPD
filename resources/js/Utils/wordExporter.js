@@ -356,7 +356,7 @@ function buildSuratTugasDocx(props, logoAsset) {
           [
             p(run('Dikeluarkan di Jakarta', { sz: 19 }), { after: 20 }),
             p(run(`Pada tanggal ${tanggalSurat}`, { sz: 19 }), { after: 40 }),
-            p(run('Kepala Pusat Pendidikan dan Pelatihan', { b: true, sz: 19 }), { after: 880 }),
+            p(run('Kepala Pusat Pendidikan dan Pelatihan', { sz: 19 }), { after: 880 }),
             p(run(kapusNama || '..............................', { b: true, u: true, sz: 19 }), { after: 20 }),
             p(run(`NIP. ${kapusNip || '..............................'}`, { sz: 18 })),
           ].join(''),
@@ -376,9 +376,9 @@ function buildSuratTugasDocx(props, logoAsset) {
         run('Dalam rangka ', { sz: 19 }),
         run(perihalAtas, { sz: 19 }),
         run(`, sesuai ${jenisSumber} dari `, { sz: 19 }),
-        run(suratTugas.pengirim_nota || '-', { b: true, sz: 19 }),
+        run(suratTugas.pengirim_nota || '-', { sz: 19 }),
         run(' Nomor ', { sz: 19 }),
-        run(suratTugas.nomor_nota || '-', { b: true, sz: 19 }),
+        run(suratTugas.nomor_nota || '-', { sz: 19 }),
         run(` tanggal ${formatDate(suratTugas.tanggal_nota)}, dengan ini kami menugaskan:`, { sz: 19 }),
       ],
       { align: 'justify', after: 140, line: 280 }
@@ -389,7 +389,7 @@ function buildSuratTugasDocx(props, logoAsset) {
         run('untuk menghadiri ', { sz: 19 }),
         run(perihalBawah, { sz: 19 }),
         run(' pada tanggal ', { sz: 19 }),
-        run(rentangTanggal, { b: true, sz: 19 }),
+        run(rentangTanggal, { sz: 19 }),
         run('.', { sz: 19 }),
       ],
       { align: 'justify', before: 140, after: 120, line: 280 }

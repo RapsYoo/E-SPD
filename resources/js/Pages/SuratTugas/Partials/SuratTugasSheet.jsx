@@ -92,8 +92,8 @@ export default function SuratTugasSheet({
           <p className="surat-tugas-word-indented text-justify">
             Dalam rangka {suratTugas.perihal_nota || '-'}, sesuai{' '}
             {suratTugas.sumber_asal === 'INTERNAL' ? 'Nota Dinas' : 'Undangan'} dari{' '}
-            <strong>{suratTugas.pengirim_nota || '-'}</strong> Nomor{' '}
-            <strong>{suratTugas.nomor_nota || '-'}</strong> tanggal{' '}
+            {suratTugas.pengirim_nota || '-'} Nomor{' '}
+            {suratTugas.nomor_nota || '-'} tanggal{' '}
             {formatDate(suratTugas.tanggal_nota)}, dengan ini kami menugaskan:
           </p>
 
@@ -147,10 +147,8 @@ export default function SuratTugasSheet({
 
           <p className="surat-tugas-word-indented text-justify">
             untuk menghadiri {formatPerihalTujuan(suratTugas)} pada tanggal{' '}
-            <strong>
-              {tanggalBerangkat}
-              {tanggalKembali !== '-' && tanggalKembali !== tanggalBerangkat ? ` s.d. ${tanggalKembali}` : ''}
-            </strong>
+            {tanggalBerangkat}
+            {tanggalKembali !== '-' && tanggalKembali !== tanggalBerangkat ? ` s.d. ${tanggalKembali}` : ''}
             .
           </p>
           <p className="surat-tugas-word-indented text-justify">
@@ -173,7 +171,7 @@ export default function SuratTugasSheet({
             <div className="leading-snug">
               <p>Dikeluarkan di Jakarta</p>
               <p>Pada tanggal {tanggalSurat}</p>
-              <p className="font-bold mt-1">Kepala Pusat Pendidikan dan Pelatihan</p>
+              <p className="mt-1">Kepala Pusat Pendidikan dan Pelatihan</p>
             </div>
 
             {/* Space tanda tangan antara jabatan dan nama */}

@@ -227,10 +227,10 @@ export default function Print({ suratTugas, kapus = {}, ppk = {}, bendahara = {}
         }
         @media print {
           @page {
-            size: ${activeDocument === 'st' ? (isLandscapeDoc ? 'landscape' : 'portrait') : (isLandscapeDoc ? 'A4 landscape' : 'A4 portrait')};
+            size: ${activeDocument === 'st' ? (isLandscapeDoc ? 'A4 landscape' : 'A4 portrait') : (isLandscapeDoc ? 'A4 landscape' : 'A4 portrait')};
             margin: ${activeDocument === 'nominatif' ? '10mm' : activeDocument === 'rpd' ? '12mm 14mm' : '0'};
           }
-          @page surat-tugas { size: ${isLandscapeDoc ? 'landscape' : 'portrait'}; margin: 0; }
+          @page surat-tugas { size: ${isLandscapeDoc ? 'A4 landscape' : 'A4 portrait'}; margin: 0; }
           @page spd { size: ${isLandscapeDoc ? 'A4 landscape' : 'A4 portrait'}; margin: 0; }
           @page lampiran { size: A4 landscape; margin: 0; }
           @page visum { size: A4 portrait; margin: 0; }
@@ -281,8 +281,14 @@ export default function Print({ suratTugas, kapus = {}, ppk = {}, bendahara = {}
             padding: 15mm 20mm !important;
           }
           .surat-tugas-right-mark {
+            position: fixed !important;
             right: 0 !important;
             top: 0 !important;
+            width: 4mm !important;
+            height: 230px !important;
+            z-index: 9999 !important;
+            -webkit-print-color-adjust: exact !important;
+            print-color-adjust: exact !important;
           }
           .print-sheet-spd {
             page: spd;

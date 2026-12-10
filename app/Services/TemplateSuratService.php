@@ -394,9 +394,9 @@ class TemplateSuratService
 <p style="text-align: center; margin-bottom: 12px;"><img src="/images/kemlu-logo-surat.png?v=3" alt="Lambang Kementerian Luar Negeri Republik Indonesia" /></p>
 <p style="text-align: center; line-height: 1.05; letter-spacing: -0.01em; margin-bottom: 0;"><span style="font-size: 15px;"><strong><u>SURAT TUGAS</u></strong></span></p>
 <p style="text-align: center; line-height: 1.05; letter-spacing: -0.01em; margin-top: 0; margin-bottom: 12px;"><span style="font-size: 15px;"><strong>Nomor: {{nomor_st}}</strong></span></p>
-<p style="text-align: justify;">Dalam rangka {{perihal}}, sesuai {{jenis_sumber}} dari <strong>{{pengirim_nota}}</strong> Nomor <strong>{{nomor_nota}}</strong> tanggal {{tanggal_nota}}, dengan ini kami menugaskan:</p>
+<p style="text-align: justify;">Dalam rangka {{perihal}}, sesuai {{jenis_sumber}} dari {{pengirim_nota}} Nomor {{nomor_nota}} tanggal {{tanggal_nota}}, dengan ini kami menugaskan:</p>
 <p>{{tabel_pegawai}}</p>
-<p style="text-align: justify;">untuk menghadiri {{perihal_bawah}} pada tanggal <strong>{{rentang_tanggal}}</strong>.</p>
+<p style="text-align: justify;">untuk menghadiri {{perihal_bawah}} pada tanggal {{rentang_tanggal}}.</p>
 <p style="text-align: justify;">Seluruh biaya yang berkaitan dengan pelaksanaan tugas ini dibebankan pada Daftar Isian Pelaksanaan Anggaran (DIPA) Pusat Pendidikan dan Pelatihan Tahun Anggaran {{tahun_anggaran}}.</p>
 <p style="text-align: justify;">Surat tugas ini disusun untuk dilaksanakan dan setelah dilaksanakan pelaksana tugas segera menyampaikan laporan kepada Kepala Pusat Pendidikan dan Pelatihan.</p>
 <p style="text-align: justify;">Demikian Surat Tugas ini dibuat untuk dilaksanakan dengan penuh tanggung jawab.</p>
@@ -405,7 +405,7 @@ class TemplateSuratService
 <tr>
 <td style="width: 55%;"></td>
 <td style="width: 45%;">
-<p>Dikeluarkan di Jakarta<br>Pada tanggal {{tanggal_surat}}<br><strong>Kepala Pusat Pendidikan dan Pelatihan</strong></p>
+<p>Dikeluarkan di Jakarta<br>Pada tanggal {{tanggal_surat}}<br>Kepala Pusat Pendidikan dan Pelatihan</p>
 <p><br><br><br></p>
 <p><strong><u>{{kapus_nama}}</u></strong><br>NIP. {{kapus_nip}}</p>
 </td>
