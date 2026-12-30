@@ -8,6 +8,8 @@ use App\Models\UptBidang;
 use App\Models\User;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Collection;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Schema;
 use Illuminate\Validation\ValidationException;
 
 /**
@@ -48,7 +50,14 @@ class UserService
             $query->where('role', $filters['role']);
         }
 
-        return $query->orderBy('name')->paginate(10)->withQueryString();
+        $paginator = $query->orderBy('name')->paginate(10)->withQueryString();
+        $paginator->getCollection()->transform(function (User $user): User {
+            $user->setAttribute('has_active_session', $user->hasActiveSessionOnOtherDevice(''));
+
+            return $user;
+        });
+
+        return $paginator;
     }
 
     /** Pegawai beserta id akun yang sudah memakainya (untuk memfilter pilihan di form). */
@@ -181,6 +190,38 @@ class UserService
         $user->delete();
 
         return $name;
+    }
+
+    /**
+     * Paksa logout / reset sesi aktif suatu akun (berguna bila akun PIC lupa logout).
+     *
+     * @return string Nama akun yang sesinya direset.
+     */
+    public function resetSession(User $user, ?User $actor): string
+    {
+        if ($user->id === $actor?->id) {
+            throw new WorkflowException('Gunakan tombol Keluar untuk mengakhiri sesi akun Anda sendiri.');
+        }
+
+        $columns = ['remember_token' => null];
+        if (Schema::hasColumn('users', 'active_session_id')) {
+            $columns['active_session_id'] = null;
+        }
+        if (Schema::hasColumn('users', 'active_session_last_activity')) {
+            $columns['active_session_last_activity'] = null;
+        }
+        $user->forceFill($columns)->saveQuietly();
+
+        if (config('session.driver') === 'database') {
+            $sessionTable = (string) config('session.table', 'sessions');
+            if (Schema::hasTable($sessionTable)) {
+                DB::table($sessionTable)
+                    ->where('user_id', $user->getKey())
+                    ->delete();
+            }
+        }
+
+        return $user->name;
     }
 
     private function isLastAdmin(User $user): bool

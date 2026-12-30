@@ -274,6 +274,7 @@ export default function Print({ suratTugas, kapus = {}, ppk = {}, bendahara = {}
           }
           .print-sheet-st {
             page: surat-tugas;
+            position: relative !important;
             box-sizing: border-box;
             width: 100% !important;
             max-width: none !important;
@@ -281,7 +282,7 @@ export default function Print({ suratTugas, kapus = {}, ppk = {}, bendahara = {}
             padding: 15mm 20mm !important;
           }
           .surat-tugas-right-mark {
-            position: fixed !important;
+            position: absolute !important;
             right: 0 !important;
             top: 0 !important;
             width: 4mm !important;

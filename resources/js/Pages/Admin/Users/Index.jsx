@@ -17,6 +17,7 @@ import {
   ChevronDown,
   Link2Off,
   Building2,
+  LogOut,
 } from 'lucide-react';
 
 const ROLE_STYLES = {
@@ -37,6 +38,8 @@ export default function Index({ users, filters, roles, pegawaiOptions, uptOption
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [editingUser, setEditingUser] = useState(null);
   const [deleteConfirmUser, setDeleteConfirmUser] = useState(null);
+  const [resetSessionUser, setResetSessionUser] = useState(null);
+  const [resettingSession, setResettingSession] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
   const [pegawaiSearch, setPegawaiSearch] = useState('');
   const [dropdownOpen, setDropdownOpen] = useState(false);
@@ -274,6 +277,11 @@ export default function Index({ users, filters, roles, pegawaiOptions, uptOption
                             {item.id === currentUserId && (
                               <span className="text-[10px] font-bold bg-amber-100 text-amber-800 px-1.5 py-0.5 rounded">Anda</span>
                             )}
+                            {item.id !== currentUserId && item.has_active_session && (
+                              <span className="text-[10px] font-bold bg-emerald-100 text-emerald-800 px-1.5 py-0.5 rounded">
+                                Sedang Login
+                              </span>
+                            )}
                           </div>
                           {item.role === 'pemohon' && item.upt_bidang ? (
                             <div className="inline-flex items-center gap-1 text-[10px] font-semibold text-indigo-700 bg-indigo-50 border border-indigo-200 px-1.5 py-0.5 rounded mt-0.5">
@@ -300,6 +308,20 @@ export default function Index({ users, filters, roles, pegawaiOptions, uptOption
                     </td>
                     <td className="py-3.5 px-4 text-center">
                       <div className="flex items-center justify-center space-x-2">
+                        <button
+                          onClick={() => setResetSessionUser(item)}
+                          disabled={item.id === currentUserId || !item.has_active_session}
+                          className="p-1.5 rounded-lg bg-slate-100 hover:bg-orange-100 text-slate-700 hover:text-orange-700 transition disabled:opacity-40 disabled:cursor-not-allowed disabled:hover:bg-slate-100 disabled:hover:text-slate-700"
+                          title={
+                            item.id === currentUserId
+                              ? 'Gunakan tombol Keluar untuk sesi sendiri'
+                              : item.has_active_session
+                                ? 'Reset Sesi / Paksa Logout'
+                                : 'Tidak ada sesi aktif'
+                          }
+                        >
+                          <LogOut className="w-4 h-4" />
+                        </button>
                         <button
                           onClick={() => openEditModal(item)}
                           className="p-1.5 rounded-lg bg-slate-100 hover:bg-amber-100 text-slate-700 hover:text-amber-800 transition"
@@ -631,6 +653,46 @@ export default function Index({ users, filters, roles, pegawaiOptions, uptOption
                 className="px-5 py-2 rounded-xl text-xs font-bold text-white bg-red-600 hover:bg-red-700 transition shadow-md shadow-red-600/20 disabled:opacity-60"
               >
                 Ya, Hapus Akun
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Reset Session Confirmation Modal */}
+      {resetSessionUser && (
+        <div className="fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
+          <div className="bg-white rounded-2xl shadow-2xl max-w-md w-full p-6 border border-slate-100 text-center">
+            <div className="w-12 h-12 rounded-full bg-orange-100 text-orange-600 flex items-center justify-center mx-auto mb-4">
+              <LogOut className="w-6 h-6" />
+            </div>
+            <h3 className="text-lg font-bold text-slate-900 mb-2">Reset Sesi / Paksa Logout?</h3>
+            <p className="text-xs text-slate-500 mb-6">
+              Sesi login aktif milik <strong className="text-slate-900">{resetSessionUser.name}</strong> ({resetSessionUser.email}) akan diakhiri sehingga akun dapat digunakan login kembali di perangkat lain.
+            </p>
+
+            <div className="flex justify-center space-x-3">
+              <button
+                type="button"
+                onClick={() => setResetSessionUser(null)}
+                className="px-4 py-2 rounded-xl text-xs font-semibold text-slate-600 bg-slate-100 hover:bg-slate-200 transition"
+              >
+                Batal
+              </button>
+              <button
+                type="button"
+                disabled={resettingSession}
+                onClick={() => {
+                  router.post(`/admin/users/${resetSessionUser.id}/reset-session`, {}, {
+                    preserveScroll: true,
+                    onStart: () => setResettingSession(true),
+                    onFinish: () => setResettingSession(false),
+                    onSuccess: () => setResetSessionUser(null),
+                  });
+                }}
+                className="px-5 py-2 rounded-xl text-xs font-bold text-white bg-orange-600 hover:bg-orange-700 transition shadow-md shadow-orange-600/20 disabled:opacity-60"
+              >
+                {resettingSession ? 'Mereset...' : 'Ya, Paksa Logout'}
               </button>
             </div>
           </div>

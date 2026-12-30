@@ -41,10 +41,14 @@ class AuthenticatedSessionController extends Controller
 
         if ($user) {
             if (Schema::hasColumn('users', 'active_session_id')) {
-                $user->forceFill([
+                $sessionColumns = [
                     'active_session_id' => $currentSessionId,
                     'remember_token' => null,
-                ])->saveQuietly();
+                ];
+                if (Schema::hasColumn('users', 'active_session_last_activity')) {
+                    $sessionColumns['active_session_last_activity'] = now()->timestamp;
+                }
+                $user->forceFill($sessionColumns)->saveQuietly();
             }
 
             if (config('session.driver') === 'database') {
@@ -72,7 +76,11 @@ class AuthenticatedSessionController extends Controller
         $currentSessionId = $request->session()->getId();
 
         if ($user && Schema::hasColumn('users', 'active_session_id') && $user->active_session_id === $currentSessionId) {
-            $user->forceFill(['active_session_id' => null])->saveQuietly();
+            $clearColumns = ['active_session_id' => null];
+            if (Schema::hasColumn('users', 'active_session_last_activity')) {
+                $clearColumns['active_session_last_activity'] = null;
+            }
+            $user->forceFill($clearColumns)->saveQuietly();
         }
 
         Auth::guard('web')->logout();

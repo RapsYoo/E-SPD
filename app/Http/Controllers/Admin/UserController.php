@@ -45,4 +45,11 @@ class UserController extends Controller
 
         return redirect()->back()->with('success', "Akun {$name} berhasil dihapus.");
     }
+
+    public function resetSession(Request $request, User $user)
+    {
+        $name = $this->users->resetSession($user, $request->user());
+
+        return redirect()->back()->with('success', "Sesi aktif akun {$name} berhasil direset.");
+    }
 }

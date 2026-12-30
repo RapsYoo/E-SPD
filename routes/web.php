@@ -138,6 +138,7 @@ Route::middleware('auth')->prefix('admin')->name('admin.')->group(function () {
 
         // Manajemen Akun Pengguna (akun dibuat dari data pegawai)
         Route::resource('users', UserController::class)->except(['create', 'edit', 'show']);
+        Route::post('users/{user}/reset-session', [UserController::class, 'resetSession'])->name('users.reset-session');
 
         // Manajemen Hak Akses Role (RBAC)
         Route::get('rbac', [RbacController::class, 'index'])->name('rbac.index');
